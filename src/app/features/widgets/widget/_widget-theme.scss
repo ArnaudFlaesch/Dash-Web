@@ -23,13 +23,17 @@ dash-widget {
   }
 
   @include themed {
-    .widget:hover {
-      box-shadow: $shadow-hover;
+    // Strip of the accent color on top of each widget, like the panels of a control room
+    .widget {
+      border-top: 3px solid $color-accent;
+
+      &:hover {
+        box-shadow: $shadow-hover;
+      }
     }
 
     .header-container {
       border-bottom: 1px solid $color-border;
-      background-color: $color-widget-header;
       color: $color-text;
     }
 

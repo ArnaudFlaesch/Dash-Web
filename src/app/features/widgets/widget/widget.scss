@@ -20,7 +20,11 @@ $header-height: 3rem;
     min-width: 0;
     height: 100%;
     overflow: hidden;
-    font-weight: 500;
+    font-family: $font-display;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     white-space: nowrap;
   }
 

@@ -1,4 +1,4 @@
-<div id="action-bar-buttons" class="row items-center gap-xs">
+<div id="action-bar-buttons" class="row items-center">
   <button
     [disabled]="!canAddWidget()"
     [matTooltip]="labels.addNewWidget"
@@ -72,7 +72,7 @@
 
   <mat-menu #dashMenu="matMenu">
     <div mat-menu-item>
-      <div id="toggle-mode-container" class="row items-center gap-xs">
+      <div id="toggle-mode-container" class="row items-center gap-sm">
         <mat-icon>light_mode</mat-icon>
         <mat-slide-toggle
           (change)="darkThemeToggled.emit($event.checked)"

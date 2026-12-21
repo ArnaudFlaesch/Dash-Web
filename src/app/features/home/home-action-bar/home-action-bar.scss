@@ -1,6 +1,7 @@
 @use "mixins" as *;
 
-// The theme colors of the buttons are set in _home-theme.scss
+// The theme colors of the buttons are set in _home-theme.scss. The icon buttons have no gap
+// between them, like in the header of CashManager.
 #action-bar-buttons {
   #open-add-widget-modal {
     margin-right: $space-xs;
@@ -8,8 +9,6 @@
 
   // Only the icon of the "add widget" button is kept on phones
   @media (width <= $breakpoint-sm) {
-    gap: 0;
-
     #open-add-widget-modal {
       min-width: 0;
       padding: 0 $space-sm;

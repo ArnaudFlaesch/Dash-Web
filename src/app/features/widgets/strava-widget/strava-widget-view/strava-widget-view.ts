@@ -77,8 +77,9 @@ export class StravaWidgetView {
           type: "line",
           yAxisID: "activities",
           data: activitiesByMonth.map(({ activities }) => activities.length),
-          borderColor: "#2563eb",
-          backgroundColor: "#2563eb",
+          // Primary 60 of the palette of Dash, readable in the light and dark themes
+          borderColor: "#618bff",
+          backgroundColor: "#618bff",
           tension: 0.3
         }
       ]

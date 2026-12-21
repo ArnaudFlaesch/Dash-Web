@@ -88,7 +88,8 @@
       }
     </div>
     <div class="workout-inline-form row items-center gap-sm">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <!-- Floating label, so that the examples of the placeholder are visible -->
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" floatLabel="always">
         <mat-label>{{ labels.addWorkoutType }}</mat-label>
         <input
           matInput
