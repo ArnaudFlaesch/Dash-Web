@@ -17,7 +17,7 @@
   backdrop-filter: blur(12px);
 
   @media (width <= $breakpoint-sm) {
-    padding: $space-xs $space-sm $space-sm;
+    padding: $space-sm;
   }
 }
 
@@ -46,15 +46,17 @@
   flex: 0 0 auto;
   margin-right: $space-sm;
 
-  // The width follows the aspect ratio of the logo
+  // Same brand block as CashManager: the logo is contained in a square, whatever its aspect ratio
   &-logo {
     height: 2rem;
-    width: auto;
+    width: 2rem;
+    object-fit: contain;
   }
 
   &-name {
     font-size: 1.25rem;
     font-weight: 500;
+    line-height: 1.75rem;
     letter-spacing: 0.02em;
   }
 }
