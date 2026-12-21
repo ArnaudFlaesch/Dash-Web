@@ -23,6 +23,33 @@ plusieurs onglets.
 Le projet est déployé via Github Pages et accessible à cette
 adresse : <https://arnaudflaesch.github.io/Dash-Web/>.
 
+## Identité visuelle
+
+Dash partage sa mise en page avec
+[CashManager](https://github.com/ArnaudFlaesch/CashManager) : la barre du haut
+(hauteur, logo, nom de l'application, boutons) est identique dans les deux
+applications. Chacune garde toutefois sa propre identité.
+
+- **Couleurs** : une palette Material 3 générée à partir d'un bleu
+  (`#2563eb`), dans **src/styles/\_theme-colors.scss**. Toutes les couleurs de
+  l'application (fonds, textes, bordures, accent) et celles des composants
+  Material en sont tirées, en thème clair comme en thème sombre
+  (**src/styles/\_mixins.scss**).
+- **Polices** : Inter pour le texte, Space Grotesk pour les titres et les
+  chiffres clés des widgets.
+- **Style** : une grille de points derrière les widgets, un liseré de la
+  couleur d'accent et un titre en majuscules sur chaque widget, des coins peu
+  arrondis.
+- **Icônes** : un éclair blanc sur une tuile bleue (`#0053db`), pour le logo,
+  le favicon et les icônes de la PWA (**public**).
+
+Pour changer de couleur, il suffit de générer une nouvelle palette :
+
+> ng generate @angular/material:theme-color --primary-color="#2563eb" --directory=src/styles/
+
+puis d'adapter le fichier généré aux règles de Stylelint (noms des variables
+`$generated-palettes` et `$shared-palettes`, couleurs hexadécimales courtes).
+
 ## Démarrage
 
 - Installation des dépendances
@@ -102,6 +129,20 @@ définies dans le fichier **stylelint.config.mjs**.
 > npm run code:format
 
 Formate l'ensemble du code avec Prettier.
+
+## Intégration continue et déploiement
+
+Le workflow **.github/workflows/ci.yml** exécute le lint, les tests unitaires
+et les tests End-to-End :
+
+- à chaque push sur **master**, puis déploie l'application sur Github Pages ;
+- à chaque commit d'une pull request, sans la déployer ;
+- à la demande, depuis l'onglet **Actions** de Github (bouton **Run
+  workflow**) sur n'importe quelle branche. Si la case **deploy** est cochée,
+  la branche est déployée sur Github Pages une fois les tests passés, à la
+  place de la version en ligne. Avec la CLI Github :
+
+> gh workflow run ci.yml --ref ma-branche -f deploy=true
 
 ### Couverture de code
 
