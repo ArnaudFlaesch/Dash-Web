@@ -56,7 +56,9 @@ export const appConfig: ApplicationConfig = {
         Colors,
         Legend,
         Tooltip
-      ]
+      ],
+      // Same font as the rest of the app (Inter, see _mixins.scss)
+      defaults: { font: { family: '"Inter", sans-serif' } }
     }),
     provideDateFnsAdapter(),
     provideHttpClient(withXhr(), withInterceptors([authInterceptor]))

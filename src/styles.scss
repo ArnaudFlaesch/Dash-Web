@@ -28,6 +28,10 @@ $light-theme: mat.define-theme(
       theme-type: light,
       primary: theme-colors.$primary-palette,
       tertiary: theme-colors.$tertiary-palette
+    ),
+    typography: (
+      plain-family: $font-family-body,
+      brand-family: $font-display
     )
   )
 );
@@ -37,6 +41,10 @@ $dark-theme: mat.define-theme(
       theme-type: dark,
       primary: theme-colors.$primary-palette,
       tertiary: theme-colors.$tertiary-palette
+    ),
+    typography: (
+      plain-family: $font-family-body,
+      brand-family: $font-display
     )
   )
 );
@@ -49,7 +57,7 @@ body {
 // The dark-mode class is on the body itself, so its colors are not set with the `themed` mixin
 body {
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-family: $font-family-body;
   color: map.get($light-theme-colors, text);
   background-color: map.get($light-theme-colors, background);
   transition: background-color 0.2s ease;
