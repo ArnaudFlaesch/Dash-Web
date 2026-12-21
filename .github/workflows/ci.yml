@@ -1,6 +1,17 @@
 name: Node.js CI
 
-on: ["push", "workflow_dispatch"]
+# Runs on master, on pull requests and manually, so a branch with a pull request is tested once per commit.
+# Deploys once the tests pass: on a push to master, or from any branch when run manually with "deploy" checked
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy to GitHub Pages once the tests pass"
+        type: boolean
+        default: true
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -51,18 +62,30 @@ jobs:
           password: ${{ github.token }}
 
       - name: Start mock server
+        # Uses the image of the mock server branch with the same name, if there is one (for a pull request, its head branch)
+        env:
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
         run: |
-          [[ "$(git ls-remote --heads https://github.com/ArnaudFlaesch/Dash-MockServer ${{github.ref_name}} | wc -l)" == 1 && ${{github.ref_name}} != 'master' ]] && tagName=${{github.ref_name}} || tagName=latest
-          docker run -p 5000:5000 -d ghcr.io/arnaudflaesch/dash-mockserver:$tagName
+          tagName=latest
+          if [[ "$BRANCH_NAME" != "master" && -n "$(git ls-remote --heads https://github.com/ArnaudFlaesch/Dash-MockServer "refs/heads/$BRANCH_NAME")" ]]; then
+            tagName="$BRANCH_NAME"
+          fi
+          docker run -p 5000:5000 -d "ghcr.io/arnaudflaesch/dash-mockserver:$tagName"
 
       - name: Start database image
         run: |
           docker run -p 5432:5432 -d -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=dash postgres:18.6-alpine3.24
 
       - name: Start backend image
+        # Uses the image of the backend branch with the same name, if there is one (for a pull request, its head branch)
+        env:
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
         run: |
-          [[ "$(git ls-remote --heads https://github.com/ArnaudFlaesch/Dash-WebServices ${{github.ref_name}} | wc -l)" == 1 && ${{github.ref_name}} != 'master' ]] && tagName=${{github.ref_name}} || tagName=latest
-          docker run -d --network="host" -e POSTGRES_PASSWORD=postgres ghcr.io/arnaudflaesch/dash-webservices:$tagName
+          tagName=latest
+          if [[ "$BRANCH_NAME" != "master" && -n "$(git ls-remote --heads https://github.com/ArnaudFlaesch/Dash-WebServices "refs/heads/$BRANCH_NAME")" ]]; then
+            tagName="$BRANCH_NAME"
+          fi
+          docker run -d --network="host" -e POSTGRES_PASSWORD=postgres "ghcr.io/arnaudflaesch/dash-webservices:$tagName"
 
       - name: E2E Tests
         uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601 # v7.4.11
@@ -113,14 +136,14 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       - name: Generate documentation
-        if: success() && github.ref_name == 'master'
+        if: success() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
         run: |
           npm run compodoc:build
           mv documentation dist/Dash-Web/browser/documentation
 
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: success() && github.ref_name == 'master'
+        if: success() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
         with:
           path: ./dist/Dash-Web/browser
 
@@ -136,7 +159,7 @@ jobs:
 
     runs-on: ubuntu-latest
     needs: test
-    if: success() && github.ref_name == 'master'
+    if: success() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
 
     steps:
       - name: Deploy to GitHub Pages
