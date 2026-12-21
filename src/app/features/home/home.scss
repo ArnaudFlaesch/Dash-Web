@@ -46,11 +46,10 @@
   flex: 0 0 auto;
   margin-right: $space-sm;
 
-  // Same brand block as CashManager: the logo is contained in a square, whatever its aspect ratio
+  // Same brand block as CashManager
   &-logo {
     height: 2rem;
     width: 2rem;
-    object-fit: contain;
   }
 
   &-name {

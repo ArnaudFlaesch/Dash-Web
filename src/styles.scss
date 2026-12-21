@@ -67,11 +67,6 @@ body {
     .widget .cal-cell-row {
       background-color: map.get($dark-theme-colors, surface);
     }
-
-    // The logo is dark, so it is lightened to stay visible
-    .app-logo {
-      filter: invert(1) brightness(1.4);
-    }
   }
 }
 
