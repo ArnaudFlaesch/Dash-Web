@@ -21,7 +21,16 @@ dash-home {
     );
   }
 
+  // Dot grid canvas behind the widgets, fixed so that it does not scroll with them
+  background-size: 1.25rem 1.25rem;
+  background-attachment: fixed;
+
   @include themed {
+    background-image: radial-gradient(
+      color.change($color-muted-text, $alpha: 0.22) 1px,
+      transparent 1.5px
+    );
+
     #home-header-container {
       border-bottom: 1px solid $color-border;
       background-color: color.change($color-surface, $alpha: 0.85);
