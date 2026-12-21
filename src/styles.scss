@@ -1,6 +1,7 @@
 @use "sass:map";
 @use "@angular/material" as mat;
 @use "mixins" as *;
+@use "theme-colors";
 @use "layout";
 @use "components";
 @use "widget";
@@ -25,7 +26,8 @@ $light-theme: mat.define-theme(
   (
     color: (
       theme-type: light,
-      primary: mat.$azure-palette
+      primary: theme-colors.$primary-palette,
+      tertiary: theme-colors.$tertiary-palette
     )
   )
 );
@@ -33,7 +35,8 @@ $dark-theme: mat.define-theme(
   (
     color: (
       theme-type: dark,
-      primary: mat.$azure-palette
+      primary: theme-colors.$primary-palette,
+      tertiary: theme-colors.$tertiary-palette
     )
   )
 );
@@ -67,6 +70,30 @@ body {
     .widget .cal-cell-row {
       background-color: map.get($dark-theme-colors, surface);
     }
+  }
+}
+
+// Raised buttons with a color (e.g. the selected day or view of the widgets) are filled with it,
+// as they were with the prebuilt Material 2 theme that the app used before its Material 3 theme
+.mat-mdc-raised-button {
+  &.mat-primary {
+    @include themed {
+      @include mat.button-overrides(
+        (
+          protected-container-color: $color-accent,
+          protected-label-text-color: $color-surface
+        )
+      );
+    }
+  }
+
+  &.mat-warn {
+    @include mat.button-overrides(
+      (
+        protected-container-color: $color-danger,
+        protected-label-text-color: #fff
+      )
+    );
   }
 }
 

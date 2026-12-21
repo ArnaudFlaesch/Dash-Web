@@ -1,3 +1,5 @@
+@use "sass:color";
+@use "sass:map";
 @use "mixins" as *;
 
 // Theme colors of the login page
@@ -7,12 +9,12 @@ dash-login {
       background:
         radial-gradient(
           circle at 15% 20%,
-          rgb(37 99 235 / 18%),
+          color.change(map.get($palette-primary, 40), $alpha: 0.18),
           transparent 45%
         ),
         radial-gradient(
           circle at 85% 80%,
-          rgb(14 165 233 / 18%),
+          color.change(map.get($palette-primary, 70), $alpha: 0.18),
           transparent 45%
         ),
         $color-background;

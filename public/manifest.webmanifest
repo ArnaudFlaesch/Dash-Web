@@ -2,7 +2,7 @@
   "name": "Dash",
   "short_name": "Dash",
   "background_color": "#fafafa",
-  "theme_color": "#2563eb",
+  "theme_color": "#0053db",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",
