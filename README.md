@@ -34,7 +34,7 @@ applications. Chacune garde toutefois sa propre identité.
   (`#2563eb`), dans **src/styles/\_theme-colors.scss**. Toutes les couleurs de
   l'application (fonds, textes, bordures, accent) et celles des composants
   Material en sont tirées, en thème clair comme en thème sombre
-  (**src/styles/\_mixins.scss**).
+  (**src/styles/\_variables.scss**).
 - **Polices** : Inter pour le texte, Space Grotesk pour les titres et les
   chiffres clés des widgets.
 - **Style** : une grille de points derrière les widgets, un liseré de la
@@ -49,6 +49,51 @@ Pour changer de couleur, il suffit de générer une nouvelle palette :
 
 puis d'adapter le fichier généré aux règles de Stylelint (noms des variables
 `$generated-palettes` et `$shared-palettes`, couleurs hexadécimales courtes).
+
+## Organisation du code
+
+### Styles
+
+Les styles sont organisés de la même façon que ceux de
+[CashManager](https://github.com/ArnaudFlaesch/CashManager), dans **src/styles** :
+
+- **\_mixins.scss**, **\_base.scss** et **\_layout.scss** sont identiques dans
+  les deux applications : le mixin `themed` qui décline une règle en thème clair
+  et en thème sombre, les points de rupture, les styles par défaut des éléments
+  et les classes utilitaires de mise en page (`row`, `column`, `items-center`,
+  `gap-sm`, ...). Une modification de l'un de ces fichiers doit être reportée
+  dans l'autre application.
+- **\_variables.scss** porte l'identité de l'application : polices, palettes,
+  rayons des coins, espacements et couleurs des thèmes clair et sombre. Les
+  deux applications utilisent les mêmes noms de variables (`$space-sm`,
+  `$radius-lg`, `$color-accent`, ...) avec leurs propres valeurs.
+- **\_components.scss** contient les éléments propres à l'application
+  (surfaces bordées, tuiles, panneaux d'extension à plat).
+
+Les couleurs du thème et les styles de l'élément d'un composant sont dans un
+fichier `_<composant>-theme.scss` à côté du composant, importé par
+**src/styles.scss**. Le fichier `<composant>.scss` du composant ne contient que
+sa mise en page.
+
+### Composants et services
+
+Le code suit la même répartition que celui de CashManager :
+
+- les classes **XxxApi** (fichiers **xxx-api.ts**) appellent le backend, une
+  méthode par requête, sans état ;
+- les classes **XxxService** (fichiers **xxx-service.ts**) portent les données
+  d'une fonctionnalité, leur chargement, leurs modifications et la gestion de
+  leurs erreurs (`HomeService` pour les onglets et les widgets, un service par
+  widget). Un service lié à un écran ou à un widget est fourni par le
+  composant qui l'utilise (`providers`), si bien que chaque widget a le sien
+  et que ses données disparaissent avec lui ;
+- les composants se limitent à l'affichage et aux interactions de
+  l'utilisateur : modales, navigation, formulaires.
+
+Une modification que le composant doit suivre (réinitialiser un formulaire,
+fermer une modale, ...) renvoie une `Promise<boolean>`, construite avec la
+fonction `settleRequest` (**src/app/shared/http/settle-request.ts**, identique
+dans les deux applications).
 
 ## Démarrage
 
