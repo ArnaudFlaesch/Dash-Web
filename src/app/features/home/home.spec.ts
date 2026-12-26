@@ -23,8 +23,9 @@ import { Tab } from "@features/tab/tab";
 import { ImportConfigModal } from "@features/home/import-config-modal/import-config-modal";
 import { ComponentFixture } from "@angular/core/testing";
 import { Role } from "@core/auth/role";
+import { MiniWidgetApi } from "@widgets/mini-widget-api";
 import { MiniWidgetService } from "@widgets/mini-widget-service";
-import { NotificationService } from "@features/notifications/notification-service";
+import { NotificationApi } from "@features/notifications/notification-api";
 import { WidgetList } from "@widgets/widget-list/widget-list";
 
 describe("Home", () => {
@@ -68,11 +69,15 @@ describe("Home", () => {
         },
         // The child components load their own resources, which are not tested here
         {
-          provide: MiniWidgetService,
-          useValue: { getMiniWidgets: () => of([]), miniWidgetDeleted: NEVER }
+          provide: MiniWidgetApi,
+          useValue: { getMiniWidgets: () => of([]) }
         },
         {
-          provide: NotificationService,
+          provide: MiniWidgetService,
+          useValue: { miniWidgetDeleted: NEVER }
+        },
+        {
+          provide: NotificationApi,
           useValue: { getNotifications: () => of({ content: [] }) }
         }
       ]

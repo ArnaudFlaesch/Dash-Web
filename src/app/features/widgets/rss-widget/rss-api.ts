@@ -4,7 +4,7 @@ import { Observable } from "rxjs";
 import { environment } from "@environments/environment";
 
 @Service()
-export class RssWidgetService {
+export class RssApi {
   private readonly http = inject(HttpClient);
 
   public fetchDataFromRssFeed(url: string): Observable<unknown> {

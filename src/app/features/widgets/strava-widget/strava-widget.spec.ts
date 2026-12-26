@@ -9,7 +9,7 @@ import { environment } from "@environments/environment";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { Activity, Athlete } from "./strava";
 import { StravaWidget } from "./strava-widget";
-import { StravaWidgetService } from "./strava-widget-service";
+import { StravaApi } from "./strava-api";
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from "@angular/router";
 import { BaseChartDirective } from "ng2-charts";
 import { NEVER } from "rxjs";
@@ -545,9 +545,7 @@ describe("StravaWidget login callback", () => {
   it("should get the token with the code received after the login to Strava", async () => {
     createWidget();
     // The component exchanges the code for a token through the service
-    const getTokenSpy = vi
-      .spyOn(TestBed.inject(StravaWidgetService), "getToken")
-      .mockReturnValue(NEVER);
+    const getTokenSpy = vi.spyOn(TestBed.inject(StravaApi), "getToken").mockReturnValue(NEVER);
     TestBed.tick();
     expect(getTokenSpy).not.toHaveBeenCalled();
 
@@ -557,9 +555,7 @@ describe("StravaWidget login callback", () => {
 
   it("should not get the token once the widget is destroyed", async () => {
     createWidget();
-    const getTokenSpy = vi
-      .spyOn(TestBed.inject(StravaWidgetService), "getToken")
-      .mockReturnValue(NEVER);
+    const getTokenSpy = vi.spyOn(TestBed.inject(StravaApi), "getToken").mockReturnValue(NEVER);
     TestBed.tick();
     fixture.destroy();
 

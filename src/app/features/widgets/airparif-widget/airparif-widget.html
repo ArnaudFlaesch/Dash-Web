@@ -57,7 +57,7 @@
       [airParifApiKey]="config().airParifApiKey.trim()"
       [airParifForecast]="airParifForecast()"
       [airParifCouleursIndices]="airParifCouleursIndices()"
-      [isLoading]="airParifResource.isLoading()"
+      [isLoading]="isForecastLoading()"
     />
   </ng-template>
 </dash-widget>

@@ -5,7 +5,7 @@ import { environment } from "@environments/environment";
 import { Tab } from "@features/tab/tab";
 
 @Service()
-export class TabService {
+export class TabApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.backend_url}/tabs`;
 

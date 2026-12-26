@@ -5,7 +5,7 @@ import { environment } from "@environments/environment";
 import { AirparifCouleur, AirparifForecast } from "./airparif";
 
 @Service()
-export class AirparifWidgetService {
+export class AirparifApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.backend_url}/air-parif`;
 
