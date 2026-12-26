@@ -54,7 +54,7 @@
     "@compodoc/compodoc": "2.0.0",
     "@eslint/js": "10.0.1",
     "@vitest/coverage-v8": "5.1.2",
-    "@vitest/eslint-plugin": "1.6.28",
+    "@vitest/eslint-plugin": "1.6.29",
     "angular-eslint": "22.9.0",
     "cypress": "16.7.0",
     "esbuild-visualizer": "0.7.0",
