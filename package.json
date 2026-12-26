@@ -42,7 +42,7 @@
     "angular-calendar": "0.32.2",
     "chart.js": "4.6.4",
     "date-fns": "4.4.0",
-    "ng2-charts": "11.0.0",
+    "ng2-charts": "12.0.0",
     "ol": "10.11.0",
     "rxjs": "7.8.2",
     "tslib": "2.9.1"
