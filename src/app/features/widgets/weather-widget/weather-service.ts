@@ -4,8 +4,8 @@ import { rxResource } from "@angular/core/rxjs-interop";
 import { catchError, forkJoin, of } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { isResourceLoaded } from "@shared/resources/resource-status";
-import { ForecastApiResponse, WeatherApiResponse } from "./weather";
-import { WeatherApi } from "./weather-api";
+import { ForecastApiResponse, WeatherApiResponse } from "@widgets/weather-widget/weather";
+import { WeatherApi } from "@widgets/weather-widget/weather-api";
 
 /** Weather and forecast of a city, provided by the WeatherWidget. */
 @Service({ autoProvided: false })

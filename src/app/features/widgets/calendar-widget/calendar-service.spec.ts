@@ -5,8 +5,8 @@ import { endOfDay } from "date-fns";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { CalendarData } from "./calendar-data";
-import { CalendarService } from "./calendar-service";
+import { CalendarData } from "@widgets/calendar-widget/calendar-data";
+import { CalendarService } from "@widgets/calendar-widget/calendar-service";
 
 describe("CalendarService", () => {
   const eventsUrl = `${environment.backend_url}/calendar/events`;
@@ -30,6 +30,7 @@ describe("CalendarService", () => {
     httpTestingController.verify();
   });
 
+  /** Lets the service receive the flushed responses. */
   async function settle(): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve));
   }

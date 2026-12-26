@@ -7,7 +7,7 @@ import { environment } from "@environments/environment";
 import { MiniWidgetConfig } from "@widgets/mini-widget-config";
 import { MiniWidgetService } from "@widgets/mini-widget-service";
 import { MiniWidgetType } from "@widgets/mini-widget-type";
-import { MiniWidgetListService } from "./mini-widget-list-service";
+import { MiniWidgetListService } from "@widgets/mini-widget-list/mini-widget-list-service";
 
 describe("MiniWidgetListService", () => {
   const miniWidgetsUrl = `${environment.backend_url}/mini-widgets`;
@@ -35,6 +35,7 @@ describe("MiniWidgetListService", () => {
     httpTestingController.verify();
   });
 
+  /** Answers the request of the mini widgets, then lets the service receive the response. */
   async function loadMiniWidgets(response: MiniWidgetConfig[] | null, status = 200): Promise<void> {
     TestBed.tick();
     httpTestingController

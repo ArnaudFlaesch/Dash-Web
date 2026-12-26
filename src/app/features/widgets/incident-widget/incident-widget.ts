@@ -10,8 +10,8 @@ import { ConfirmModalData } from "@shared/confirm-modal/confirm-modal-data";
 import { requiredText } from "@shared/forms/form-validators";
 import { Widget } from "@widgets/widget/widget";
 import { injectWidgetData } from "@widgets/widget-tokens";
-import { IncidentService } from "./incident-service";
-import { IncidentWidgetView } from "./incident-widget-view/incident-widget-view";
+import { IncidentService } from "@widgets/incident-widget/incident-service";
+import { IncidentWidgetView } from "@widgets/incident-widget/incident-widget-view/incident-widget-view";
 
 @Component({
   selector: "dash-incident-widget",

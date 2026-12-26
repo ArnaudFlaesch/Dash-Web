@@ -5,8 +5,8 @@ import { CalendarEvent } from "angular-calendar";
 import { endOfDay } from "date-fns";
 import { catchError, defaultIfEmpty, forkJoin, map, of } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { CalendarData } from "./calendar-data";
-import { CalendarApi } from "./calendar-api";
+import { CalendarData } from "@widgets/calendar-widget/calendar-data";
+import { CalendarApi } from "@widgets/calendar-widget/calendar-api";
 
 /** Events of several iCal calendars, provided by the CalendarWidget. */
 @Service({ autoProvided: false })

@@ -8,8 +8,8 @@ import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
 import { MatTooltip } from "@angular/material/tooltip";
 import { injectWidgetData } from "@widgets/widget-tokens";
-import { RssFeed } from "./rss-feed/rss-feed";
-import { RssService } from "./rss-service";
+import { RssFeed } from "@widgets/rss-widget/rss-feed/rss-feed";
+import { RssService } from "@widgets/rss-widget/rss-service";
 import { Widget } from "@widgets/widget/widget";
 
 @Component({

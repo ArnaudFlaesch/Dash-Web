@@ -3,8 +3,13 @@ import { computed, DestroyRef, inject, linkedSignal, Service, signal } from "@an
 import { rxResource, takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { catchError, debounceTime, distinctUntilChanged, map, of } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { Achievement, GameInfoDisplay, PlayerDataResponse, toGameInfoDisplay } from "./steam";
-import { SteamApi } from "./steam-api";
+import {
+  Achievement,
+  GameInfoDisplay,
+  PlayerDataResponse,
+  toGameInfoDisplay
+} from "@widgets/steam-widget/steam";
+import { SteamApi } from "@widgets/steam-widget/steam-api";
 
 /** Player, owned games and achievements of a Steam user, provided by the SteamWidget. */
 @Service({ autoProvided: false })

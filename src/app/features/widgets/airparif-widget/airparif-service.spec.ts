@@ -4,8 +4,12 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { AirparifCouleur, AirparifForecast, AirparifIndice } from "./airparif";
-import { AirparifService } from "./airparif-service";
+import {
+  AirparifCouleur,
+  AirparifForecast,
+  AirparifIndice
+} from "@widgets/airparif-widget/airparif";
+import { AirparifService } from "@widgets/airparif-widget/airparif-service";
 
 describe("AirparifService", () => {
   const forecastsUrl = (commune: string): string =>

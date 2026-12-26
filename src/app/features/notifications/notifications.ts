@@ -1,8 +1,8 @@
 import { Component, computed, inject } from "@angular/core";
 import { isToday } from "date-fns";
 import { NotificationToDisplay, NotificationType } from "@features/notifications/app-notification";
-import { NotificationsList } from "./notifications-list/notifications-list";
-import { NotificationService } from "./notification-service";
+import { NotificationsList } from "@features/notifications/notifications-list/notifications-list";
+import { NotificationService } from "@features/notifications/notification-service";
 
 @Component({
   selector: "dash-notifications",

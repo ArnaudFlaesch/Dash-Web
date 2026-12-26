@@ -4,7 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { environment } from "@environments/environment";
 import { WidgetType } from "@widgets/widget-type";
 import { WidgetConfig } from "@widgets/widget-config";
-import { WidgetApi } from "./widget-api";
+import { WidgetApi } from "@widgets/widget-api";
 
 describe("WidgetApi", () => {
   let widgetApi: WidgetApi;

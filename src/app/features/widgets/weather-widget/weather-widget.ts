@@ -6,8 +6,8 @@ import { form, FormField } from "@angular/forms/signals";
 import { requiredText } from "@shared/forms/form-validators";
 import { Widget } from "@widgets/widget/widget";
 import { injectWidgetData } from "@widgets/widget-tokens";
-import { WeatherService } from "./weather-service";
-import { WeatherWidgetView } from "./weather-widget-view/weather-widget-view";
+import { WeatherService } from "@widgets/weather-widget/weather-service";
+import { WeatherWidgetView } from "@widgets/weather-widget/weather-widget-view/weather-widget-view";
 
 @Component({
   selector: "dash-weather-widget",

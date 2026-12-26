@@ -2,8 +2,8 @@ import { NgOptimizedImage } from "@angular/common";
 import { Component, DestroyRef, inject, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { MatIcon } from "@angular/material/icon";
-import { StravaWidgetView } from "./strava-widget-view/strava-widget-view";
-import { StravaService } from "./strava-service";
+import { StravaWidgetView } from "@widgets/strava-widget/strava-widget-view/strava-widget-view";
+import { StravaService } from "@widgets/strava-widget/strava-service";
 import { Widget } from "@widgets/widget/widget";
 
 @Component({

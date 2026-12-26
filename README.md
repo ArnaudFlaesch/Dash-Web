@@ -55,7 +55,8 @@ puis d'adapter le fichier généré aux règles de Stylelint (noms des variables
 ### Styles
 
 Les styles sont organisés de la même façon que ceux de
-[CashManager](https://github.com/ArnaudFlaesch/CashManager), dans **src/styles** :
+[CashManager](https://github.com/ArnaudFlaesch/CashManager), dans
+**src/styles** :
 
 - **\_mixins.scss**, **\_base.scss** et **\_layout.scss** sont identiques dans
   les deux applications : le mixin `themed` qui décline une règle en thème clair

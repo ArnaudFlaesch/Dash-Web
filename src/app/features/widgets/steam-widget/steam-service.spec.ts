@@ -4,8 +4,8 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { GameInfoResponse, PlayerDataResponse } from "./steam";
-import { SteamService } from "./steam-service";
+import { GameInfoResponse, PlayerDataResponse } from "@widgets/steam-widget/steam";
+import { SteamService } from "@widgets/steam-widget/steam-service";
 
 describe("SteamService", () => {
   const playersUrl = `${environment.backend_url}/steam/players`;
@@ -44,11 +44,13 @@ describe("SteamService", () => {
     httpTestingController.verify();
   });
 
+  /** Lets the resources receive the flushed responses, then send the requests depending on them. */
   async function settle(): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve));
     TestBed.tick();
   }
 
+  /** Loads the player and the first page of their games. */
   async function loadUser(): Promise<void> {
     store.refresh("user");
     TestBed.tick();

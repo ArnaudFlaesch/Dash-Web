@@ -6,8 +6,8 @@ import { MatInput } from "@angular/material/input";
 import { requiredText } from "@shared/forms/form-validators";
 import { Widget } from "@widgets/widget/widget";
 import { injectWidgetData } from "@widgets/widget-tokens";
-import { SteamService } from "./steam-service";
-import { SteamWidgetView } from "./steam-widget-view/steam-widget-view";
+import { SteamService } from "@widgets/steam-widget/steam-service";
+import { SteamWidgetView } from "@widgets/steam-widget/steam-widget-view/steam-widget-view";
 
 @Component({
   selector: "dash-steam-widget",

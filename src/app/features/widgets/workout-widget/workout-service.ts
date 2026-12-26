@@ -26,8 +26,8 @@ import {
   WorkoutStatsByPeriod,
   WorkoutStatisticsPeriod,
   WorkoutType
-} from "./workout";
-import { WorkoutApi } from "./workout-api";
+} from "@widgets/workout-widget/workout";
+import { WorkoutApi } from "@widgets/workout-widget/workout-api";
 
 /** Workout types, sessions, exercises and statistics, provided by the WorkoutWidget. */
 @Service({ autoProvided: false })

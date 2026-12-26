@@ -3,8 +3,8 @@ import { computed, inject, Service, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { catchError, forkJoin, of } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { AirparifCouleur, AirparifForecast } from "./airparif";
-import { AirparifApi } from "./airparif-api";
+import { AirparifCouleur, AirparifForecast } from "@widgets/airparif-widget/airparif";
+import { AirparifApi } from "@widgets/airparif-widget/airparif-api";
 
 /** Air quality forecast of a commune, provided by the AirparifWidget. */
 @Service({ autoProvided: false })

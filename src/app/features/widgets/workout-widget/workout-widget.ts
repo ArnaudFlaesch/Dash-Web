@@ -7,11 +7,11 @@ import {
   WorkoutSession,
   WorkoutStatisticsPeriod,
   WorkoutWidgetView
-} from "./workout";
-import { WorkoutSessionEdit } from "./workout-session-edit/workout-session-edit";
-import { WorkoutSessionsView } from "./workout-sessions-view/workout-sessions-view";
-import { WorkoutStatisticsView } from "./workout-statistics-view/workout-statistics-view";
-import { WorkoutService } from "./workout-service";
+} from "@widgets/workout-widget/workout";
+import { WorkoutSessionEdit } from "@widgets/workout-widget/workout-session-edit/workout-session-edit";
+import { WorkoutSessionsView } from "@widgets/workout-widget/workout-sessions-view/workout-sessions-view";
+import { WorkoutStatisticsView } from "@widgets/workout-widget/workout-statistics-view/workout-statistics-view";
+import { WorkoutService } from "@widgets/workout-widget/workout-service";
 
 @Component({
   selector: "dash-workout-widget",

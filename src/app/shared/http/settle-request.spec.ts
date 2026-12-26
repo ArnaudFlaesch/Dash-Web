@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { of, throwError } from "rxjs";
 import { vi } from "vitest";
-import { settleRequest } from "./settle-request";
+import { settleRequest } from "@shared/http/settle-request";
 
 describe("settleRequest", () => {
   it("Should apply the response and resolve to true when the request succeeds", async () => {

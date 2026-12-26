@@ -8,7 +8,7 @@ import { Tab } from "@features/tab/tab";
 import { WidgetConfig } from "@widgets/widget-config";
 import { WidgetService } from "@widgets/widget-service";
 import { WidgetType } from "@widgets/widget-type";
-import { HomeService } from "./home-service";
+import { HomeService } from "@features/home/home-service";
 
 describe("HomeService", () => {
   const tabsUrl = `${environment.backend_url}/tabs`;
@@ -50,6 +50,7 @@ describe("HomeService", () => {
     TestBed.tick();
   }
 
+  /** Answers the request of the widgets of a tab, then lets the service receive them. */
   async function flushWidgets(tabId: number, widgetsOfTab: WidgetConfig[]): Promise<void> {
     httpTestingController
       .expectOne({ method: "GET", url: `${widgetsUrl}?tabId=${tabId}` })
@@ -57,6 +58,7 @@ describe("HomeService", () => {
     await settle();
   }
 
+  /** Loads the tabs, then the widgets of the active tab. */
   async function loadDashboard(initialTabId?: number): Promise<void> {
     if (initialTabId !== undefined) {
       store.selectInitialTab(initialTabId);

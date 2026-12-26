@@ -4,7 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { environment } from "@environments/environment";
 import { MiniWidgetType } from "@widgets/mini-widget-type";
 import { MiniWidgetConfig } from "@widgets/mini-widget-config";
-import { MiniWidgetApi } from "./mini-widget-api";
+import { MiniWidgetApi } from "@widgets/mini-widget-api";
 
 describe("MiniWidgetApi", () => {
   let miniWidgetApi: MiniWidgetApi;

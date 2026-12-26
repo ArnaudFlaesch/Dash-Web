@@ -53,6 +53,7 @@ describe("NotificationService", () => {
     httpTestingController.verify();
   });
 
+  /** Answers the request of the notifications, then lets the service receive them. */
   async function loadNotifications(content: AppNotification[]): Promise<void> {
     TestBed.tick();
     httpTestingController.expectOne(notificationsUrl).flush({ content });

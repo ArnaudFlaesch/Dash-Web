@@ -5,7 +5,7 @@ import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
 import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
-import { RssService } from "./rss-service";
+import { RssService } from "@widgets/rss-widget/rss-service";
 
 describe("RssService", () => {
   const feedUrl = "https://example.com/feed.xml";
@@ -38,6 +38,7 @@ describe("RssService", () => {
     httpTestingController.verify();
   });
 
+  /** Loads a feed whose articles have these guids. */
   async function loadFeed(guids: unknown[]): Promise<void> {
     store.refresh(feedUrl);
     TestBed.tick();

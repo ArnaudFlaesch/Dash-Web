@@ -5,8 +5,8 @@ import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
 import { WIDGET_ID } from "@widgets/widget-tokens";
-import { IncidentStreak } from "./incident";
-import { IncidentService } from "./incident-service";
+import { IncidentStreak } from "@widgets/incident-widget/incident";
+import { IncidentService } from "@widgets/incident-widget/incident-service";
 
 describe("IncidentService", () => {
   const incidentUrl = `${environment.backend_url}/widgets/7/incident`;
@@ -41,11 +41,13 @@ describe("IncidentService", () => {
     httpTestingController.verify();
   });
 
+  /** Lets the resources receive the flushed responses, then send the requests depending on them. */
   async function settle(): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve));
     TestBed.tick();
   }
 
+  /** Loads the incident, then its streaks. */
   async function loadIncident(): Promise<void> {
     store.refresh();
     TestBed.tick();

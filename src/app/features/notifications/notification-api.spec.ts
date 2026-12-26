@@ -4,7 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { environment } from "@environments/environment";
 import { AppNotification, NotificationType } from "@features/notifications/app-notification";
 import { Page } from "@shared/pagination/page";
-import { NotificationApi } from "./notification-api";
+import { NotificationApi } from "@features/notifications/notification-api";
 
 describe("NotificationApi", () => {
   let notificationApi: NotificationApi;

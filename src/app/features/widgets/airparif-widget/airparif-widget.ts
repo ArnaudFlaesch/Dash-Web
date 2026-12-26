@@ -5,9 +5,14 @@ import { MatInput } from "@angular/material/input";
 import { MatTooltip } from "@angular/material/tooltip";
 import { Widget } from "@widgets/widget/widget";
 import { injectWidgetData } from "@widgets/widget-tokens";
-import { AirparifMap } from "./airparif-map/airparif-map";
-import { AirparifService } from "./airparif-service";
-import { AIRPARIF_WEBSITE_URL, AirparifIndice, getIndiceClass, getIndiceLabel } from "./airparif";
+import { AirparifMap } from "@widgets/airparif-widget/airparif-map/airparif-map";
+import { AirparifService } from "@widgets/airparif-widget/airparif-service";
+import {
+  AIRPARIF_WEBSITE_URL,
+  AirparifIndice,
+  getIndiceClass,
+  getIndiceLabel
+} from "@widgets/airparif-widget/airparif";
 import { form, FormField, pattern } from "@angular/forms/signals";
 import { requiredText } from "@shared/forms/form-validators";
 

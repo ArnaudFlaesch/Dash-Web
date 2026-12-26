@@ -5,8 +5,8 @@ import { isAfter } from "date-fns";
 import { catchError, finalize, map, of } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { settleRequest } from "@shared/http/settle-request";
-import { Activity, Athlete, TokenData } from "./strava";
-import { StravaApi } from "./strava-api";
+import { Activity, Athlete, TokenData } from "@widgets/strava-widget/strava";
+import { StravaApi } from "@widgets/strava-widget/strava-api";
 
 /** Strava tokens (kept in the local storage), athlete and activities, provided by the StravaWidget. */
 @Service({ autoProvided: false })

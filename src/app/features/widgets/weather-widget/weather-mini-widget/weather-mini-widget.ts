@@ -3,14 +3,14 @@ import { DecimalPipe, NgOptimizedImage } from "@angular/common";
 import { MatIcon } from "@angular/material/icon";
 import { MatTooltip } from "@angular/material/tooltip";
 import { InitialUppercasePipe } from "@shared/text/initial-uppercase-pipe";
-import { getWeatherIconUrl } from "../weather";
+import { getWeatherIconUrl } from "@widgets/weather-widget/weather";
 import { form, FormField } from "@angular/forms/signals";
 import { requiredText } from "@shared/forms/form-validators";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { MiniWidget } from "@widgets/mini-widget/mini-widget";
 import { injectWidgetData } from "@widgets/widget-tokens";
-import { WeatherMiniService } from "./weather-mini-service";
+import { WeatherMiniService } from "@widgets/weather-widget/weather-mini-widget/weather-mini-service";
 
 @Component({
   selector: "dash-weather-mini-widget",

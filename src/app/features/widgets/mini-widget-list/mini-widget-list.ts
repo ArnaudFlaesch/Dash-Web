@@ -11,7 +11,7 @@ import { WeatherMiniWidget } from "@widgets/weather-widget/weather-mini-widget/w
 import { cachedWidgetInjectors } from "@widgets/widget-tokens";
 import { WidgetTypePickerData } from "@widgets/widget-type-picker-modal/widget-type-picker-data";
 import { MINI_WIDGET_TYPE_OPTIONS } from "@widgets/widget-type-picker-modal/widget-type-options";
-import { MiniWidgetListService } from "./mini-widget-list-service";
+import { MiniWidgetListService } from "@widgets/mini-widget-list/mini-widget-list-service";
 
 @Component({
   selector: "dash-mini-widget-list",

@@ -1,11 +1,11 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
 import { CalendarEvent } from "angular-calendar";
-import { CalendarService } from "./calendar-service";
-import { EventDetailModal } from "./event-detail-modal/event-detail-modal";
+import { CalendarService } from "@widgets/calendar-widget/calendar-service";
+import { EventDetailModal } from "@widgets/calendar-widget/event-detail-modal/event-detail-modal";
 import { MatTooltip } from "@angular/material/tooltip";
 import { MatButton, MatIconButton } from "@angular/material/button";
-import { CalendarWidgetView } from "./calendar-widget-view/calendar-widget-view";
+import { CalendarWidgetView } from "@widgets/calendar-widget/calendar-widget-view/calendar-widget-view";
 import { MatIcon } from "@angular/material/icon";
 import { applyEach, form, FormField, minLength } from "@angular/forms/signals";
 import { requiredText } from "@shared/forms/form-validators";

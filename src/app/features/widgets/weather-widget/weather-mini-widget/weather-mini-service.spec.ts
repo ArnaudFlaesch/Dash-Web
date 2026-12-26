@@ -4,8 +4,8 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { weatherData } from "../weather-widget-fixtures";
-import { WeatherMiniService } from "./weather-mini-service";
+import { weatherData } from "@widgets/weather-widget/weather-widget-fixtures";
+import { WeatherMiniService } from "@widgets/weather-widget/weather-mini-widget/weather-mini-service";
 
 describe("WeatherMiniService", () => {
   const weatherUrl = `${environment.backend_url}/weather/current?city=Paris`;

@@ -7,8 +7,8 @@ import { isResourceLoaded } from "@shared/resources/resource-status";
 import { WidgetConfig } from "@widgets/widget-config";
 import { WidgetApi } from "@widgets/widget-api";
 import { injectWidgetData, WIDGET_ID } from "@widgets/widget-tokens";
-import { Article, RssHeader } from "./article";
-import { RssApi } from "./rss-api";
+import { Article, RssHeader } from "@widgets/rss-widget/article";
+import { RssApi } from "@widgets/rss-widget/rss-api";
 
 /** Channel of an RSS feed and its read articles, provided by the RssWidget. */
 @Service({ autoProvided: false })

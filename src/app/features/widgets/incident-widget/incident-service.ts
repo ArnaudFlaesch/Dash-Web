@@ -5,8 +5,8 @@ import { catchError, map, of } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { isResourceLoaded } from "@shared/resources/resource-status";
 import { WIDGET_ID } from "@widgets/widget-tokens";
-import { Incident, IncidentStreak } from "./incident";
-import { IncidentApi } from "./incident-api";
+import { Incident, IncidentStreak } from "@widgets/incident-widget/incident";
+import { IncidentApi } from "@widgets/incident-widget/incident-api";
 
 /** Incident of the widget and its streaks, provided by the IncidentWidget. */
 @Service({ autoProvided: false })
