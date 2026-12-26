@@ -54,7 +54,7 @@
 
   // Same size and weight in both apps, in the display font of each one
   &-name {
-    font-family: $font-display;
+    font-family: $font-family-display;
     font-size: 1.25rem;
     font-weight: 700;
     line-height: 1.75rem;
@@ -74,7 +74,7 @@
   #edit-mode-banner {
     margin-bottom: $space-md;
     padding: $space-xs $space-xs $space-xs $space-md;
-    border-radius: $border-radius-lg;
+    border-radius: $radius-lg;
   }
 
   .dashboard-message {
@@ -89,7 +89,7 @@
     }
 
     h2 {
-      font-family: $font-display;
+      font-family: $font-family-display;
     }
 
     .dashboard-message-icon {

@@ -6,7 +6,7 @@ import { Page } from "@shared/pagination/page";
 import { AchievementResponse, GameInfoResponse, PlayerDataResponse } from "./steam";
 
 @Service()
-export class SteamWidgetService {
+export class SteamApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.backend_url}/steam/players`;
 

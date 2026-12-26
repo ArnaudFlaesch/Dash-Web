@@ -4,15 +4,17 @@ import { MatButton, MatIconButton } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { MatTooltip } from "@angular/material/tooltip";
+import { MiniWidgetApi } from "@widgets/mini-widget-api";
 import { MiniWidgetService } from "@widgets/mini-widget-service";
 import { AbstractWidget } from "@widgets/abstract-widget/abstract-widget";
 import { WIDGET_PERSISTENCE, WidgetPersistence } from "@widgets/abstract-widget/widget-persistence";
 
-/** Saves and deletes the widget with the MiniWidgetService. */
+/** Saves and deletes the widget with the MiniWidgetApi, its deletion is notified to the list with the MiniWidgetService. */
 function injectMiniWidgetPersistence(): WidgetPersistence {
+  const api = inject(MiniWidgetApi);
   const service = inject(MiniWidgetService);
   return {
-    updateWidgetData: (widgetId, data) => service.updateWidgetData(widgetId, data),
+    updateWidgetData: (widgetId, data) => api.updateWidgetData(widgetId, data),
     deleteWidget: (widgetId) => service.notifyMiniWidgetDeleted(widgetId)
   };
 }

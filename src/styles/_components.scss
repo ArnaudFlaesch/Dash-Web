@@ -5,7 +5,7 @@
 
 // Raised surface (card)
 .surface {
-  border-radius: $border-radius-lg;
+  border-radius: $radius-lg;
 
   @include themed {
     border: 1px solid $color-border;
@@ -16,7 +16,7 @@
 
 // Bordered box, set back from the surface containing it
 .inset {
-  border-radius: $border-radius-lg;
+  border-radius: $radius-lg;
   box-sizing: border-box;
 
   @include themed {
@@ -77,7 +77,7 @@
   &.highlight-expanded.mat-expanded {
     @include mat.expansion-overrides(
       (
-        container-shape: $border-radius-lg
+        container-shape: $radius-lg
       )
     );
 
