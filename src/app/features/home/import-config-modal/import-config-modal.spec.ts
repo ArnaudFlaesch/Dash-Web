@@ -77,7 +77,7 @@ describe("ImportConfigModal", () => {
     const request = httpTestingController.expectOne(importUrl);
     expect((request.request.body as FormData).get("file")).toEqual(file);
     request.flush(null, { status: 204, statusText: "No Content" });
-    expect(closeSpy).toHaveBeenCalled();
+    await vi.waitFor(() => expect(closeSpy).toHaveBeenCalled());
   });
 
   it("Should disable the upload button when the file selection is cleared", async () => {

@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from "@angular/common/http";
 import { Component, inject, signal } from "@angular/core";
 import { MatButton } from "@angular/material/button";
 import {
@@ -9,11 +8,11 @@ import {
   MatDialogTitle
 } from "@angular/material/dialog";
 import { ConfigService } from "@features/home/config-service";
-import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 
 @Component({
   selector: "dash-import-config-modal",
   templateUrl: "./import-config-modal.html",
+  providers: [ConfigService],
   imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatDialogClose]
 })
 export class ImportConfigModal {
@@ -24,15 +23,10 @@ export class ImportConfigModal {
     upload: "Importer"
   };
 
-  private readonly ERROR_MESSAGES = {
-    importConfiguration: "Erreur lors de l'import de la configuration."
-  };
-
   public readonly fileToUpload = signal<File | null>(null);
-  public readonly isUploading = signal(false);
-
   private readonly configService = inject(ConfigService);
-  private readonly errorHandlerService = inject(ErrorHandlerService);
+  public readonly isUploading = this.configService.isUploading;
+
   private readonly dialogRef = inject<MatDialogRef<ImportConfigModal>>(MatDialogRef);
 
   public selectFile(event: Event): void {
@@ -40,21 +34,12 @@ export class ImportConfigModal {
     this.fileToUpload.set((event.target as HTMLInputElement).files?.[0] ?? null);
   }
 
-  public upload(): void {
+  public async upload(): Promise<void> {
     const file = this.fileToUpload();
     // The configuration is only imported once, even if the button is clicked again meanwhile
-    if (file && !this.isUploading()) {
-      this.isUploading.set(true);
-      this.configService.importConfig(file).subscribe({
-        error: (error: HttpErrorResponse) => {
-          this.isUploading.set(false);
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.importConfiguration);
-        },
-        complete: () => {
-          this.dialogRef.close();
-          window.location.reload();
-        }
-      });
+    if (file && (await this.configService.importConfig(file))) {
+      this.dialogRef.close();
+      window.location.reload();
     }
   }
 }

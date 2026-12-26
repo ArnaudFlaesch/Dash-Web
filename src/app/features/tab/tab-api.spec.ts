@@ -3,10 +3,10 @@ import { HttpTestingController, provideHttpClientTesting } from "@angular/common
 import { TestBed } from "@angular/core/testing";
 import { environment } from "@environments/environment";
 import { Tab } from "@features/tab/tab";
-import { TabService } from "./tab-service";
+import { TabApi } from "./tab-api";
 
-describe("TabService", () => {
-  let tabService: TabService;
+describe("TabApi", () => {
+  let tabApi: TabApi;
   let httpTestingController: HttpTestingController;
 
   const tabUrl = `${environment.backend_url}/tabs`;
@@ -16,7 +16,7 @@ describe("TabService", () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()]
     });
-    tabService = TestBed.inject(TabService);
+    tabApi = TestBed.inject(TabApi);
     httpTestingController = TestBed.inject(HttpTestingController);
   });
 
@@ -26,7 +26,7 @@ describe("TabService", () => {
 
   it("Should get the tabs", () => {
     let tabs: Tab[] = [];
-    tabService.getTabs().subscribe((response) => (tabs = response));
+    tabApi.getTabs().subscribe((response) => (tabs = response));
     const request = httpTestingController.expectOne(tabUrl);
     expect(request.request.method).toEqual("GET");
     request.flush([tab]);
@@ -34,7 +34,7 @@ describe("TabService", () => {
   });
 
   it("Should add a tab", () => {
-    tabService.addTab("Nouvel onglet").subscribe();
+    tabApi.addTab("Nouvel onglet").subscribe();
     const request = httpTestingController.expectOne(tabUrl);
     expect(request.request.method).toEqual("POST");
     expect(request.request.body).toEqual({ label: "Nouvel onglet" });
@@ -42,7 +42,7 @@ describe("TabService", () => {
   });
 
   it("Should update a tab", () => {
-    tabService.updateTab(1, "Météo", 2).subscribe();
+    tabApi.updateTab(1, "Météo", 2).subscribe();
     const request = httpTestingController.expectOne(`${tabUrl}/1`);
     expect(request.request.method).toEqual("PUT");
     expect(request.request.body).toEqual({ label: "Météo", tabOrder: 2 });
@@ -50,7 +50,7 @@ describe("TabService", () => {
   });
 
   it("Should update all the tabs", () => {
-    tabService.updateTabs([tab]).subscribe();
+    tabApi.updateTabs([tab]).subscribe();
     const request = httpTestingController.expectOne(tabUrl);
     expect(request.request.method).toEqual("PATCH");
     expect(request.request.body).toEqual([tab]);
@@ -58,7 +58,7 @@ describe("TabService", () => {
   });
 
   it("Should delete a tab", () => {
-    tabService.deleteTab(1).subscribe();
+    tabApi.deleteTab(1).subscribe();
     const request = httpTestingController.expectOne(`${tabUrl}/1`);
     expect(request.request.method).toEqual("DELETE");
     request.flush(null);

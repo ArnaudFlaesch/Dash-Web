@@ -5,7 +5,7 @@ import { environment } from "@environments/environment";
 import { ForecastApiResponse, WeatherApiResponse } from "./weather";
 
 @Service()
-export class WeatherWidgetService {
+export class WeatherApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.backend_url}/weather`;
 
