@@ -26,6 +26,9 @@ describe("SteamService", () => {
   let handleErrorSpy: Mock;
 
   beforeEach(() => {
+    // Only the timers of the search debounce are faked, before the service subscribes to it,
+    // so that the search doesn't depend on the speed of the machine
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
     TestBed.configureTestingModule({
       providers: [SteamService, provideHttpClient(), provideHttpClientTesting()]
     });
@@ -37,6 +40,7 @@ describe("SteamService", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     httpTestingController.verify();
   });
 
@@ -96,7 +100,11 @@ describe("SteamService", () => {
     expect(store.searchQuery()).toEqual("half");
     TestBed.tick();
     // Searched once the query has not changed for half a second
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    vi.advanceTimersByTime(499);
+    TestBed.tick();
+    expect(store.pageNumber()).toEqual(1);
+    httpTestingController.expectNone(`${playersUrl}/user/games?search=half`);
+    vi.advanceTimersByTime(1);
     TestBed.tick();
     expect(store.pageNumber()).toEqual(0);
     httpTestingController
