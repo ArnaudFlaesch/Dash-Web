@@ -3,7 +3,7 @@
 .map-frame {
   position: relative;
   overflow: hidden;
-  border-radius: $border-radius-lg;
+  border-radius: $radius-lg;
 }
 
 #map-loading {
@@ -29,7 +29,7 @@ $indice-dot-size: 10px;
   width: min(#{$sidebar-width}, calc(100% - #{$sidebar-margin * 2}));
   overflow: hidden;
   z-index: 1000;
-  border-radius: $border-radius-lg;
+  border-radius: $radius-lg;
 
   @include motion-safe {
     transition:
@@ -85,7 +85,7 @@ $indice-dot-size: 10px;
   position: relative;
   width: $sidebar-tab-icon-size;
   height: $sidebar-tab-icon-size;
-  border-radius: $border-radius-lg;
+  border-radius: $radius-lg;
   transition:
     background-color 150ms,
     color 150ms;
@@ -130,7 +130,7 @@ $indice-dot-size: 10px;
   right: -2px;
   width: $indice-dot-size;
   height: $indice-dot-size;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
 
   @include motion-safe {
     transition:
@@ -193,7 +193,7 @@ $indice-dot-size: 10px;
   height: 32px;
   padding: 0;
   border: none;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   background: none;
   color: inherit;
   cursor: pointer;
@@ -202,14 +202,14 @@ $indice-dot-size: 10px;
 
 #forecast-select-buttons {
   padding: 3px;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
 }
 
 .forecast-select-button {
   flex: 1;
   padding: 6px $space-sm;
   border: none;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   background: none;
   font: inherit;
   font-size: 0.85rem;
@@ -222,7 +222,7 @@ $indice-dot-size: 10px;
 
 #global-indice {
   padding: $space-md;
-  border-radius: $border-radius-lg;
+  border-radius: $radius-lg;
   transition: background-color 300ms;
 }
 
@@ -232,7 +232,7 @@ $indice-dot-size: 10px;
   flex-shrink: 0;
   width: 48px;
   height: 48px;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   transition: background-color 300ms;
 
   mat-icon {
@@ -245,7 +245,7 @@ $indice-dot-size: 10px;
 }
 
 #global-indice-value {
-  font-family: $font-display;
+  font-family: $font-family-display;
   font-size: 1.4rem;
   font-weight: 600;
   line-height: 1.2;
@@ -278,7 +278,7 @@ $indice-dot-size: 10px;
 .pollutant-formula {
   min-width: 3.25rem;
   padding: 2px $space-xs;
-  border-radius: $border-radius;
+  border-radius: $radius-sm;
   font-size: 0.8rem;
   font-weight: 600;
   text-align: center;
@@ -291,7 +291,7 @@ $indice-dot-size: 10px;
 .indice-badge {
   flex-shrink: 0;
   padding: 2px $space-sm;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
@@ -301,7 +301,7 @@ $indice-dot-size: 10px;
   flex-shrink: 0;
   width: $indice-dot-size;
   height: $indice-dot-size;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
 }
 
 #indices-legend {
@@ -312,7 +312,7 @@ $indice-dot-size: 10px;
 
 .indice-label {
   padding: 2px $space-xs;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   font-size: 0.8rem;
 
   &.active {
