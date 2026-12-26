@@ -11,7 +11,7 @@ $today-chip-height: 28px;
   margin-top: calc((#{$widget-header-height} - #{$today-chip-height}) / 2);
   margin-right: $space-xs;
   padding: 0 10px;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   font-size: 0.8rem;
   font-weight: 500;
   white-space: nowrap;
@@ -20,5 +20,5 @@ $today-chip-height: 28px;
 #airparif-today-dot {
   width: 10px;
   height: 10px;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
 }

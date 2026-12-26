@@ -1,6 +1,7 @@
 @use "mixins" as *;
 
-// Global layout classes, combined in the templates (e.g. class="row items-center gap-sm")
+// Utility classes, combined in the templates (e.g. class="row items-center gap-sm").
+// Shared by Dash and CashManager: keep both copies identical.
 
 .row {
   display: flex;
@@ -66,6 +67,12 @@
 
   height: 100%;
   margin: auto;
+}
+
+// Chart.js sizes the canvas from its container (see Chart.js "Responsive Charts")
+.chart-container {
+  position: relative;
+  min-width: 0;
 }
 
 // Text cut with an ellipsis on a single line

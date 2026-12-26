@@ -26,7 +26,7 @@
   align-items: center;
   gap: $space-xs;
   padding: $space-xs 0.75rem $space-xs $space-sm;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 
@@ -84,7 +84,7 @@
 
 .workout-type-name {
   padding: 0.2rem 0.75rem;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   font-size: 0.85rem;
   font-weight: 500;
 }
