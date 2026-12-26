@@ -1,9 +1,13 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import OlMap from "ol/Map";
 import TileLayer from "ol/layer/Tile";
+import OlMap from "ol/Map";
 import { get as getProjection } from "ol/proj";
 import TileWMS from "ol/source/TileWMS";
-import { AIRPARIF_WEBSITE_URL, AirparifCouleur, AirparifForecast } from "../airparif";
+import {
+  AIRPARIF_WEBSITE_URL,
+  AirparifCouleur,
+  AirparifForecast
+} from "@widgets/airparif-widget/airparif";
 import { AirparifMap } from "./airparif-map";
 
 describe("AirparifMap", () => {

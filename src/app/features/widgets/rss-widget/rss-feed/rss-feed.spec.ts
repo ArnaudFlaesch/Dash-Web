@@ -1,8 +1,7 @@
-import { Article } from "../article";
-
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { RssFeed } from "./rss-feed";
 import { Mock, vi } from "vitest";
+import { Article } from "@widgets/rss-widget/article";
+import { RssFeed } from "./rss-feed";
 
 describe("RssFeed", () => {
   let component: RssFeed;

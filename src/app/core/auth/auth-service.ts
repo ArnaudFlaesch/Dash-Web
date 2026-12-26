@@ -2,9 +2,9 @@ import { HttpClient } from "@angular/common/http";
 import { computed, inject, Service, signal } from "@angular/core";
 import { Observable, tap } from "rxjs";
 import { environment } from "@environments/environment";
-import { Role } from "@core/auth/role";
-import { User } from "@core/auth/user";
-import { Jwt } from "@core/auth/jwt";
+import { Jwt } from "./jwt";
+import { Role } from "./role";
+import { User } from "./user";
 
 @Service()
 export class AuthService {

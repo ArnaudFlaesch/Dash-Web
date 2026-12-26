@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { vi } from "vitest";
-import { WorkoutStatisticsPeriod } from "../workout";
+import { WorkoutStatisticsPeriod } from "@widgets/workout-widget/workout";
 import { WorkoutStatisticsView } from "./workout-statistics-view";
 
 describe("WorkoutStatisticsView", () => {

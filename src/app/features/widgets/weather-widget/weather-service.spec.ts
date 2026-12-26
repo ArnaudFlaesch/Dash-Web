@@ -4,8 +4,9 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { forecastData, weatherData } from "./weather-widget-fixtures";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { WeatherService } from "./weather-service";
+import { forecastData, weatherData } from "./weather-widget-fixtures";
 
 describe("WeatherService", () => {
   const weatherUrl = `${environment.backend_url}/weather/current?city=Paris`;
@@ -42,7 +43,7 @@ describe("WeatherService", () => {
     expect(store.isLoaded()).toBe(false);
     httpTestingController.expectOne(weatherUrl).flush(weatherData);
     httpTestingController.expectOne(forecastUrl).flush(forecastData);
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
 
     expect(store.city()).toEqual("Paris");
     expect(store.weather()).toEqual(weatherData);
@@ -58,7 +59,7 @@ describe("WeatherService", () => {
       .expectOne(weatherUrl)
       .flush(null, { status: 500, statusText: "Server error" });
     httpTestingController.expectOne(forecastUrl);
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
 
     expect(store.weather()).toBeUndefined();
     expect(store.isLoaded()).toBe(true);

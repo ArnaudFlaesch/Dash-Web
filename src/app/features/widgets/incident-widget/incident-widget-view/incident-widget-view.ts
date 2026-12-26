@@ -2,7 +2,7 @@ import { Component, computed, input, output, signal } from "@angular/core";
 import { MatButton } from "@angular/material/button";
 import { differenceInDays } from "date-fns";
 import { DateFormatPipe } from "@shared/dates/date-format-pipe";
-import { IncidentStreak, IncidentView } from "../incident";
+import { IncidentStreak, IncidentView } from "@widgets/incident-widget/incident";
 
 @Component({
   selector: "dash-incident-widget-view",

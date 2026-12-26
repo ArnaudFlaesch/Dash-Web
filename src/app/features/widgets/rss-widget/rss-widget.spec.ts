@@ -1,11 +1,11 @@
-import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { Mock, vi } from "vitest";
-import { environment } from "@environments/environment";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
+import { environment } from "@environments/environment";
+import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { RssWidget } from "./rss-widget";
 
 describe("RssWidget", () => {
@@ -366,5 +366,21 @@ describe("RssWidget", () => {
     await fixture.whenStable();
     await openEdition();
     expect(element.querySelector<HTMLInputElement>("#rss-feed-url")!.value).toEqual(urlFeed);
+  });
+
+  it("Should keep the edited configuration when the edition of a never saved widget is cancelled", async () => {
+    createComponent(undefined);
+    await fixture.whenStable();
+    const input = element.querySelector<HTMLInputElement>("#rss-feed-url")!;
+    input.value = "https://other.feed/rss";
+    input.dispatchEvent(new Event("input"));
+    await fixture.whenStable();
+
+    // A never saved widget has no cancel button, the edition can only be cancelled by the widget
+    fixture.debugElement.query(By.css("dash-widget")).triggerEventHandler("editionCancelled");
+    await fixture.whenStable();
+    expect(element.querySelector<HTMLInputElement>("#rss-feed-url")!.value).toEqual(
+      "https://other.feed/rss"
+    );
   });
 });

@@ -1,4 +1,3 @@
-import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { provideHttpClient } from "@angular/common/http";
 import {
   HttpTestingController,
@@ -6,11 +5,13 @@ import {
   TestRequest
 } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { vi } from "vitest";
-import { environment } from "@environments/environment";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { forecastData, weatherData } from "./weather-widget-fixtures";
+import { environment } from "@environments/environment";
+import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { WeatherWidget } from "./weather-widget";
+import { forecastData, weatherData } from "./weather-widget-fixtures";
 
 describe("WeatherWidget", () => {
   const weatherPath = environment.backend_url + "/weather/";
@@ -215,5 +216,19 @@ describe("WeatherWidget", () => {
     await fixture.whenStable();
     await openEdition();
     expect(element.querySelector<HTMLInputElement>("#city-name-input")!.value).toEqual("Paris");
+  });
+
+  it("Should keep the edited configuration when the edition of a never saved widget is cancelled", async () => {
+    createComponent(undefined);
+    await fixture.whenStable();
+    const input = element.querySelector<HTMLInputElement>("#city-name-input")!;
+    input.value = "Lyon";
+    input.dispatchEvent(new Event("input"));
+    await fixture.whenStable();
+
+    // A never saved widget has no cancel button, the edition can only be cancelled by the widget
+    fixture.debugElement.query(By.css("dash-widget")).triggerEventHandler("editionCancelled");
+    await fixture.whenStable();
+    expect(element.querySelector<HTMLInputElement>("#city-name-input")!.value).toEqual("Lyon");
   });
 });

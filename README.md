@@ -55,7 +55,8 @@ puis d'adapter le fichier généré aux règles de Stylelint (noms des variables
 ### Styles
 
 Les styles sont organisés de la même façon que ceux de
-[CashManager](https://github.com/ArnaudFlaesch/CashManager), dans **src/styles** :
+[CashManager](https://github.com/ArnaudFlaesch/CashManager), dans
+**src/styles** :
 
 - **\_mixins.scss**, **\_base.scss** et **\_layout.scss** sont identiques dans
   les deux applications : le mixin `themed` qui décline une règle en thème clair
@@ -99,7 +100,7 @@ dans les deux applications).
 
 Les imports passent de préférence par les alias de **tsconfig.json**
 (`@core`, `@features`, `@widgets`, `@shared`, `@environments`, ...)
-plutôt que par des chemins relatifs, comme le demande l'analyse de Codacy.
+plutôt que par des chemins relatifs, sauf pour un fichier du même dossier (`./`).
 
 Les specs des classes **XxxApi** vérifient les requêtes envoyées au backend.
 Celles des classes **XxxService** passent par le `HttpTestingController`
@@ -184,6 +185,12 @@ des règles définies dans le fichier **eslint.config.mjs**.
 
 Affiche la liste des erreurs liées au code CSS/Sass à partir des règles
 définies dans le fichier **stylelint.config.mjs**.
+
+Sur Codacy, Stylelint lit **stylelint.config.mjs**. ESLint 9 y utilise des règles
+configurées dans Codacy, reprises de **eslint.config.mjs** : Codacy n'installe
+pas les dépendances, donc les règles qui ont besoin des types ou de la résolution
+des imports en sont exclues. Semgrep, Trivy et Checkov complètent l'analyse de
+sécurité.
 
 > npm run code:format
 

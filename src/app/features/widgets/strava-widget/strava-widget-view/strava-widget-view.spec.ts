@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { BaseChartDirective } from "ng2-charts";
 import { vi } from "vitest";
-import { Activity } from "../strava";
+import { Activity } from "@widgets/strava-widget/strava";
 import { StravaWidgetView } from "./strava-widget-view";
 
 function createActivity(activity: Partial<Activity>): Activity {

@@ -1,16 +1,17 @@
-import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { Component, input } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { vi } from "vitest";
-import { environment } from "@environments/environment";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
+import { environment } from "@environments/environment";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { AirparifMap } from "@widgets/airparif-widget/airparif-map/airparif-map";
+import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { Widget } from "@widgets/widget/widget";
-import { AirparifWidget } from "./airparif-widget";
-import { AirparifMap } from "./airparif-map/airparif-map";
 import { AIRPARIF_WEBSITE_URL } from "./airparif";
+import { AirparifWidget } from "./airparif-widget";
 
 /** Map without OpenLayers, to display the widget without the Airparif map. */
 @Component({ selector: "dash-airparif-map", template: "" })
@@ -93,7 +94,7 @@ describe("AirparifWidget", () => {
 
   /** Lets the resources receive the flushed responses, then load the requests depending on them. */
   async function flushResources(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     TestBed.tick();
   }
 

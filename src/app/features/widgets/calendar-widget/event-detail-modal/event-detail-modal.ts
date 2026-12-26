@@ -1,4 +1,5 @@
 import { Component, inject } from "@angular/core";
+import { MatButton } from "@angular/material/button";
 import {
   MAT_DIALOG_DATA,
   MatDialogActions,
@@ -8,7 +9,6 @@ import {
 } from "@angular/material/dialog";
 import { CalendarEvent } from "angular-calendar";
 import { DateFormatPipe } from "@shared/dates/date-format-pipe";
-import { MatButton } from "@angular/material/button";
 
 @Component({
   selector: "dash-event-detail-modal",

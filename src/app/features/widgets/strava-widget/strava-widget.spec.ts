@@ -1,19 +1,19 @@
-import { WIDGET_ID } from "@widgets/widget-tokens";
 import { provideHttpClient } from "@angular/common/http";
-import { addDays } from "date-fns";
-
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
-import { environment } from "@environments/environment";
-import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { Activity, Athlete } from "./strava";
-import { StravaWidget } from "./strava-widget";
-import { StravaApi } from "./strava-api";
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from "@angular/router";
+import { addDays } from "date-fns";
 import { BaseChartDirective } from "ng2-charts";
 import { NEVER } from "rxjs";
 import { vi } from "vitest";
+import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
+import { environment } from "@environments/environment";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { WIDGET_ID } from "@widgets/widget-tokens";
+import { Activity, Athlete } from "./strava";
+import { StravaApi } from "./strava-api";
+import { StravaWidget } from "./strava-widget";
 
 const STRAVA_TOKEN_KEY = "strava_token";
 const STRAVA_REFRESH_TOKEN_KEY = "strava_refresh_token";
@@ -48,7 +48,7 @@ function storeToken(expiresAt = inFourDays()): void {
 
 /** Lets the resources receive the flushed responses, then load the requests depending on them. */
 async function flushResources(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve));
+  await nextMacrotask();
   TestBed.tick();
 }
 

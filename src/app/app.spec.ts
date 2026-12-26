@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
+import { ThemeService } from "@core/theme/theme-service";
 import { App } from "./app";
-import { ThemeService } from "./core/theme/theme-service";
 
 describe("App", () => {
   let component: App;

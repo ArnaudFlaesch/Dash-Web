@@ -1,15 +1,15 @@
 import { Component, computed, inject, signal, viewChild } from "@angular/core";
+import { form, FormField, pattern } from "@angular/forms/signals";
 import { MatFormField, MatHint, MatLabel } from "@angular/material/form-field";
 import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
 import { MatTooltip } from "@angular/material/tooltip";
-import { Widget } from "@widgets/widget/widget";
-import { injectWidgetData } from "@widgets/widget-tokens";
-import { AirparifMap } from "./airparif-map/airparif-map";
-import { AirparifService } from "./airparif-service";
-import { AIRPARIF_WEBSITE_URL, AirparifIndice, getIndiceClass, getIndiceLabel } from "./airparif";
-import { form, FormField, pattern } from "@angular/forms/signals";
 import { requiredText } from "@shared/forms/form-validators";
+import { AirparifMap } from "@widgets/airparif-widget/airparif-map/airparif-map";
+import { injectWidgetData } from "@widgets/widget-tokens";
+import { Widget } from "@widgets/widget/widget";
+import { AIRPARIF_WEBSITE_URL, AirparifIndice, getIndiceClass, getIndiceLabel } from "./airparif";
+import { AirparifService } from "./airparif-service";
 
 @Component({
   selector: "dash-airparif-widget",

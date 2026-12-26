@@ -2,9 +2,9 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
 import { environment } from "@environments/environment";
-import { WidgetType } from "@widgets/widget-type";
-import { WidgetConfig } from "@widgets/widget-config";
 import { WidgetApi } from "./widget-api";
+import { WidgetConfig } from "./widget-config";
+import { WidgetType } from "./widget-type";
 
 describe("WidgetApi", () => {
   let widgetApi: WidgetApi;

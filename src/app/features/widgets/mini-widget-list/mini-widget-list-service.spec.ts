@@ -4,6 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { MiniWidgetConfig } from "@widgets/mini-widget-config";
 import { MiniWidgetService } from "@widgets/mini-widget-service";
 import { MiniWidgetType } from "@widgets/mini-widget-type";
@@ -35,12 +36,13 @@ describe("MiniWidgetListService", () => {
     httpTestingController.verify();
   });
 
+  /** Answers the request of the mini widgets, then lets the service receive the response. */
   async function loadMiniWidgets(response: MiniWidgetConfig[] | null, status = 200): Promise<void> {
     TestBed.tick();
     httpTestingController
       .expectOne({ method: "GET", url: miniWidgetsUrl })
       .flush(response, { status, statusText: status === 200 ? "OK" : "Server error" });
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
   }
 
   it("Should load the mini widgets", async () => {
@@ -59,7 +61,7 @@ describe("MiniWidgetListService", () => {
 
   it("Should add a mini widget", async () => {
     await loadMiniWidgets(miniWidgets);
-    store.addMiniWidget("WEATHER");
+    store.addMiniWidget(MiniWidgetType.WEATHER);
     const request = httpTestingController.expectOne({ method: "POST", url: miniWidgetsUrl });
     expect(request.request.body).toEqual({ type: MiniWidgetType.WEATHER });
     const createdMiniWidget = { id: 3, type: MiniWidgetType.WEATHER } as MiniWidgetConfig;

@@ -63,10 +63,12 @@ export class StravaService {
 
   /** Loads the athlete, with a new token when the current one has expired. */
   public loadUserData(): void {
-    if (this.isUserLoggedIn()) {
-      this.loadAthleteData();
-    } else if (this.getRefreshTokenValue()) {
-      this.refreshTokenFromApi();
+    const token = this.getTokenValue();
+    const refreshToken = this.getRefreshTokenValue();
+    if (token !== null && this.isUserLoggedIn()) {
+      this.loadAthleteData(token);
+    } else if (refreshToken) {
+      this.refreshTokenFromApi(refreshToken);
     }
   }
 
@@ -77,7 +79,7 @@ export class StravaService {
       this.stravaApi.getToken(apiCode),
       (tokenData) => {
         this.storeTokenData(tokenData);
-        this.loadAthleteData();
+        this.loadAthleteData(tokenData.accessToken);
       },
       (error) => {
         this.isAthleteLoaded.set(true);
@@ -115,37 +117,31 @@ export class StravaService {
     return Date.parse(activityB.startDate) - Date.parse(activityA.startDate);
   }
 
-  private loadAthleteData(): void {
-    const token = this.getTokenValue();
-    if (token) {
-      this.isAthleteLoaded.set(false);
-      this.stravaApi
-        .getAthleteData(token)
-        .pipe(finalize(() => this.isAthleteLoaded.set(true)))
-        .subscribe({
-          next: (response) => this.athleteState.set(response),
-          error: (error: HttpErrorResponse) =>
-            this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingAthleteData)
-        });
-    }
+  private loadAthleteData(token: string): void {
+    this.isAthleteLoaded.set(false);
+    this.stravaApi
+      .getAthleteData(token)
+      .pipe(finalize(() => this.isAthleteLoaded.set(true)))
+      .subscribe({
+        next: (response) => this.athleteState.set(response),
+        error: (error: HttpErrorResponse) =>
+          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingAthleteData)
+      });
   }
 
-  private refreshTokenFromApi(): void {
-    const refreshToken = this.getRefreshTokenValue();
-    if (refreshToken) {
-      this.isAthleteLoaded.set(false);
-      this.stravaApi
-        .getRefreshToken(refreshToken)
-        .pipe(finalize(() => this.isAthleteLoaded.set(true)))
-        .subscribe({
-          next: (response: TokenData) => {
-            this.storeTokenData(response);
-            this.athleteState.set(response.athlete);
-          },
-          error: (error: HttpErrorResponse) =>
-            this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.noRefreshToken)
-        });
-    }
+  private refreshTokenFromApi(refreshToken: string): void {
+    this.isAthleteLoaded.set(false);
+    this.stravaApi
+      .getRefreshToken(refreshToken)
+      .pipe(finalize(() => this.isAthleteLoaded.set(true)))
+      .subscribe({
+        next: (response: TokenData) => {
+          this.storeTokenData(response);
+          this.athleteState.set(response.athlete);
+        },
+        error: (error: HttpErrorResponse) =>
+          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.noRefreshToken)
+      });
   }
 
   private storeTokenData(tokenData: TokenData): void {

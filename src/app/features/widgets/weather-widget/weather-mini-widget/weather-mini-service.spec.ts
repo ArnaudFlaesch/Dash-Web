@@ -4,7 +4,8 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { weatherData } from "../weather-widget-fixtures";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { weatherData } from "@widgets/weather-widget/weather-widget-fixtures";
 import { WeatherMiniService } from "./weather-mini-service";
 
 describe("WeatherMiniService", () => {
@@ -34,7 +35,7 @@ describe("WeatherMiniService", () => {
     TestBed.tick();
     expect(store.isLoaded()).toBe(false);
     httpTestingController.expectOne(weatherUrl).flush(weatherData);
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     expect(store.city()).toEqual("Paris");
     expect(store.weather()).toEqual(weatherData);
     expect(store.isLoaded()).toBe(true);
@@ -46,7 +47,7 @@ describe("WeatherMiniService", () => {
     httpTestingController
       .expectOne(weatherUrl)
       .flush(null, { status: 500, statusText: "Server error" });
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     expect(store.weather()).toBeNull();
     expect(store.isLoaded()).toBe(true);
     expect(handleErrorSpy).toHaveBeenCalledWith(

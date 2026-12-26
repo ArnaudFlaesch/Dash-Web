@@ -7,8 +7,8 @@ import { ChartConfiguration, ChartData, ChartTypeRegistry } from "chart.js";
 import { format, startOfMonth } from "date-fns";
 import { fr } from "date-fns/locale";
 import { BaseChartDirective } from "ng2-charts";
-import { ActivitiesOfMonth, Activity, parseStartDateLocal } from "../strava";
-import { StravaActivities } from "../strava-activities/strava-activities";
+import { ActivitiesOfMonth, Activity, parseStartDateLocal } from "@widgets/strava-widget/strava";
+import { StravaActivities } from "@widgets/strava-widget/strava-activities/strava-activities";
 
 @Component({
   selector: "dash-strava-widget-view",

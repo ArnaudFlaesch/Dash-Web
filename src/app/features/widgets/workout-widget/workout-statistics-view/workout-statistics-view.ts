@@ -2,8 +2,12 @@ import { Component, input, output } from "@angular/core";
 import { MatIconButton } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
 import { MatTooltip } from "@angular/material/tooltip";
-import { WorkoutStatByMonth, WorkoutStatisticsPeriod, WorkoutType } from "../workout";
-import { WorkoutStatistics } from "../workout-statistics/workout-statistics";
+import {
+  WorkoutStatByMonth,
+  WorkoutStatisticsPeriod,
+  WorkoutType
+} from "@widgets/workout-widget/workout";
+import { WorkoutStatistics } from "@widgets/workout-widget/workout-statistics/workout-statistics";
 
 @Component({
   selector: "dash-workout-statistics-view",

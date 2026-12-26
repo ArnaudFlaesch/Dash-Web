@@ -3,8 +3,8 @@ import { inject, Service } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { catchError, of } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { MiniWidgetConfig } from "@widgets/mini-widget-config";
 import { MiniWidgetApi } from "@widgets/mini-widget-api";
+import { MiniWidgetConfig } from "@widgets/mini-widget-config";
 import { MiniWidgetService } from "@widgets/mini-widget-service";
 import { MiniWidgetType } from "@widgets/mini-widget-type";
 
@@ -40,8 +40,8 @@ export class MiniWidgetListService {
       .subscribe((miniWidgetId) => this.deleteMiniWidget(miniWidgetId));
   }
 
-  public addMiniWidget(type: keyof typeof MiniWidgetType): void {
-    this.miniWidgetApi.addMiniWidget(MiniWidgetType[type]).subscribe({
+  public addMiniWidget(type: MiniWidgetType): void {
+    this.miniWidgetApi.addMiniWidget(type).subscribe({
       next: (createdMiniWidget) =>
         this.miniWidgetsResource.value.update((miniWidgets) => [...miniWidgets, createdMiniWidget]),
       error: (error: HttpErrorResponse) =>

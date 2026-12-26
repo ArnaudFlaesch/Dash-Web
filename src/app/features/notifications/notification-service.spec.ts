@@ -4,8 +4,9 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { AppNotification, NotificationType } from "@features/notifications/app-notification";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { WidgetService } from "@widgets/widget-service";
+import { AppNotification, NotificationType } from "./app-notification";
 import { NotificationService } from "./notification-service";
 
 describe("NotificationService", () => {
@@ -53,10 +54,11 @@ describe("NotificationService", () => {
     httpTestingController.verify();
   });
 
+  /** Answers the request of the notifications, then lets the service receive them. */
   async function loadNotifications(content: AppNotification[]): Promise<void> {
     TestBed.tick();
     httpTestingController.expectOne(notificationsUrl).flush({ content });
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
   }
 
   it("Should load the notifications and count the unread ones", async () => {

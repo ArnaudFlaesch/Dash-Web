@@ -1,5 +1,5 @@
-import { InitialUppercasePipe } from "./initial-uppercase-pipe";
 import { describe, expect, it } from "vitest";
+import { InitialUppercasePipe } from "./initial-uppercase-pipe";
 
 describe("InitialUppercasePipe", () => {
   const component = new InitialUppercasePipe();

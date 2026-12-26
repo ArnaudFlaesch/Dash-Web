@@ -1,8 +1,6 @@
 import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from "@angular/cdk/drag-drop";
 import { NgComponentOutlet } from "@angular/common";
 import { Component, inject, Injector, input, linkedSignal, output, Type } from "@angular/core";
-import { WidgetType } from "@widgets/widget-type";
-import { WidgetConfig } from "@widgets/widget-config";
 import { AirparifWidget } from "@widgets/airparif-widget/airparif-widget";
 import { CalendarWidget } from "@widgets/calendar-widget/calendar-widget";
 import { EcowattWidget } from "@widgets/ecowatt-widget/ecowatt-widget";
@@ -11,7 +9,9 @@ import { RssWidget } from "@widgets/rss-widget/rss-widget";
 import { SteamWidget } from "@widgets/steam-widget/steam-widget";
 import { StravaWidget } from "@widgets/strava-widget/strava-widget";
 import { WeatherWidget } from "@widgets/weather-widget/weather-widget";
+import { WidgetConfig } from "@widgets/widget-config";
 import { cachedWidgetInjectors } from "@widgets/widget-tokens";
+import { WidgetType } from "@widgets/widget-type";
 import { WorkoutWidget } from "@widgets/workout-widget/workout-widget";
 
 @Component({

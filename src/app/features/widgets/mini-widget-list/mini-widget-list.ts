@@ -6,11 +6,11 @@ import { MatIcon } from "@angular/material/icon";
 import { MatTooltip } from "@angular/material/tooltip";
 import { filter } from "rxjs";
 import { MiniWidgetType } from "@widgets/mini-widget-type";
-import { WidgetTypePickerModal } from "@widgets/widget-type-picker-modal/widget-type-picker-modal";
 import { WeatherMiniWidget } from "@widgets/weather-widget/weather-mini-widget/weather-mini-widget";
 import { cachedWidgetInjectors } from "@widgets/widget-tokens";
-import { WidgetTypePickerData } from "@widgets/widget-type-picker-modal/widget-type-picker-data";
 import { MINI_WIDGET_TYPE_OPTIONS } from "@widgets/widget-type-picker-modal/widget-type-options";
+import { WidgetTypePickerData } from "@widgets/widget-type-picker-modal/widget-type-picker-data";
+import { WidgetTypePickerModal } from "@widgets/widget-type-picker-modal/widget-type-picker-modal";
 import { MiniWidgetListService } from "./mini-widget-list-service";
 
 @Component({
@@ -40,7 +40,7 @@ export class MiniWidgetList {
 
   public openCreateMiniWidgetModal(): void {
     this.dialog
-      .open<WidgetTypePickerModal, WidgetTypePickerData, keyof typeof MiniWidgetType>(
+      .open<WidgetTypePickerModal, WidgetTypePickerData<MiniWidgetType>, MiniWidgetType>(
         WidgetTypePickerModal,
         {
           width: "640px",
@@ -51,7 +51,7 @@ export class MiniWidgetList {
         }
       )
       .afterClosed()
-      .pipe(filter(Boolean))
+      .pipe(filter((type) => type !== undefined))
       .subscribe((type) => this.miniWidgetListService.addMiniWidget(type));
   }
 }

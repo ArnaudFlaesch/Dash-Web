@@ -7,8 +7,8 @@ import { MatInput } from "@angular/material/input";
 import { MatPaginator, PageEvent } from "@angular/material/paginator";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { MatTooltip } from "@angular/material/tooltip";
-import { Achievement, GameInfoDisplay } from "../steam";
-import { GameDetails } from "../game-details/game-details";
+import { GameDetails } from "@widgets/steam-widget/game-details/game-details";
+import { Achievement, GameInfoDisplay } from "@widgets/steam-widget/steam";
 
 @Component({
   selector: "dash-steam-widget-view",

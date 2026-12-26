@@ -7,7 +7,6 @@ import { provideRouter } from "@angular/router";
 import { provideServiceWorker } from "@angular/service-worker";
 import { DateAdapter, provideCalendar } from "angular-calendar";
 import { adapterFactory } from "angular-calendar/date-adapters/date-fns";
-import { fr } from "date-fns/locale";
 import {
   BarController,
   BarElement,
@@ -20,6 +19,7 @@ import {
   PointElement,
   Tooltip
 } from "chart.js";
+import { fr } from "date-fns/locale";
 import { provideCharts } from "ng2-charts";
 import { authInterceptor } from "@core/auth/auth-interceptor";
 import { routes } from "./app.routes";

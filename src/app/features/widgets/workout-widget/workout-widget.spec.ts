@@ -1,7 +1,14 @@
-import { WIDGET_ID } from "@widgets/widget-tokens";
+import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
+import { provideHttpClient } from "@angular/common/http";
+import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideDateFnsAdapter } from "@angular/material-date-fns-adapter";
+import { MAT_DATE_LOCALE } from "@angular/material/core";
+import { MatDatepickerInputHarness } from "@angular/material/datepicker/testing";
+import { By } from "@angular/platform-browser";
 import {
-  endOfMonth,
   endOfISOWeek,
+  endOfMonth,
   endOfYear,
   format,
   startOfISOWeek,
@@ -10,22 +17,15 @@ import {
   subMonths,
   subYears
 } from "date-fns";
-import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { WorkoutExercise, WorkoutSession, WorkoutStatsByPeriod, WorkoutType } from "./workout";
-
-import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { vi } from "vitest";
-import { environment } from "@environments/environment";
-import { WorkoutWidget } from "./workout-widget";
-import { provideHttpClient } from "@angular/common/http";
-import { MAT_DATE_LOCALE } from "@angular/material/core";
-import { provideDateFnsAdapter } from "@angular/material-date-fns-adapter";
 import { fr } from "date-fns/locale";
-import { By } from "@angular/platform-browser";
-import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
-import { MatDatepickerInputHarness } from "@angular/material/datepicker/testing";
+import { vi } from "vitest";
+import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
+import { environment } from "@environments/environment";
 import { toUtcWallClock } from "@shared/dates/timezone";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { WIDGET_ID } from "@widgets/widget-tokens";
+import { WorkoutExercise, WorkoutSession, WorkoutStatsByPeriod, WorkoutType } from "./workout";
+import { WorkoutWidget } from "./workout-widget";
 
 describe("WorkoutWidget", () => {
   const dateFormat = "yyyy-MM-dd";
@@ -52,7 +52,7 @@ describe("WorkoutWidget", () => {
 
   /** Lets the resources receive the flushed responses, then load the requests depending on them. */
   async function flushResources(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     TestBed.tick();
   }
 

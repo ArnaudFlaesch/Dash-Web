@@ -4,6 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { WIDGET_ID } from "@widgets/widget-tokens";
 import { IncidentStreak } from "./incident";
 import { IncidentService } from "./incident-service";
@@ -41,11 +42,13 @@ describe("IncidentService", () => {
     httpTestingController.verify();
   });
 
+  /** Lets the resources receive the flushed responses, then send the requests depending on them. */
   async function settle(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     TestBed.tick();
   }
 
+  /** Loads the incident, then its streaks. */
   async function loadIncident(): Promise<void> {
     store.refresh();
     TestBed.tick();

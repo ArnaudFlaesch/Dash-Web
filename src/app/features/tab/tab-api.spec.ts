@@ -2,7 +2,7 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
 import { environment } from "@environments/environment";
-import { Tab } from "@features/tab/tab";
+import { Tab } from "./tab";
 import { TabApi } from "./tab-api";
 
 describe("TabApi", () => {

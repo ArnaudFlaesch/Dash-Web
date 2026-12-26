@@ -33,17 +33,18 @@ describe("ConfigService", () => {
     const createObjectURL = vi.fn(() => "blob:config");
     const revokeObjectURL = vi.fn();
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL }));
-    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-      this: HTMLAnchorElement
-    ) {
-      expect(this.download).toEqual("dashboardConfig.json");
-      expect(this.href).toEqual("blob:config");
-    });
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => undefined);
 
     store.downloadConfig();
     httpTestingController.expectOne(configUrl).flush(new Blob(["{}"]));
 
-    expect(clickSpy).toHaveBeenCalled();
+    expect(clickSpy).toHaveBeenCalledOnce();
+    // The link clicked to download the file
+    const link = clickSpy.mock.contexts[0] as HTMLAnchorElement;
+    expect(link.download).toEqual("dashboardConfig.json");
+    expect(link.href).toEqual("blob:config");
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:config");
     expect(document.querySelector("a[download]")).toBeNull();
   });

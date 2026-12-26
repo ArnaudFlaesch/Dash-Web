@@ -1,17 +1,17 @@
 import { Component, computed, inject, signal } from "@angular/core";
-import { MatDialog } from "@angular/material/dialog";
 import { form, FormField } from "@angular/forms/signals";
-import { MatInput } from "@angular/material/input";
+import { MatDialog } from "@angular/material/dialog";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatIcon } from "@angular/material/icon";
+import { MatInput } from "@angular/material/input";
 import { filter } from "rxjs";
 import { ConfirmModal } from "@shared/confirm-modal/confirm-modal";
 import { ConfirmModalData } from "@shared/confirm-modal/confirm-modal-data";
 import { requiredText } from "@shared/forms/form-validators";
-import { Widget } from "@widgets/widget/widget";
+import { IncidentWidgetView } from "@widgets/incident-widget/incident-widget-view/incident-widget-view";
 import { injectWidgetData } from "@widgets/widget-tokens";
+import { Widget } from "@widgets/widget/widget";
 import { IncidentService } from "./incident-service";
-import { IncidentWidgetView } from "./incident-widget-view/incident-widget-view";
 
 @Component({
   selector: "dash-incident-widget",

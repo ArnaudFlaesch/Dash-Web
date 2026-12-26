@@ -3,7 +3,7 @@ import { ChartData, ChartTypeRegistry } from "chart.js";
 import { format, parseISO, startOfMonth } from "date-fns";
 import { fr } from "date-fns/locale/fr";
 import { BaseChartDirective } from "ng2-charts";
-import { WorkoutStatByMonth, WorkoutType } from "../workout";
+import { WorkoutStatByMonth, WorkoutType } from "@widgets/workout-widget/workout";
 
 @Component({
   selector: "dash-workout-statistics",

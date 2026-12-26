@@ -2,8 +2,8 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
 import { environment } from "@environments/environment";
-import { Role } from "@core/auth/role";
 import { AuthService } from "./auth-service";
+import { Role } from "./role";
 
 /** Builds an unsigned JWT whose payload only contains the expiration date (in seconds). */
 function createToken(expirationInSeconds: number): string {

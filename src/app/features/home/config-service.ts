@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { DOCUMENT, inject, Service, signal } from "@angular/core";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { ConfigApi } from "@features/home/config-api";
 import { settleRequest } from "@shared/http/settle-request";
+import { ConfigApi } from "./config-api";
 
 /** Export (as a downloaded file) and import of the dashboard configuration. */
 @Service({ autoProvided: false })

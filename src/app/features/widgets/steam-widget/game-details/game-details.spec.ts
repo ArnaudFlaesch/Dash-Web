@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { vi } from "vitest";
-import { Achievement, GameInfoDisplay } from "../steam";
+import { Achievement, GameInfoDisplay } from "@widgets/steam-widget/steam";
 import { GameDetails } from "./game-details";
 
 describe("GameDetails", () => {

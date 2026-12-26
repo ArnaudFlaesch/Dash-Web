@@ -9,6 +9,7 @@ import { format, startOfMonth, subMonths } from "date-fns";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { WorkoutSession, WorkoutStatisticsPeriod, WorkoutType } from "./workout";
 import { WorkoutService } from "./workout-service";
 
@@ -36,14 +37,16 @@ describe("WorkoutService", () => {
     httpTestingController.verify();
   });
 
+  /** Expects a single request with this method to this path of the workout API. */
   function expectRequest(method: string, path: string): TestRequest {
     return httpTestingController.expectOne(
       (request) => request.method === method && request.url === `${workoutUrl}${path}`
     );
   }
 
+  /** Lets the resources receive the flushed responses, then send the requests depending on them. */
   async function settle(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     TestBed.tick();
   }
 

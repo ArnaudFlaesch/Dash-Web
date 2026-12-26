@@ -1,16 +1,17 @@
-import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
+import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { MatDialog, MatDialogRef } from "@angular/material/dialog";
+import { startOfYesterday } from "date-fns";
 import { of } from "rxjs";
 import { vi } from "vitest";
-import { startOfYesterday } from "date-fns";
-import { environment } from "@environments/environment";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
+import { environment } from "@environments/environment";
 import { ConfirmModal } from "@shared/confirm-modal/confirm-modal";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { Incident, IncidentStreak } from "./incident";
 import { IncidentWidget } from "./incident-widget";
-import { provideHttpClient } from "@angular/common/http";
 
 describe("IncidentWidget", () => {
   const widgetId = 37;
@@ -57,7 +58,7 @@ describe("IncidentWidget", () => {
 
   /** Lets the resources receive the flushed responses, then load the requests depending on them. */
   async function flushResources(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     TestBed.tick();
   }
 

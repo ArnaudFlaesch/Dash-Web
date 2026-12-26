@@ -1,8 +1,5 @@
 import { DecimalPipe } from "@angular/common";
 import { Component, input } from "@angular/core";
-import { format } from "date-fns";
-import { Activity, parseStartDateLocal } from "../strava";
-import { fr } from "date-fns/locale/fr";
 import {
   MatAccordion,
   MatExpansionPanel,
@@ -11,6 +8,9 @@ import {
   MatExpansionPanelTitle
 } from "@angular/material/expansion";
 import { MatIcon } from "@angular/material/icon";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale/fr";
+import { Activity, parseStartDateLocal } from "@widgets/strava-widget/strava";
 
 @Component({
   selector: "dash-strava-activities",

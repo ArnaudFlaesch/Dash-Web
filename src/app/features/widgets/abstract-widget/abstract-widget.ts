@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   computed,
   contentChild,
@@ -9,11 +10,10 @@ import {
   signal,
   TemplateRef
 } from "@angular/core";
-import { WidgetMode } from "@widgets/abstract-widget/widget-mode";
-import { HttpErrorResponse } from "@angular/common/http";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { WIDGET_ID } from "@widgets/widget-tokens";
-import { WIDGET_PERSISTENCE } from "@widgets/abstract-widget/widget-persistence";
+import { WidgetMode } from "./widget-mode";
+import { WIDGET_PERSISTENCE } from "./widget-persistence";
 
 /** Common behaviour (read / edit / delete modes) shared by widgets and mini widgets. */
 @Directive()

@@ -3,9 +3,9 @@ import { computed, inject, Service } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { catchError, map, of } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { AppNotification } from "@features/notifications/app-notification";
-import { NotificationApi } from "@features/notifications/notification-api";
 import { WidgetService } from "@widgets/widget-service";
+import { AppNotification } from "./app-notification";
+import { NotificationApi } from "./notification-api";
 
 /** Notifications of the admin, provided by the Notifications component. */
 @Service({ autoProvided: false })

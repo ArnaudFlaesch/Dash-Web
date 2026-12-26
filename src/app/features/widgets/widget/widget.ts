@@ -4,10 +4,10 @@ import { MatButton, MatIconButton } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { MatTooltip } from "@angular/material/tooltip";
-import { WidgetApi } from "@widgets/widget-api";
-import { WidgetService } from "@widgets/widget-service";
 import { AbstractWidget } from "@widgets/abstract-widget/abstract-widget";
 import { WIDGET_PERSISTENCE, WidgetPersistence } from "@widgets/abstract-widget/widget-persistence";
+import { WidgetApi } from "@widgets/widget-api";
+import { WidgetService } from "@widgets/widget-service";
 import { DeleteWidget } from "@widgets/widget/delete-widget/delete-widget";
 
 /** Saves and deletes the widget with the WidgetApi, its deletion is notified to the list with the WidgetService. */

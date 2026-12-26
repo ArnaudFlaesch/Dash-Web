@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-
-import { forecastData, weatherData } from "../weather-widget-fixtures";
-import { Forecast } from "../weather";
-import { WeatherWidgetView } from "./weather-widget-view";
 import { vi } from "vitest";
+import { Forecast } from "@widgets/weather-widget/weather";
+import { forecastData, weatherData } from "@widgets/weather-widget/weather-widget-fixtures";
+import { WeatherWidgetView } from "./weather-widget-view";
 
 describe("WeatherWidgetView", () => {
   let fixture: ComponentFixture<WeatherWidgetView>;

@@ -4,6 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { GameInfoResponse, PlayerDataResponse } from "./steam";
 import { SteamService } from "./steam-service";
 
@@ -26,6 +27,9 @@ describe("SteamService", () => {
   let handleErrorSpy: Mock;
 
   beforeEach(() => {
+    // Only the timers of the search debounce are faked, before the service subscribes to it,
+    // so that the search doesn't depend on the speed of the machine
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
     TestBed.configureTestingModule({
       providers: [SteamService, provideHttpClient(), provideHttpClientTesting()]
     });
@@ -37,14 +41,17 @@ describe("SteamService", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     httpTestingController.verify();
   });
 
+  /** Lets the resources receive the flushed responses, then send the requests depending on them. */
   async function settle(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     TestBed.tick();
   }
 
+  /** Loads the player and the first page of their games. */
   async function loadUser(): Promise<void> {
     store.refresh("user");
     TestBed.tick();
@@ -96,7 +103,11 @@ describe("SteamService", () => {
     expect(store.searchQuery()).toEqual("half");
     TestBed.tick();
     // Searched once the query has not changed for half a second
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    vi.advanceTimersByTime(499);
+    TestBed.tick();
+    expect(store.pageNumber()).toEqual(1);
+    httpTestingController.expectNone(`${playersUrl}/user/games?search=half`);
+    vi.advanceTimersByTime(1);
     TestBed.tick();
     expect(store.pageNumber()).toEqual(0);
     httpTestingController

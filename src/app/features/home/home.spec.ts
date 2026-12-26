@@ -1,37 +1,35 @@
-import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
-
-import { provideHttpClient } from "@angular/common/http";
-import { DebugElement } from "@angular/core";
-import { TestBed } from "@angular/core/testing";
-import { provideRouter } from "@angular/router";
-import { environment } from "@environments/environment";
-import { WidgetType } from "@widgets/widget-type";
-import { WidgetConfig } from "@widgets/widget-config";
-import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { WidgetService } from "@widgets/widget-service";
-import { Home } from "./home";
 import { CdkDragDrop, CdkDropList } from "@angular/cdk/drag-drop";
 import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
 import { Location } from "@angular/common";
-import { By } from "@angular/platform-browser";
+import { provideHttpClient } from "@angular/common/http";
+import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
+import { DebugElement } from "@angular/core";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { MatDialog } from "@angular/material/dialog";
 import { MatSlideToggleHarness } from "@angular/material/slide-toggle/testing";
-import { Router } from "@angular/router";
+import { By } from "@angular/platform-browser";
+import { provideRouter, Router } from "@angular/router";
 import { NEVER, Observable, of } from "rxjs";
 import { vi } from "vitest";
-import { Tab } from "@features/tab/tab";
-import { ImportConfigModal } from "@features/home/import-config-modal/import-config-modal";
-import { ComponentFixture } from "@angular/core/testing";
 import { Role } from "@core/auth/role";
+import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
+import { environment } from "@environments/environment";
+import { ImportConfigModal } from "@features/home/import-config-modal/import-config-modal";
+import { NotificationApi } from "@features/notifications/notification-api";
+import { Tab } from "@features/tab/tab";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { MiniWidgetApi } from "@widgets/mini-widget-api";
 import { MiniWidgetService } from "@widgets/mini-widget-service";
-import { NotificationApi } from "@features/notifications/notification-api";
+import { WidgetConfig } from "@widgets/widget-config";
 import { WidgetList } from "@widgets/widget-list/widget-list";
+import { WidgetService } from "@widgets/widget-service";
+import { WidgetType } from "@widgets/widget-type";
+import { Home } from "./home";
 
 describe("Home", () => {
   let fixture: ComponentFixture<Home>;
   let httpTestingController: HttpTestingController;
-  let dialogResult: string | undefined;
+  let dialogResult: WidgetType | undefined;
 
   const serverError = { status: 500, statusText: "Server error" };
 
@@ -62,8 +60,8 @@ describe("Home", () => {
         {
           provide: MatDialog,
           useValue: {
-            open: (): { afterClosed: () => Observable<string | undefined> } => ({
-              afterClosed: (): Observable<string | undefined> => of(dialogResult)
+            open: (): { afterClosed: () => Observable<WidgetType | undefined> } => ({
+              afterClosed: (): Observable<WidgetType | undefined> => of(dialogResult)
             })
           }
         },
@@ -139,7 +137,7 @@ describe("Home", () => {
    * `whenStable` can't be used here as it waits for the requests sent by the resources.
    */
   async function render(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     TestBed.tick();
   }
 
@@ -562,7 +560,7 @@ describe("Home", () => {
       const addWidgetButton = getElement<HTMLButtonElement>("#empty-tab-message button");
       expect(addWidgetButton.textContent).toContain("Ajouter un widget");
 
-      dialogResult = "WEATHER";
+      dialogResult = WidgetType.WEATHER;
       addWidgetButton.click();
       const request = httpTestingController.expectOne({
         method: "POST",
@@ -578,7 +576,7 @@ describe("Home", () => {
     it("Should add the widget selected in the creation modal from the header", async () => {
       await loadDashboard();
       const openSpy = vi.spyOn(TestBed.inject(MatDialog), "open");
-      dialogResult = "RSS";
+      dialogResult = WidgetType.RSS;
       getElement<HTMLButtonElement>("#open-add-widget-modal").click();
       expect(openSpy).toHaveBeenCalledWith(
         expect.anything(),
@@ -752,7 +750,7 @@ describe("Home", () => {
         "Erreur lors de la mise à jour des onglets."
       );
 
-      dialogResult = "RSS";
+      dialogResult = WidgetType.RSS;
       getElement<HTMLButtonElement>("#open-add-widget-modal").click();
       httpTestingController
         .expectOne({ method: "POST", url: `${environment.backend_url}/widgets` })

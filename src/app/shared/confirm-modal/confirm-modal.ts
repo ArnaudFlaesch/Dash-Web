@@ -7,7 +7,7 @@ import {
   MatDialogContent,
   MatDialogTitle
 } from "@angular/material/dialog";
-import { ConfirmModalData } from "@shared/confirm-modal/confirm-modal-data";
+import { ConfirmModalData } from "./confirm-modal-data";
 
 /** Asks the user to confirm an action, the dialog is closed with true once confirmed. */
 @Component({

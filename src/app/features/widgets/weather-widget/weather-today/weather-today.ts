@@ -2,9 +2,9 @@ import { DecimalPipe, NgOptimizedImage } from "@angular/common";
 import { Component, computed, input } from "@angular/core";
 import { MatIcon } from "@angular/material/icon";
 import { MatTooltip } from "@angular/material/tooltip";
-import { InitialUppercasePipe } from "@shared/text/initial-uppercase-pipe";
 import { dateInTimezone } from "@shared/dates/timezone";
-import { WeatherApiResponse, getWeatherIconUrl } from "../weather";
+import { InitialUppercasePipe } from "@shared/text/initial-uppercase-pipe";
+import { getWeatherIconUrl, WeatherApiResponse } from "@widgets/weather-widget/weather";
 
 @Component({
   selector: "dash-weather-today",

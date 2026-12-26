@@ -5,6 +5,7 @@ import { endOfDay } from "date-fns";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { CalendarData } from "./calendar-data";
 import { CalendarService } from "./calendar-service";
 
@@ -30,8 +31,9 @@ describe("CalendarService", () => {
     httpTestingController.verify();
   });
 
+  /** Lets the service receive the flushed responses. */
   async function settle(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
   }
 
   it("Should load the events of all the calendars, skipping a failing one", async () => {

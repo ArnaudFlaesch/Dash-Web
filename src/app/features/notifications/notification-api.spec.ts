@@ -2,8 +2,8 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
 import { environment } from "@environments/environment";
-import { AppNotification, NotificationType } from "@features/notifications/app-notification";
 import { Page } from "@shared/pagination/page";
+import { AppNotification, NotificationType } from "./app-notification";
 import { NotificationApi } from "./notification-api";
 
 describe("NotificationApi", () => {

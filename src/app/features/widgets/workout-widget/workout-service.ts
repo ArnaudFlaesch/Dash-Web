@@ -23,8 +23,8 @@ import {
   WorkoutRepsChange,
   WorkoutSession,
   WorkoutStatByMonth,
-  WorkoutStatsByPeriod,
   WorkoutStatisticsPeriod,
+  WorkoutStatsByPeriod,
   WorkoutType
 } from "./workout";
 import { WorkoutApi } from "./workout-api";

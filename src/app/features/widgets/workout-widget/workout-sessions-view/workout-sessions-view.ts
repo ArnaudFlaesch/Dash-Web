@@ -12,7 +12,7 @@ import { MatInput } from "@angular/material/input";
 import { startOfMonth } from "date-fns";
 import { DateFormatPipe } from "@shared/dates/date-format-pipe";
 import { requiredText } from "@shared/forms/form-validators";
-import { WorkoutSession, WorkoutStatsByPeriod, WorkoutType } from "../workout";
+import { WorkoutSession, WorkoutStatsByPeriod, WorkoutType } from "@widgets/workout-widget/workout";
 
 @Component({
   selector: "dash-workout-sessions-view",

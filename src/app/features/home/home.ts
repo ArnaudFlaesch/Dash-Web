@@ -6,22 +6,22 @@ import { MatIcon } from "@angular/material/icon";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { ActivatedRoute, Router } from "@angular/router";
 import { filter } from "rxjs";
-import { WidgetType } from "@widgets/widget-type";
-import { ImportConfigModal } from "@features/home/import-config-modal/import-config-modal";
-import { WidgetTypePickerModal } from "@widgets/widget-type-picker-modal/widget-type-picker-modal";
-import { WidgetConfig } from "@widgets/widget-config";
-import { Tab } from "@features/tab/tab";
-import { Notifications } from "@features/notifications/notifications";
 import { AuthService } from "@core/auth/auth-service";
 import { ThemeService } from "@core/theme/theme-service";
-import { TabBar } from "@features/tab/tab-bar/tab-bar";
 import { HomeActionBar } from "@features/home/home-action-bar/home-action-bar";
-import { HomeService } from "@features/home/home-service";
-import { ConfigService } from "@features/home/config-service";
+import { ImportConfigModal } from "@features/home/import-config-modal/import-config-modal";
+import { Notifications } from "@features/notifications/notifications";
+import { Tab } from "@features/tab/tab";
+import { TabBar } from "@features/tab/tab-bar/tab-bar";
 import { MiniWidgetList } from "@widgets/mini-widget-list/mini-widget-list";
+import { WidgetConfig } from "@widgets/widget-config";
 import { WidgetList } from "@widgets/widget-list/widget-list";
-import { WidgetTypePickerData } from "@widgets/widget-type-picker-modal/widget-type-picker-data";
+import { WidgetType } from "@widgets/widget-type";
 import { WIDGET_TYPE_OPTIONS } from "@widgets/widget-type-picker-modal/widget-type-options";
+import { WidgetTypePickerData } from "@widgets/widget-type-picker-modal/widget-type-picker-data";
+import { WidgetTypePickerModal } from "@widgets/widget-type-picker-modal/widget-type-picker-modal";
+import { ConfigService } from "./config-service";
+import { HomeService } from "./home-service";
 
 @Component({
   selector: "dash-home",
@@ -106,7 +106,7 @@ export class Home {
 
   public openCreateWidgetModal(): void {
     this.dialog
-      .open<WidgetTypePickerModal, WidgetTypePickerData, keyof typeof WidgetType>(
+      .open<WidgetTypePickerModal, WidgetTypePickerData<WidgetType>, WidgetType>(
         WidgetTypePickerModal,
         {
           width: this.MODAL_WIDTH,
@@ -117,7 +117,7 @@ export class Home {
         }
       )
       .afterClosed()
-      .pipe(filter(Boolean))
+      .pipe(filter((type) => type !== undefined))
       .subscribe((type) => this.homeService.addWidget(type));
   }
 

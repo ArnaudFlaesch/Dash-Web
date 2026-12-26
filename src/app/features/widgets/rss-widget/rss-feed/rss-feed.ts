@@ -8,7 +8,7 @@ import {
 } from "@angular/material/expansion";
 import { isThisYear, isToday, isValid } from "date-fns";
 import { DateFormatPipe } from "@shared/dates/date-format-pipe";
-import { Article } from "../article";
+import { Article } from "@widgets/rss-widget/article";
 
 @Component({
   selector: "dash-rss-feed",

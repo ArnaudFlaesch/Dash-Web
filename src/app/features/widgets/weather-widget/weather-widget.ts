@@ -1,13 +1,13 @@
 import { Component, computed, inject, signal } from "@angular/core";
+import { form, FormField } from "@angular/forms/signals";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
-import { form, FormField } from "@angular/forms/signals";
 import { requiredText } from "@shared/forms/form-validators";
-import { Widget } from "@widgets/widget/widget";
+import { WeatherWidgetView } from "@widgets/weather-widget/weather-widget-view/weather-widget-view";
 import { injectWidgetData } from "@widgets/widget-tokens";
+import { Widget } from "@widgets/widget/widget";
 import { WeatherService } from "./weather-service";
-import { WeatherWidgetView } from "./weather-widget-view/weather-widget-view";
 
 @Component({
   selector: "dash-weather-widget",

@@ -1,16 +1,16 @@
-import { startOfYesterday } from "date-fns";
-
+import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { startOfYesterday } from "date-fns";
 import { vi } from "vitest";
-import { NotificationsList } from "./notifications-list/notifications-list";
-import { Page } from "@shared/pagination/page";
-import { environment } from "@environments/environment";
-import { AppNotification, NotificationType } from "@features/notifications/app-notification";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
+import { environment } from "@environments/environment";
+import { NotificationsList } from "@features/notifications/notifications-list/notifications-list";
+import { Page } from "@shared/pagination/page";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { WidgetService } from "@widgets/widget-service";
+import { AppNotification, NotificationType } from "./app-notification";
 import { Notifications } from "./notifications";
-import { provideHttpClient } from "@angular/common/http";
 
 describe("Notifications", () => {
   let fixture: ComponentFixture<Notifications>;
@@ -34,7 +34,7 @@ describe("Notifications", () => {
 
   /** Lets the resources receive the flushed responses, then renders the result. */
   async function flushResources(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     TestBed.tick();
     await fixture.whenStable();
   }

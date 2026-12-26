@@ -5,6 +5,7 @@ import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
 import { Tab } from "@features/tab/tab";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { WidgetConfig } from "@widgets/widget-config";
 import { WidgetService } from "@widgets/widget-service";
 import { WidgetType } from "@widgets/widget-type";
@@ -46,10 +47,11 @@ describe("HomeService", () => {
 
   /** Lets the resources receive the flushed responses, then send the requests depending on them. */
   async function settle(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     TestBed.tick();
   }
 
+  /** Answers the request of the widgets of a tab, then lets the service receive them. */
   async function flushWidgets(tabId: number, widgetsOfTab: WidgetConfig[]): Promise<void> {
     httpTestingController
       .expectOne({ method: "GET", url: `${widgetsUrl}?tabId=${tabId}` })
@@ -57,6 +59,7 @@ describe("HomeService", () => {
     await settle();
   }
 
+  /** Loads the tabs, then the widgets of the active tab. */
   async function loadDashboard(initialTabId?: number): Promise<void> {
     if (initialTabId !== undefined) {
       store.selectInitialTab(initialTabId);
@@ -183,7 +186,7 @@ describe("HomeService", () => {
 
   it("Should add a widget to the active tab", async () => {
     await loadDashboard();
-    store.addWidget("WEATHER");
+    store.addWidget(WidgetType.WEATHER);
     const request = httpTestingController.expectOne({ method: "POST", url: widgetsUrl });
     expect(request.request.body).toEqual({ type: WidgetType.WEATHER, tabId: 1 });
     const widget = { ...widgets[1], id: 3 };

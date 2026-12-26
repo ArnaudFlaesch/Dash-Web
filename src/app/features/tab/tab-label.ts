@@ -1,8 +1,8 @@
 import { Component, input, linkedSignal, output } from "@angular/core";
 import { form, FormField } from "@angular/forms/signals";
 import { MatIcon } from "@angular/material/icon";
-import { Tab } from "@features/tab/tab";
 import { requiredText } from "@shared/forms/form-validators";
+import { Tab } from "./tab";
 
 @Component({
   selector: "dash-tab-label",

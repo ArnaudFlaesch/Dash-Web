@@ -1,4 +1,4 @@
-import { WidgetType } from "@widgets/widget-type";
+import { WidgetType } from "./widget-type";
 
 export interface WidgetConfig {
   id: number;

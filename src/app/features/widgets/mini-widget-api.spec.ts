@@ -2,9 +2,9 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
 import { environment } from "@environments/environment";
-import { MiniWidgetType } from "@widgets/mini-widget-type";
-import { MiniWidgetConfig } from "@widgets/mini-widget-config";
 import { MiniWidgetApi } from "./mini-widget-api";
+import { MiniWidgetConfig } from "./mini-widget-config";
+import { MiniWidgetType } from "./mini-widget-type";
 
 describe("MiniWidgetApi", () => {
   let miniWidgetApi: MiniWidgetApi;

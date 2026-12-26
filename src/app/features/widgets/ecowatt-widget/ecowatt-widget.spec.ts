@@ -1,5 +1,5 @@
-import { WIDGET_ID } from "@widgets/widget-tokens";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { WIDGET_ID } from "@widgets/widget-tokens";
 import { EcowattWidget } from "./ecowatt-widget";
 
 const ECOWATT_IFRAME_URL =

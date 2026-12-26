@@ -1,16 +1,16 @@
 import { NgOptimizedImage } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { form, FormField } from "@angular/forms/signals";
-import { requiredText } from "@shared/forms/form-validators";
 import { MatIconButton } from "@angular/material/button";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
 import { MatTooltip } from "@angular/material/tooltip";
+import { requiredText } from "@shared/forms/form-validators";
+import { RssFeed } from "@widgets/rss-widget/rss-feed/rss-feed";
 import { injectWidgetData } from "@widgets/widget-tokens";
-import { RssFeed } from "./rss-feed/rss-feed";
-import { RssService } from "./rss-service";
 import { Widget } from "@widgets/widget/widget";
+import { RssService } from "./rss-service";
 
 @Component({
   selector: "dash-rss-widget",

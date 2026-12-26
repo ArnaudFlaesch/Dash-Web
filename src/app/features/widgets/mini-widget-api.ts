@@ -2,8 +2,8 @@ import { HttpClient } from "@angular/common/http";
 import { inject, Service } from "@angular/core";
 import { Observable } from "rxjs";
 import { environment } from "@environments/environment";
-import { MiniWidgetType } from "@widgets/mini-widget-type";
-import { MiniWidgetConfig } from "@widgets/mini-widget-config";
+import { MiniWidgetConfig } from "./mini-widget-config";
+import { MiniWidgetType } from "./mini-widget-type";
 
 @Service()
 export class MiniWidgetApi {

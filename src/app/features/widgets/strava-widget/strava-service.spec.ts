@@ -5,13 +5,15 @@ import { addDays, subDays } from "date-fns";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { Activity, Athlete, TokenData } from "./strava";
 import { StravaService } from "./strava-service";
 
+const stravaTokenKey = "strava_token";
+const stravaRefreshTokenKey = "strava_refresh_token";
+const stravaTokenExpirationDateKey = "strava_token_expires_at";
+
 describe("StravaService", () => {
-  const STRAVA_TOKEN_KEY = "strava_token";
-  const STRAVA_REFRESH_TOKEN_KEY = "strava_refresh_token";
-  const STRAVA_TOKEN_EXPIRATION_DATE_KEY = "strava_token_expires_at";
   const athleteUrl = `${environment.backend_url}/strava/athlete?token=TOKEN`;
   const activitiesUrl = (pageNumber: number, token = "TOKEN"): string =>
     `${environment.backend_url}/strava/athlete/activities?token=${token}&pageNumber=${pageNumber}&numberOfActivities=25`;
@@ -33,24 +35,28 @@ describe("StravaService", () => {
     return Math.floor(date.getTime() / 1000).toString();
   }
 
+  /** Stores a token that expires at this date, as after a login. */
   function storeToken(expiresAt: Date): void {
-    localStorage.setItem(STRAVA_TOKEN_KEY, "TOKEN");
-    localStorage.setItem(STRAVA_REFRESH_TOKEN_KEY, "REFRESH_TOKEN");
-    localStorage.setItem(STRAVA_TOKEN_EXPIRATION_DATE_KEY, toStravaDate(expiresAt));
+    localStorage.setItem(stravaTokenKey, "TOKEN");
+    localStorage.setItem(stravaRefreshTokenKey, "REFRESH_TOKEN");
+    localStorage.setItem(stravaTokenExpirationDateKey, toStravaDate(expiresAt));
   }
 
+  /** Removes the stored token, as before a login. */
   function clearToken(): void {
-    [STRAVA_TOKEN_KEY, STRAVA_REFRESH_TOKEN_KEY, STRAVA_TOKEN_EXPIRATION_DATE_KEY].forEach((key) =>
+    [stravaTokenKey, stravaRefreshTokenKey, stravaTokenExpirationDateKey].forEach((key) =>
       localStorage.removeItem(key)
     );
   }
 
+  /** Activity started at this date, named after it. */
   function activity(startDate: string): Activity {
     return { name: startDate, startDate } as Activity;
   }
 
+  /** Lets the resources receive the flushed responses, then send the requests depending on them. */
   async function settle(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     TestBed.tick();
   }
 
@@ -115,9 +121,9 @@ describe("StravaService", () => {
     request.flush(tokenData);
     await settle();
 
-    expect(localStorage.getItem(STRAVA_TOKEN_KEY)).toEqual("NEW_TOKEN");
-    expect(localStorage.getItem(STRAVA_REFRESH_TOKEN_KEY)).toEqual("NEW_REFRESH_TOKEN");
-    expect(localStorage.getItem(STRAVA_TOKEN_EXPIRATION_DATE_KEY)).toEqual(tokenData.expiresAt);
+    expect(localStorage.getItem(stravaTokenKey)).toEqual("NEW_TOKEN");
+    expect(localStorage.getItem(stravaRefreshTokenKey)).toEqual("NEW_REFRESH_TOKEN");
+    expect(localStorage.getItem(stravaTokenExpirationDateKey)).toEqual(tokenData.expiresAt);
     expect(store.athlete()).toEqual(athlete);
     httpTestingController.expectOne(activitiesUrl(1, "NEW_TOKEN")).flush([]);
   });
@@ -129,7 +135,7 @@ describe("StravaService", () => {
     expect(request.request.body).toEqual({ apiCode: "API_CODE" });
     request.flush(tokenData);
     expect(await connected).toBe(true);
-    expect(localStorage.getItem(STRAVA_TOKEN_KEY)).toEqual("NEW_TOKEN");
+    expect(localStorage.getItem(stravaTokenKey)).toEqual("NEW_TOKEN");
     httpTestingController
       .expectOne(`${environment.backend_url}/strava/athlete?token=NEW_TOKEN`)
       .flush(athlete);
@@ -144,7 +150,7 @@ describe("StravaService", () => {
       .flush(null, { status: 500, statusText: "Server error" });
     expect(await connected).toBe(false);
     expect(store.isLoaded()).toBe(true);
-    expect(localStorage.getItem(STRAVA_TOKEN_KEY)).toBeNull();
+    expect(localStorage.getItem(stravaTokenKey)).toBeNull();
     expect(handleErrorSpy).toHaveBeenCalledWith(
       expect.objectContaining({ status: 500 }),
       "Erreur lors de la connexion à Strava."

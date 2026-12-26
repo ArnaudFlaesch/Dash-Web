@@ -4,6 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { RssService } from "./rss-service";
 
@@ -38,13 +39,14 @@ describe("RssService", () => {
     httpTestingController.verify();
   });
 
+  /** Loads a feed whose articles have these guids. */
   async function loadFeed(guids: unknown[]): Promise<void> {
     store.refresh(feedUrl);
     TestBed.tick();
     httpTestingController.expectOne(rssUrl).flush({
       channel: { title: "Feed", item: guids.map((guid) => ({ guid, link: "", pubDate: "" })) }
     });
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
   }
 
   it("Should read the saved read articles as strings, without duplicates", () => {
@@ -67,7 +69,7 @@ describe("RssService", () => {
     store.refresh(feedUrl);
     TestBed.tick();
     httpTestingController.expectOne(rssUrl).flush(null, { status: 500, statusText: "Error" });
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     expect(store.rssFeed()).toBeUndefined();
     expect(store.isLoaded()).toBe(true);
     expect(handleErrorSpy).toHaveBeenCalledWith(

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { Tab } from "@features/tab/tab";
+import { Tab } from "./tab";
 import { TabLabel } from "./tab-label";
 
 describe("TabLabel", () => {

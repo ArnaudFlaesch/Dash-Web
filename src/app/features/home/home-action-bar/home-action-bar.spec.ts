@@ -1,6 +1,6 @@
+import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
 import { Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
 import { MatSlideToggleHarness } from "@angular/material/slide-toggle/testing";
 import { HomeActionBar } from "./home-action-bar";
 

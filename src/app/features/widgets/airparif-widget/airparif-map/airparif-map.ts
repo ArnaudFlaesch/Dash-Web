@@ -19,16 +19,16 @@ import TileWMS from "ol/source/TileWMS";
 import View from "ol/View";
 import {
   AIRPARIF_WEBSITE_URL,
-  AirparifIndice,
-  ForecastMode,
   AirparifCouleur,
   AirparifForecast,
-  IndiceDetails,
-  Pollutant,
+  AirparifIndice,
+  ForecastMode,
   getIndiceClass,
-  getIndiceLabel
-} from "../airparif";
-import { SidebarControl } from "../sidebar-control";
+  getIndiceLabel,
+  IndiceDetails,
+  Pollutant
+} from "@widgets/airparif-widget/airparif";
+import { SidebarControl } from "@widgets/airparif-widget/sidebar-control";
 
 @Component({
   selector: "dash-airparif-map",

@@ -1,16 +1,16 @@
 import { Component, computed, inject, signal } from "@angular/core";
-import { MatDialog } from "@angular/material/dialog";
-import { CalendarEvent } from "angular-calendar";
-import { CalendarService } from "./calendar-service";
-import { EventDetailModal } from "./event-detail-modal/event-detail-modal";
-import { MatTooltip } from "@angular/material/tooltip";
-import { MatButton, MatIconButton } from "@angular/material/button";
-import { CalendarWidgetView } from "./calendar-widget-view/calendar-widget-view";
-import { MatIcon } from "@angular/material/icon";
 import { applyEach, form, FormField, minLength } from "@angular/forms/signals";
+import { MatButton, MatIconButton } from "@angular/material/button";
+import { MatDialog } from "@angular/material/dialog";
+import { MatIcon } from "@angular/material/icon";
+import { MatTooltip } from "@angular/material/tooltip";
+import { CalendarEvent } from "angular-calendar";
 import { requiredText } from "@shared/forms/form-validators";
-import { Widget } from "@widgets/widget/widget";
+import { CalendarWidgetView } from "@widgets/calendar-widget/calendar-widget-view/calendar-widget-view";
+import { EventDetailModal } from "@widgets/calendar-widget/event-detail-modal/event-detail-modal";
 import { injectWidgetData } from "@widgets/widget-tokens";
+import { Widget } from "@widgets/widget/widget";
+import { CalendarService } from "./calendar-service";
 
 @Component({
   selector: "dash-calendar-widget",

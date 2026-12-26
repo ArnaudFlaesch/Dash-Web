@@ -2,8 +2,8 @@ import { HttpClient } from "@angular/common/http";
 import { inject, Service } from "@angular/core";
 import { Observable } from "rxjs";
 import { environment } from "@environments/environment";
-import { AppNotification } from "@features/notifications/app-notification";
 import { Page } from "@shared/pagination/page";
+import { AppNotification } from "./app-notification";
 
 @Service()
 export class NotificationApi {

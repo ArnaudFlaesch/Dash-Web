@@ -4,10 +4,10 @@ import { form, FormField } from "@angular/forms/signals";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { requiredText } from "@shared/forms/form-validators";
-import { Widget } from "@widgets/widget/widget";
+import { SteamWidgetView } from "@widgets/steam-widget/steam-widget-view/steam-widget-view";
 import { injectWidgetData } from "@widgets/widget-tokens";
+import { Widget } from "@widgets/widget/widget";
 import { SteamService } from "./steam-service";
-import { SteamWidgetView } from "./steam-widget-view/steam-widget-view";
 
 @Component({
   selector: "dash-steam-widget",

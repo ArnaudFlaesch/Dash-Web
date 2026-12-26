@@ -4,10 +4,10 @@ import { rxResource } from "@angular/core/rxjs-interop";
 import { catchError, map, of } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { isResourceLoaded } from "@shared/resources/resource-status";
-import { WidgetConfig } from "@widgets/widget-config";
 import { WidgetApi } from "@widgets/widget-api";
+import { WidgetConfig } from "@widgets/widget-config";
 import { injectWidgetData, WIDGET_ID } from "@widgets/widget-tokens";
-import { Article, RssHeader } from "./article";
+import { RssHeader } from "./article";
 import { RssApi } from "./rss-api";
 
 /** Channel of an RSS feed and its read articles, provided by the RssWidget. */
@@ -35,17 +35,7 @@ export class RssService {
     stream: ({ params: { url } }) =>
       this.rssApi.fetchDataFromRssFeed(url).pipe(
         map((apiResult) => (apiResult as { channel?: RssHeader } | null)?.channel),
-        map((channel) =>
-          channel
-            ? {
-                ...channel,
-                item: (channel.item ?? []).map((article): Article => ({
-                  ...article,
-                  guid: this.guidToString(article.guid)
-                }))
-              }
-            : undefined
-        ),
+        map((channel) => this.toFeed(channel)),
         catchError((error: HttpErrorResponse) => {
           this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingRssFeed);
           return of(undefined);
@@ -96,6 +86,18 @@ export class RssService {
         this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.markingFeedAsRead);
       }
     });
+  }
+
+  /** Feed with its articles, even without any article, and their guid as a string. */
+  private toFeed(channel: RssHeader | undefined): RssHeader | undefined {
+    if (!channel) {
+      return undefined;
+    }
+    const articles = (channel.item ?? []).map((article) => ({
+      ...article,
+      guid: this.guidToString(article.guid)
+    }));
+    return { ...channel, item: articles };
   }
 
   /**

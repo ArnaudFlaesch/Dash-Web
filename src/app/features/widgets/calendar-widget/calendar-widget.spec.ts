@@ -1,4 +1,10 @@
-import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
+import { registerLocaleData } from "@angular/common";
+import { provideHttpClient } from "@angular/common/http";
+import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
+import localeFr from "@angular/common/locales/fr";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { MatDialog } from "@angular/material/dialog";
+import { By } from "@angular/platform-browser";
 import {
   CalendarEvent,
   CalendarMonthViewComponent,
@@ -6,21 +12,14 @@ import {
   provideCalendar
 } from "angular-calendar";
 import { adapterFactory } from "angular-calendar/date-adapters/date-fns";
-
-import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { By } from "@angular/platform-browser";
-import { MatDialog } from "@angular/material/dialog";
-import { registerLocaleData } from "@angular/common";
-import localeFr from "@angular/common/locales/fr";
 import { endOfDay } from "date-fns";
 import { vi } from "vitest";
-import { environment } from "@environments/environment";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { CalendarWidget } from "./calendar-widget";
-import { EventDetailModal } from "./event-detail-modal/event-detail-modal";
+import { environment } from "@environments/environment";
+import { EventDetailModal } from "@widgets/calendar-widget/event-detail-modal/event-detail-modal";
+import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { CalendarData } from "./calendar-data";
-import { provideHttpClient } from "@angular/common/http";
+import { CalendarWidget } from "./calendar-widget";
 
 const calendarPath = environment.backend_url + "/calendar/events";
 const ERROR_PARSING_EVENTS = "Erreur lors de la récupération des évènements.";

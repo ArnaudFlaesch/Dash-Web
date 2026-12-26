@@ -2,8 +2,8 @@ import { HttpClient } from "@angular/common/http";
 import { inject, Service } from "@angular/core";
 import { Observable } from "rxjs";
 import { environment } from "@environments/environment";
-import { WidgetType } from "@widgets/widget-type";
-import { WidgetConfig } from "@widgets/widget-config";
+import { WidgetConfig } from "./widget-config";
+import { WidgetType } from "./widget-type";
 
 @Service()
 export class WidgetApi {

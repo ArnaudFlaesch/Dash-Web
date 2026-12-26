@@ -4,6 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { AirparifCouleur, AirparifForecast, AirparifIndice } from "./airparif";
 import { AirparifService } from "./airparif-service";
 
@@ -39,7 +40,7 @@ describe("AirparifService", () => {
     expect(store.isLoading()).toBe(true);
     httpTestingController.expectOne(forecastsUrl("2A004")).flush([forecast]);
     httpTestingController.expectOne(colorsUrl).flush(colors);
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
 
     expect(store.forecast()).toEqual([forecast]);
     expect(store.couleursIndices()).toEqual(colors);
@@ -53,7 +54,7 @@ describe("AirparifService", () => {
       .expectOne(forecastsUrl("75112"))
       .flush(null, { status: 500, statusText: "Server error" });
     httpTestingController.expectOne(colorsUrl);
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
 
     expect(store.forecast()).toEqual([]);
     expect(store.couleursIndices()).toEqual([]);

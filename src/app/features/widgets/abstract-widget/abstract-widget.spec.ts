@@ -1,13 +1,13 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { WidgetMode } from "@widgets/abstract-widget/widget-mode";
-import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { WIDGET_ID } from "@widgets/widget-tokens";
 import { of, throwError } from "rxjs";
 import { Mock, vi } from "vitest";
-import { WIDGET_PERSISTENCE, WidgetPersistence } from "./widget-persistence";
+import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
+import { WIDGET_ID } from "@widgets/widget-tokens";
 import { AbstractWidget } from "./abstract-widget";
+import { WidgetMode } from "./widget-mode";
+import { WIDGET_PERSISTENCE, WidgetPersistence } from "./widget-persistence";
 
 /** Test widget rendering its mode and a button for each mode transition of the base class. */
 @Component({

@@ -1,13 +1,13 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { computed, DestroyRef, inject, linkedSignal, Service } from "@angular/core";
+import { computed, inject, linkedSignal, Service } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { catchError, of } from "rxjs";
+import { catchError, interval, of } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { Tab } from "@features/tab/tab";
 import { TabApi } from "@features/tab/tab-api";
 import { settleRequest } from "@shared/http/settle-request";
-import { WidgetConfig } from "@widgets/widget-config";
 import { WidgetApi } from "@widgets/widget-api";
+import { WidgetConfig } from "@widgets/widget-config";
 import { WidgetService } from "@widgets/widget-service";
 import { WidgetType } from "@widgets/widget-type";
 
@@ -54,7 +54,8 @@ export class HomeService {
     source: this.tabsState,
     computation: (tabs, previous) => {
       const tabId = previous && previous.value !== -1 ? previous.value : this.initialTabId;
-      return tabs.some((tab) => tab.id === tabId) ? (tabId ?? -1) : (tabs.at(0)?.id ?? -1);
+      const activeTab = tabs.find((tab) => tab.id === tabId) ?? tabs.at(0);
+      return activeTab?.id ?? -1;
     }
   });
 
@@ -85,8 +86,9 @@ export class HomeService {
       .pipe(takeUntilDestroyed())
       .subscribe((widgetId) => this.deleteWidget(widgetId));
 
-    const refreshInterval = setInterval(() => this.refreshAllWidgets(), this.REFRESH_INTERVAL);
-    inject(DestroyRef).onDestroy(() => clearInterval(refreshInterval));
+    interval(this.REFRESH_INTERVAL)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.refreshAllWidgets());
   }
 
   /** Tab selected once the tabs are loaded, if it exists. */
@@ -146,8 +148,8 @@ export class HomeService {
   }
 
   /** Adds a widget to the active tab. */
-  public addWidget(type: keyof typeof WidgetType): void {
-    this.widgetApi.addWidget(WidgetType[type], this.activeTabState()).subscribe({
+  public addWidget(type: WidgetType): void {
+    this.widgetApi.addWidget(type, this.activeTabState()).subscribe({
       next: (widget) => this.widgetsState.update((widgets) => [...widgets, widget]),
       error: (error: HttpErrorResponse) =>
         this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.addWidget)

@@ -4,7 +4,12 @@ import { MatIcon } from "@angular/material/icon";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { MatTooltip } from "@angular/material/tooltip";
 import { DateFormatPipe } from "@shared/dates/date-format-pipe";
-import { WorkoutExercise, WorkoutRepsChange, WorkoutSession, WorkoutType } from "../workout";
+import {
+  WorkoutExercise,
+  WorkoutRepsChange,
+  WorkoutSession,
+  WorkoutType
+} from "@widgets/workout-widget/workout";
 
 @Component({
   selector: "dash-workout-session-edit",
