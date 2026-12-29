@@ -19,10 +19,10 @@
         </div>
       </div>
       <div class="widget-body column">
-        <div class="widget-edit-component-container column">
+        <div class="widget-edit-component-container column gap-sm">
           <ng-container *ngTemplateOutlet="editComponent() ?? null" />
         </div>
-        <div class="edit-component-actions row">
+        <div class="edit-component-actions row gap-sm">
           @if (isWidgetLoaded() && isWidgetDataSaved() && widgetData()) {
             <button class="cancel-button" mat-button (click)="cancelEdition()">{{ labels.cancel }}</button>
           }

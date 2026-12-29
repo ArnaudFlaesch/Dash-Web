@@ -12,7 +12,6 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  gap: $space-sm;
   padding: $space-sm $space-md;
   backdrop-filter: blur(12px);
 
@@ -23,8 +22,6 @@
 
 // On small screens, the tabs go on their own line below the logo and the actions
 #home-header-top-bar {
-  flex-wrap: wrap;
-
   // The tab bar takes the remaining width, between the logo and the actions
   dash-tab-bar {
     flex: 1 1 0;

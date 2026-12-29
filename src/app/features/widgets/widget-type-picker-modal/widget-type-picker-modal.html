@@ -4,7 +4,7 @@
   <div id="widget-types-list">
     @for (widgetType of data.widgetTypes; track widgetType.id) {
       <button
-        class="widget-type-tile tile column items-center gap-sm"
+        class="widget-type-tile tile column items-center justify-center gap-sm"
         [id]="widgetType.id"
         [mat-dialog-close]="widgetType.type"
       >

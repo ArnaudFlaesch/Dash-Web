@@ -1,7 +1,7 @@
-<div class="forecast-row row">
+<div class="forecast-row row gap-sm">
   @for (forecastDay of forecast(); track forecastDay.dt) {
     <div class="forecast-container inset">
-      <div class="forecast row">
+      <div class="forecast row items-center justify-between">
         <div class="forecast-time">
           {{ getDateToDisplay(forecastDay.dt, timezone()) }}
         </div>

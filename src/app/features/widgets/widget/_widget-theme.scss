@@ -19,6 +19,16 @@ dash-widget {
       &:focus {
         outline: none;
       }
+
+      @include themed {
+        border: 1px solid $color-border;
+        background-color: $color-surface;
+        color: $color-text;
+
+        &:focus {
+          border-color: $color-accent;
+        }
+      }
     }
   }
 
@@ -35,16 +45,6 @@ dash-widget {
     .header-container {
       border-bottom: 1px solid $color-border;
       color: $color-text;
-    }
-
-    .widget-edit-component-container input:not(.mat-mdc-input-element) {
-      border: 1px solid $color-border;
-      background-color: $color-surface;
-      color: $color-text;
-
-      &:focus {
-        border-color: $color-accent;
-      }
     }
 
     .edit-component-actions {

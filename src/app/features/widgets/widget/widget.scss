@@ -30,8 +30,6 @@ $header-height: 3rem;
 
   .header-actions {
     flex: 0 0 auto;
-    justify-content: flex-end;
-    margin-left: auto;
   }
 }
 
@@ -43,24 +41,18 @@ $header-height: 3rem;
 }
 
 .widget-edit-mode {
-  .header-container {
-    width: 100%;
-  }
-
   .delete-button {
     color: $color-danger;
   }
 
   .widget-edit-component-container {
     flex: 1;
-    gap: $space-sm;
     overflow-y: auto;
     padding-top: $space-md;
   }
 
   .edit-component-actions {
     justify-content: flex-end;
-    gap: $space-sm;
     padding-top: $space-sm;
   }
 }

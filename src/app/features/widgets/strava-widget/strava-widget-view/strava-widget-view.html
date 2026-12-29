@@ -2,17 +2,17 @@
   @if (activities().length) {
     <div class="strava-content column gap-sm">
       <div class="strava-summary">
-        <div class="strava-summary-item inset">
+        <div class="strava-summary-item inset column items-center">
           <span class="strava-summary-value">{{ activitiesSummary().count }}</span>
           <span class="strava-summary-label overline muted-text">{{ labels.activities }}</span>
         </div>
-        <div class="strava-summary-item inset">
+        <div class="strava-summary-item inset column items-center">
           <span class="strava-summary-value"
             >{{ activitiesSummary().distance | number: "1.0-0" }} {{ labels.kilometers }}</span
           >
           <span class="strava-summary-label overline muted-text">{{ labels.distance }}</span>
         </div>
-        <div class="strava-summary-item inset">
+        <div class="strava-summary-item inset column items-center">
           <span class="strava-summary-value"
             >{{ activitiesSummary().elevation | number: "1.0-0" }} {{ labels.meters }}</span
           >
@@ -52,13 +52,13 @@
       </div>
     </div>
   } @else {
-    <div class="strava-empty muted-text column items-center gap-sm">
+    <div class="strava-empty muted-text column items-center justify-center gap-sm">
       <mat-icon>directions_run</mat-icon>
       <span>{{ labels.noActivity }}</span>
     </div>
   }
 } @else {
-  <div class="strava-login column items-center gap-md">
+  <div class="strava-login column items-center justify-center gap-md">
     <span class="strava-login-icon centered">
       <mat-icon>directions_run</mat-icon>
     </span>

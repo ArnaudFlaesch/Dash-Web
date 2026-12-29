@@ -14,7 +14,7 @@
 
   <ng-template #body>
     @if (weather(); as weather) {
-      <div class="mini-widget-weather-container row">
+      <div class="mini-widget-weather-container row items-center">
         <img
           class="current-weather-icon"
           [ngSrc]="getIconFromWeatherApi(weather.weather[0].icon)"
@@ -26,7 +26,7 @@
         />
         <div class="weather-data-container column justify-center">
           <div class="city-name">{{ config().city }}</div>
-          <div class="temperature-container muted-text row">
+          <div class="temperature-container muted-text row items-center">
             <mat-icon [matTooltip]="labels.currentTemperature" matTooltipTouchGestures="off"
               >device_thermostat</mat-icon
             >

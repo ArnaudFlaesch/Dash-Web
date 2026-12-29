@@ -20,9 +20,12 @@
       />
     </mat-form-field>
 
-    <div id="workout-sessions-grid">
+    <div id="workout-sessions-grid" class="row wrap gap-xs">
       @for (workoutSession of workoutSessions(); track workoutSession.id) {
-        <button class="workout-session tile" (click)="workoutSessionSelected.emit(workoutSession)">
+        <button
+          class="workout-session tile row items-center gap-xs"
+          (click)="workoutSessionSelected.emit(workoutSession)"
+        >
           <mat-icon class="accent-text">event</mat-icon>
           {{ workoutSession.workoutDate | dateFormat: "short" }}
         </button>
@@ -80,7 +83,7 @@
 
   <section class="workout-section column gap-sm">
     <h3 class="workout-section-title muted-text">{{ labels.workoutTypes }}</h3>
-    <div id="workout-types-grid" class="row gap-xs">
+    <div id="workout-types-grid" class="row wrap gap-xs">
       @for (workoutType of workoutTypes(); track workoutType.id) {
         <span class="workout-type-name accent-soft">{{ workoutType.name }}</span>
       } @empty {
