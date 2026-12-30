@@ -1,9 +1,9 @@
 <dash-widget
-  [widgetData]="widgetData()"
+  (editionCancelled)="restoreSavedConfig()"
+  (refreshWidgetAction)="refreshWidget()"
   [isFormValid]="isFormValid()"
   [isWidgetLoaded]="isWidgetLoaded()"
-  (refreshWidgetAction)="refreshWidget()"
-  (editionCancelled)="restoreSavedConfig()"
+  [widgetData]="widgetData()"
 >
   <ng-template #headerIcon>
     <mat-icon>calendar_month</mat-icon>
@@ -14,33 +14,33 @@
   </ng-template>
 
   <ng-template #editComponent>
-    <div id="calendar-urls-list-container" class="column gap-sm">
+    <div class="column gap-sm" id="calendar-urls-list-container">
       @for (calendarUrlField of configForm.calendarUrls; track calendarUrlField; let index = $index) {
         <div class="calendar-url-container row items-center gap-xs">
           <input
+            [attr.aria-label]="labels.calendarUrl"
             [formField]="calendarUrlField"
             [placeholder]="labels.enterIcalUrl"
-            [attr.aria-label]="labels.calendarUrl"
           />
           <button
-            mat-icon-button
-            class="remove-calendar-url"
-            [matTooltip]="labels.delete"
-            [attr.aria-label]="labels.delete"
             (click)="removeCalendarUrl(index)"
+            [attr.aria-label]="labels.delete"
+            [matTooltip]="labels.delete"
+            class="remove-calendar-url"
+            mat-icon-button
           >
             <mat-icon>delete_outline</mat-icon>
           </button>
         </div>
       }
     </div>
-    <button mat-stroked-button id="add-calendar-url" class="add-calendar-url-button" (click)="onCalendarUrlAdded()">
+    <button (click)="onCalendarUrlAdded()" class="add-calendar-url-button" id="add-calendar-url" mat-stroked-button>
       <mat-icon>add</mat-icon>
       {{ labels.addCalendar }}
     </button>
   </ng-template>
 
   <ng-template #body>
-    <dash-calendar-widget-view class="column" [events]="events()" (eventSelected)="openEventDetail($event)" />
+    <dash-calendar-widget-view (eventSelected)="openEventDetail($event)" [events]="events()" class="column" />
   </ng-template>
 </dash-widget>

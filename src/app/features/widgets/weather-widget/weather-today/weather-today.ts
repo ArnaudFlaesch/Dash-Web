@@ -13,6 +13,10 @@ import { getWeatherIconUrl, WeatherApiResponse } from "@widgets/weather-widget/w
   imports: [NgOptimizedImage, MatTooltip, MatIcon, InitialUppercasePipe, DecimalPipe]
 })
 export class WeatherToday {
+  public readonly weather = input.required<WeatherApiResponse>();
+  public readonly sunriseTime = computed(() => this.formatTime(this.weather().sys.sunrise));
+  public readonly sunsetTime = computed(() => this.formatTime(this.weather().sys.sunset));
+  public readonly lastUpdateTime = computed(() => this.formatTime(this.weather().dt));
   protected readonly labels = {
     currentTemperature: "Température actuelle",
     celsius: "°C",
@@ -20,12 +24,6 @@ export class WeatherToday {
     sunset: "Coucher du soleil",
     lastUpdate: "Dernière mise à jour à"
   };
-
-  public readonly weather = input.required<WeatherApiResponse>();
-
-  public readonly sunriseTime = computed(() => this.formatTime(this.weather().sys.sunrise));
-  public readonly sunsetTime = computed(() => this.formatTime(this.weather().sys.sunset));
-  public readonly lastUpdateTime = computed(() => this.formatTime(this.weather().dt));
 
   public getIconFromWeatherApi(icon: string): string {
     return getWeatherIconUrl(icon);

@@ -2,8 +2,8 @@
   <mat-icon class="delete-widget-icon">delete_outline</mat-icon>
   <h4>{{ labels.confirmDeletion }}</h4>
   <div class="delete-widget-actions row justify-center gap-sm">
-    <button (click)="cancelWidgetDeletion.emit()" mat-stroked-button class="cancel-button">{{ labels.cancel }}</button>
-    <button (click)="validateWidgetDeletion.emit()" mat-flat-button color="warn" class="validate-deletion-button">
+    <button (click)="cancelWidgetDeletion.emit()" class="cancel-button" mat-stroked-button>{{ labels.cancel }}</button>
+    <button (click)="validateWidgetDeletion.emit()" class="validate-deletion-button" color="warn" mat-flat-button>
       {{ labels.delete }}
     </button>
   </div>

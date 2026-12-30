@@ -29,18 +29,6 @@ import { AirparifService } from "./airparif-service";
   ]
 })
 export class AirparifWidget {
-  protected readonly labels = {
-    title: "Airparif",
-    seeAirQualityDetails: "Voir le détail de la qualité de l'air",
-    apiKey: "Clé d'API",
-    apiKeyPlaceholder: "Saisissez la clé d'API Airparif",
-    communeCode: "Code commune",
-    communeCodePlaceholder: "Saisissez le code commune",
-    communeCodeHint: "Code INSEE à 5 chiffres, par exemple 75112 pour Paris 12e"
-  };
-
-  private readonly airParifMap = viewChild(AirparifMap);
-
   public readonly config = signal({
     airParifApiKey: injectWidgetData("airParifApiKey", ""),
     communeInseeCode: injectWidgetData("communeInseeCode", "")
@@ -52,16 +40,23 @@ export class AirparifWidget {
     pattern(path.communeInseeCode, /^\s*\d[\dAB]\d{3}\s*$/i);
   });
   public readonly isWidgetLoaded = signal(true);
-
-  private readonly airparifService = inject(AirparifService);
-
-  public readonly airParifForecast = this.airparifService.forecast;
-  public readonly airParifCouleursIndices = this.airparifService.couleursIndices;
-  public readonly isForecastLoading = this.airparifService.isLoading;
   public readonly isFormValid = computed(() => this.configForm().valid());
   public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
   public readonly airParifWebsiteUrl = AIRPARIF_WEBSITE_URL;
-
+  protected readonly labels = {
+    title: "Airparif",
+    seeAirQualityDetails: "Voir le détail de la qualité de l'air",
+    apiKey: "Clé d'API",
+    apiKeyPlaceholder: "Saisissez la clé d'API Airparif",
+    communeCode: "Code commune",
+    communeCodePlaceholder: "Saisissez le code commune",
+    communeCodeHint: "Code INSEE à 5 chiffres, par exemple 75112 pour Paris 12e"
+  };
+  private readonly airParifMap = viewChild(AirparifMap);
+  private readonly airparifService = inject(AirparifService);
+  public readonly airParifForecast = this.airparifService.forecast;
+  public readonly airParifCouleursIndices = this.airparifService.couleursIndices;
+  public readonly isForecastLoading = this.airparifService.isLoading;
   // Configuration of the last refresh, restored when the edition is cancelled
   private savedConfig = this.config();
 

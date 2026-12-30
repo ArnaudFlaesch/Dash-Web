@@ -24,14 +24,13 @@ import { Article } from "@widgets/rss-widget/article";
   ]
 })
 export class RssFeed {
+  public readonly feed = input.required<Article[]>();
+  public readonly readArticles = input.required<string[]>();
+  public readonly markArticleAsReadEvent = output<string>();
   protected readonly labels = {
     publishedOn: "Publié le",
     by: "par"
   };
-
-  public readonly feed = input.required<Article[]>();
-  public readonly readArticles = input.required<string[]>();
-  public readonly markArticleAsReadEvent = output<string>();
   private readonly currentOpenedArticle = signal<string | undefined>(undefined);
 
   public stripHtmlFromContent(content?: string): string {

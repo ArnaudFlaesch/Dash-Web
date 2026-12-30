@@ -37,7 +37,10 @@ export class IncidentService {
       ),
     defaultValue: undefined as Incident | undefined
   });
-
+  public readonly lastIncidentDate = computed(
+    () => this.incidentConfigResource.value()?.lastIncidentDate
+  );
+  public readonly isLoaded = computed(() => isResourceLoaded(this.incidentConfigResource.status()));
   /** Past streaks of the incident, most recent first, reloaded with each new incident configuration. */
   private readonly streaksResource = rxResource({
     params: () => this.incidentConfigResource.value(),
@@ -56,12 +59,7 @@ export class IncidentService {
       ),
     defaultValue: [] as IncidentStreak[]
   });
-
   public readonly streaks = this.streaksResource.value.asReadonly();
-  public readonly lastIncidentDate = computed(
-    () => this.incidentConfigResource.value()?.lastIncidentDate
-  );
-  public readonly isLoaded = computed(() => isResourceLoaded(this.incidentConfigResource.status()));
 
   public refresh(): void {
     this.refreshRequest.set({});

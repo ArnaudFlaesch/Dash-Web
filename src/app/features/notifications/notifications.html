@@ -1,6 +1,6 @@
 <dash-notifications-list
-  (markNotificationAsReadEvent)="markNotificationAsRead($event)"
   (markAllNotificationsAsReadEvent)="markAllNotificationsAsRead()"
-  [unreadNotificationsForBadge]="unreadNotificationsForBadge()"
+  (markNotificationAsReadEvent)="markNotificationAsRead($event)"
   [notificationsList]="notificationsToDisplay()"
+  [unreadNotificationsForBadge]="unreadNotificationsForBadge()"
 />

@@ -27,18 +27,7 @@ import { Activity, parseStartDateLocal } from "@widgets/strava-widget/strava";
   ]
 })
 export class StravaActivities {
-  /** Icons of the most common types of Strava activities. */
-  private readonly ACTIVITY_TYPE_ICONS: Record<string, string> = {
-    Run: "directions_run",
-    TrailRun: "directions_run",
-    Ride: "directions_bike",
-    VirtualRide: "directions_bike",
-    MountainBikeRide: "directions_bike",
-    Swim: "pool",
-    Walk: "directions_walk",
-    Hike: "hiking"
-  };
-
+  public readonly activities = input.required<Activity[]>();
   protected readonly labels = {
     kilometers: "km",
     distance: "Distance",
@@ -53,8 +42,17 @@ export class StravaActivities {
     comments: "Commentaires",
     viewOnStrava: "Voir sur Strava"
   };
-
-  public readonly activities = input.required<Activity[]>();
+  /** Icons of the most common types of Strava activities. */
+  private readonly ACTIVITY_TYPE_ICONS: Record<string, string> = {
+    Run: "directions_run",
+    TrailRun: "directions_run",
+    Ride: "directions_bike",
+    VirtualRide: "directions_bike",
+    MountainBikeRide: "directions_bike",
+    Swim: "pool",
+    Walk: "directions_walk",
+    Hike: "hiking"
+  };
 
   public formatDate(date: string): string {
     return format(parseStartDateLocal(date), "dd MMMM", { locale: fr });

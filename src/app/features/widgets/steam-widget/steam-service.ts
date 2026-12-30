@@ -22,6 +22,7 @@ export class SteamService {
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly searchQueryState = signal("");
+  public readonly searchQuery = this.searchQueryState.asReadonly();
   private readonly debouncedSearchQuery = toSignal(
     toObservable(this.searchQueryState).pipe(
       debounceTime(this.SEARCH_DEBOUNCE_TIME),
@@ -31,12 +32,14 @@ export class SteamService {
   );
   // A new object on each refresh, so that the resources reload even if the user is unchanged
   private readonly refreshedSteamUser = signal<{ steamUserId: string } | undefined>(undefined);
+  /** Steam user of the last refresh, unchanged by a refresh of the same user. */
+  public readonly refreshedSteamUserId = computed(() => this.refreshedSteamUser()?.steamUserId);
   // Back to the first page when the search or the Steam user changes
   private readonly pageNumberState = linkedSignal({
     source: () => [this.debouncedSearchQuery(), this.refreshedSteamUserId()],
     computation: () => 0
   });
-
+  public readonly pageNumber = this.pageNumberState.asReadonly();
   /** Player of the Steam user of the last refresh, reloaded on each refresh. */
   private readonly playerDataResource = rxResource({
     params: () => this.refreshedSteamUser(),
@@ -49,7 +52,7 @@ export class SteamService {
         })
       )
   });
-
+  public readonly playerData = this.playerDataResource.value.asReadonly();
   /** Page of the owned games matching the search, reloaded on each refresh. */
   private readonly ownedGamesResource = rxResource({
     params: () => {
@@ -70,26 +73,6 @@ export class SteamService {
         })
       )
   });
-
-  /** Achievements already loaded, by appid of their game, cleared on each refresh. */
-  private readonly achievementsByAppIdState = linkedSignal<
-    unknown,
-    Readonly<Record<string, Achievement[]>>
-  >({
-    source: () => this.refreshedSteamUser(),
-    computation: () => ({})
-  });
-  /** Appids of the games whose achievements are loading, cleared on each refresh. */
-  private readonly loadingAchievementsAppIdsState = linkedSignal<unknown, ReadonlySet<string>>({
-    source: () => this.refreshedSteamUser(),
-    computation: () => new Set<string>()
-  });
-
-  /** Steam user of the last refresh, unchanged by a refresh of the same user. */
-  public readonly refreshedSteamUserId = computed(() => this.refreshedSteamUser()?.steamUserId);
-  public readonly searchQuery = this.searchQueryState.asReadonly();
-  public readonly pageNumber = this.pageNumberState.asReadonly();
-  public readonly playerData = this.playerDataResource.value.asReadonly();
   // True while a page of games is loading, until the response or the error is received
   public readonly isOwnedGamesLoading = this.ownedGamesResource.isLoading;
   public readonly gameCount = computed(() => this.ownedGamesResource.value()?.totalElements ?? 0);
@@ -98,7 +81,20 @@ export class SteamService {
       toGameInfoDisplay(game, this.playerData()?.profileurl)
     )
   );
+  /** Achievements already loaded, by appid of their game, cleared on each refresh. */
+  private readonly achievementsByAppIdState = linkedSignal<
+    unknown,
+    Readonly<Record<string, Achievement[]>>
+  >({
+    source: () => this.refreshedSteamUser(),
+    computation: () => ({})
+  });
   public readonly achievementsByAppId = this.achievementsByAppIdState.asReadonly();
+  /** Appids of the games whose achievements are loading, cleared on each refresh. */
+  private readonly loadingAchievementsAppIdsState = linkedSignal<unknown, ReadonlySet<string>>({
+    source: () => this.refreshedSteamUser(),
+    computation: () => new Set<string>()
+  });
   public readonly loadingAchievementsAppIds = this.loadingAchievementsAppIdsState.asReadonly();
 
   /** Loads the player and the owned games of a Steam user. */

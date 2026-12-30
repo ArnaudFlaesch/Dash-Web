@@ -10,14 +10,15 @@ import { NotificationApi } from "./notification-api";
 /** Notifications of the admin, provided by the Notifications component. */
 @Service({ autoProvided: false })
 export class NotificationService {
+  public readonly unreadNotificationsCount = computed(
+    () => this.notifications().filter((notification) => !notification.isRead).length
+  );
   private readonly ERROR_MESSAGES = {
     markingNotificationAsRead: "Erreur lors du traitement de la requête.",
     gettingNotifications: "Erreur lors de la récupération des notifications."
   };
-
   private readonly notificationApi = inject(NotificationApi);
   private readonly errorHandlerService = inject(ErrorHandlerService);
-
   /** Notifications, reloaded each time the widgets are refreshed. */
   private readonly notificationsResource = rxResource({
     stream: () =>
@@ -30,11 +31,7 @@ export class NotificationService {
       ),
     defaultValue: [] as AppNotification[]
   });
-
   public readonly notifications = this.notificationsResource.value.asReadonly();
-  public readonly unreadNotificationsCount = computed(
-    () => this.notifications().filter((notification) => !notification.isRead).length
-  );
 
   public constructor() {
     inject(WidgetService)

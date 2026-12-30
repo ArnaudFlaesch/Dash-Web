@@ -23,11 +23,10 @@ import { DateFormatPipe } from "@shared/dates/date-format-pipe";
   ]
 })
 export class EventDetailModal {
+  public readonly eventDetail = inject<CalendarEvent>(MAT_DIALOG_DATA);
   protected readonly labels = {
     start: "Début",
     end: "Fin",
     ok: "Ok"
   };
-
-  public readonly eventDetail = inject<CalendarEvent>(MAT_DIALOG_DATA);
 }

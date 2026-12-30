@@ -1,14 +1,14 @@
 <dash-widget
-  [widgetData]="widgetData()"
+  (editionCancelled)="restoreSavedConfig()"
+  (refreshWidgetAction)="refreshWidget()"
   [isFormValid]="isFormValid()"
   [isWidgetLoaded]="isWidgetLoaded()"
-  (refreshWidgetAction)="refreshWidget()"
-  (editionCancelled)="restoreSavedConfig()"
+  [widgetData]="widgetData()"
 >
   <ng-template #headerIcon>
     @if (!isLogoBroken() && rssFeedResult()?.image?.url; as logoUrl) {
       <span class="rss-widget-logo">
-        <img class="rss-widget-header" [ngSrc]="logoUrl" fill [alt]="labels.logo" (error)="isLogoBroken.set(true)" />
+        <img (error)="isLogoBroken.set(true)" [alt]="labels.logo" [ngSrc]="logoUrl" class="rss-widget-header" fill />
       </span>
     } @else {
       <mat-icon>rss_feed</mat-icon>
@@ -30,17 +30,17 @@
   <ng-template #editComponent>
     <mat-form-field appearance="outline">
       <mat-label>{{ labels.url }}</mat-label>
-      <input matInput id="rss-feed-url" [formField]="configForm.url" [placeholder]="labels.enterRssFeedUrl" />
+      <input [formField]="configForm.url" [placeholder]="labels.enterRssFeedUrl" id="rss-feed-url" matInput />
     </mat-form-field>
   </ng-template>
 
   <ng-template #additionalActions>
     <button
-      mat-icon-button
-      [matTooltip]="labels.markAllFeedAsRead"
-      [attr.aria-label]="labels.markAllFeedAsRead"
-      class="mark-all-articles-as-read-button"
       (click)="markAllFeedAsRead()"
+      [attr.aria-label]="labels.markAllFeedAsRead"
+      [matTooltip]="labels.markAllFeedAsRead"
+      class="mark-all-articles-as-read-button"
+      mat-icon-button
     >
       <mat-icon>check</mat-icon>
     </button>
@@ -51,9 +51,9 @@
       <div class="rss-widget-body column gap-md">
         <div class="rss-widget-description muted-text">{{ rssFeedResult()?.description }}</div>
         <dash-rss-feed
+          (markArticleAsReadEvent)="markArticleAsRead($event)"
           [feed]="rssFeedResult()?.item ?? []"
           [readArticles]="readArticles()"
-          (markArticleAsReadEvent)="markArticleAsRead($event)"
         />
       </div>
     }

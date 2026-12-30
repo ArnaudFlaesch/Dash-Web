@@ -36,6 +36,9 @@ function injectWidgetPersistence(): WidgetPersistence {
   ]
 })
 export class Widget extends AbstractWidget {
+  public readonly headerIcon = contentChild.required<TemplateRef<unknown>>("headerIcon");
+  public readonly headerTitle = contentChild.required<TemplateRef<unknown>>("headerTitle");
+  public readonly additionalActions = contentChild<TemplateRef<unknown>>("additionalActions");
   protected readonly labels = {
     widgetConfiguration: "Configuration du widget",
     deleteWidget: "Supprimer le widget",
@@ -44,8 +47,4 @@ export class Widget extends AbstractWidget {
     refreshWidget: "Actualiser le widget",
     editWidget: "Modifier le widget"
   };
-
-  public readonly headerIcon = contentChild.required<TemplateRef<unknown>>("headerIcon");
-  public readonly headerTitle = contentChild.required<TemplateRef<unknown>>("headerTitle");
-  public readonly additionalActions = contentChild<TemplateRef<unknown>>("additionalActions");
 }

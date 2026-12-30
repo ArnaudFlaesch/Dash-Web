@@ -18,9 +18,8 @@ import { WidgetTypePickerData } from "./widget-type-picker-data";
   imports: [MatDialogTitle, MatDialogContent, MatIcon, MatButton, MatDialogClose, MatDialogActions]
 })
 export class WidgetTypePickerModal {
+  public readonly data = inject<WidgetTypePickerData>(MAT_DIALOG_DATA);
   protected readonly labels = {
     close: "Fermer"
   };
-
-  public readonly data = inject<WidgetTypePickerData>(MAT_DIALOG_DATA);
 }

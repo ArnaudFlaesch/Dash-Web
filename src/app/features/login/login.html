@@ -1,21 +1,21 @@
-<div id="login-page" class="centered full-height">
-  <div id="login-container" class="surface column items-center">
-    <a routerLink="/home" id="logo-container">
-      <img ngSrc="logo.svg" width="512" height="512" priority id="dash-logo" [alt]="labels.logoAlt" />
+<div class="centered full-height" id="login-page">
+  <div class="surface column items-center" id="login-container">
+    <a id="logo-container" routerLink="/home">
+      <img [alt]="labels.logoAlt" height="512" id="dash-logo" ngSrc="logo.svg" priority width="512" />
     </a>
     <h1 id="login-page-title">{{ labels.title }}</h1>
-    <p id="login-page-subtitle" class="muted-text">{{ labels.subtitle }}</p>
+    <p class="muted-text" id="login-page-subtitle">{{ labels.subtitle }}</p>
 
-    <form id="login-form" class="column" (submit)="$event.preventDefault(); login()">
+    <form (submit)="$event.preventDefault(); login()" class="column" id="login-form">
       <mat-form-field appearance="outline">
         <mat-label>{{ labels.usernameLabel }}</mat-label>
         <mat-icon matPrefix>person</mat-icon>
         <input
-          matInput
-          id="input-username"
+          [formField]="loginForm.username"
           [placeholder]="labels.username"
           autocomplete="username"
-          [formField]="loginForm.username"
+          id="input-username"
+          matInput
         />
       </mat-form-field>
 
@@ -23,32 +23,32 @@
         <mat-label>{{ labels.passwordLabel }}</mat-label>
         <mat-icon matPrefix>lock</mat-icon>
         <input
-          matInput
-          id="input-password"
+          [formField]="loginForm.password"
           [placeholder]="labels.password"
           [type]="isPasswordVisible() ? 'text' : 'password'"
           autocomplete="current-password"
-          [formField]="loginForm.password"
+          id="input-password"
+          matInput
         />
         <button
+          (click)="isPasswordVisible.set(!isPasswordVisible())"
+          [attr.aria-label]="isPasswordVisible() ? labels.hidePassword : labels.showPassword"
           mat-icon-button
           matSuffix
           type="button"
-          (click)="isPasswordVisible.set(!isPasswordVisible())"
-          [attr.aria-label]="isPasswordVisible() ? labels.hidePassword : labels.showPassword"
         >
           <mat-icon>{{ isPasswordVisible() ? "visibility_off" : "visibility" }}</mat-icon>
         </button>
       </mat-form-field>
 
       <button
-        mat-flat-button
-        id="login-button"
-        type="submit"
         [disabled]="loginForm().invalid() || isLoading()"
         color="primary"
+        id="login-button"
+        mat-flat-button
+        type="submit"
       >
-        <span id="login-button-label" class="row items-center">
+        <span class="row items-center" id="login-button-label">
           @if (isLoading()) {
             <mat-spinner diameter="20" />
           }
@@ -56,9 +56,9 @@
         </span>
       </button>
 
-      <div id="login-separator" class="muted-text row items-center gap-sm">{{ labels.or }}</div>
+      <div class="muted-text row items-center gap-sm" id="login-separator">{{ labels.or }}</div>
 
-      <button mat-stroked-button type="button" [disabled]="isLoading()" (click)="loginAsDemoAccount()">
+      <button (click)="loginAsDemoAccount()" [disabled]="isLoading()" mat-stroked-button type="button">
         <mat-icon>visibility</mat-icon>
         {{ labels.tryDemo }}
       </button>

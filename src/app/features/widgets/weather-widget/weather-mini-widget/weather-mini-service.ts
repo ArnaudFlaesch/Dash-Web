@@ -19,7 +19,8 @@ export class WeatherMiniService {
 
   // A new object on each refresh, so that the resource reloads even if the city is unchanged
   private readonly refreshedCity = signal<{ city: string } | undefined>(undefined);
-
+  /** City of the last refresh. */
+  public readonly city = computed(() => this.refreshedCity()?.city);
   /** Weather of the city of the last refresh, reloaded on each refresh. */
   private readonly weatherResource = rxResource({
     params: () => this.refreshedCity(),
@@ -32,9 +33,6 @@ export class WeatherMiniService {
       ),
     defaultValue: null as WeatherApiResponse | null
   });
-
-  /** City of the last refresh. */
-  public readonly city = computed(() => this.refreshedCity()?.city);
   public readonly weather = this.weatherResource.value.asReadonly();
   // Also loaded after an error, so that the spinner is not displayed forever
   public readonly isLoaded = computed(() => isResourceLoaded(this.weatherResource.status()));

@@ -3,12 +3,12 @@
   <div class="weather-today-container row wrap justify-between gap-sm">
     <div class="weather-container row items-center gap-xs">
       <img
-        class="current-weather-icon"
-        [ngSrc]="getIconFromWeatherApi(currentWeather[0].icon)"
-        width="100"
-        height="100"
-        [matTooltip]="currentWeather[0].description | initialUppercase"
         [alt]="currentWeather[0].description"
+        [matTooltip]="currentWeather[0].description | initialUppercase"
+        [ngSrc]="getIconFromWeatherApi(currentWeather[0].icon)"
+        class="current-weather-icon"
+        height="100"
+        width="100"
       />
 
       <div class="current-temperature-container column">

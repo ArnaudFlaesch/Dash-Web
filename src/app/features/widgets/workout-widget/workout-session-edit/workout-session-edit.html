@@ -1,25 +1,25 @@
 @if (isLoaded()) {
-  <div id="workout-widget-header" class="row items-center justify-between">
+  <div class="row items-center justify-between" id="workout-widget-header">
     <h3 id="workout-session-date">{{ labels.sessionOf }} {{ sessionDate() | dateFormat: "short" }}</h3>
 
     @if (sessionEditMode()) {
       <button
-        id="validate-session-button"
-        class="session-mode-button"
-        mat-icon-button
-        [matTooltip]="labels.finish"
-        [attr.aria-label]="labels.finish"
         (click)="toggleSessionEditMode()"
+        [attr.aria-label]="labels.finish"
+        [matTooltip]="labels.finish"
+        class="session-mode-button"
+        id="validate-session-button"
+        mat-icon-button
       >
         <mat-icon>check</mat-icon>
       </button>
     } @else {
       <button
+        (click)="toggleSessionEditMode()"
+        [attr.aria-label]="labels.editReps"
+        [matTooltip]="labels.editReps"
         id="edit-session-button"
         mat-icon-button
-        [matTooltip]="labels.editReps"
-        [attr.aria-label]="labels.editReps"
-        (click)="toggleSessionEditMode()"
       >
         <mat-icon>edit</mat-icon>
       </button>
@@ -29,18 +29,18 @@
   <div id="workout-sessions-grid">
     @for (workoutType of workoutTypes(); track workoutType.id) {
       <div
-        class="workout-exercise-container inset row items-center justify-between"
         [class.edit-mode]="sessionEditMode()"
+        class="workout-exercise-container inset row items-center justify-between"
       >
         <span class="workout-type-name ellipsis">{{ workoutType.name }}</span>
         <div class="edit-reps-container row items-center">
           @if (sessionEditMode()) {
             <button
+              (click)="decrementExerciseNumberOfReps(workoutType.id)"
+              [attr.aria-label]="labels.removeRep + ' ' + workoutType.name"
               [disabled]="isUpdating()"
               class="subtract-rep-to-workout-button"
               mat-icon-button
-              [attr.aria-label]="labels.removeRep + ' ' + workoutType.name"
-              (click)="decrementExerciseNumberOfReps(workoutType.id)"
             >
               <mat-icon>remove</mat-icon>
             </button>
@@ -54,11 +54,11 @@
 
           @if (sessionEditMode()) {
             <button
+              (click)="incrementExerciseNumberOfReps(workoutType.id)"
+              [attr.aria-label]="labels.addRep + ' ' + workoutType.name"
               [disabled]="isUpdating()"
               class="add-rep-to-workout-button"
               mat-icon-button
-              [attr.aria-label]="labels.addRep + ' ' + workoutType.name"
-              (click)="incrementExerciseNumberOfReps(workoutType.id)"
             >
               <mat-icon>add</mat-icon>
             </button>

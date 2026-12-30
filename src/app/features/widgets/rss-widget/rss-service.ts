@@ -26,9 +26,12 @@ export class RssService {
   private readonly readArticlesState = signal(
     this.toReadArticlesGuids(injectWidgetData<unknown[]>("readArticlesGuids", []))
   );
+  /** Guids of the read articles. */
+  public readonly readArticles = this.readArticlesState.asReadonly();
   // A new object on each refresh, so that the resource reloads even if the url is unchanged
   private readonly refreshedFeed = signal<{ url: string } | undefined>(undefined);
-
+  /** Url of the feed of the last refresh. */
+  public readonly refreshedUrl = computed(() => this.refreshedFeed()?.url);
   /** Channel of the RSS feed of the last refresh, reloaded on each refresh. */
   private readonly rssFeedResource = rxResource({
     params: () => this.refreshedFeed(),
@@ -43,13 +46,8 @@ export class RssService {
       ),
     defaultValue: undefined
   });
-
-  /** Url of the feed of the last refresh. */
-  public readonly refreshedUrl = computed(() => this.refreshedFeed()?.url);
   public readonly rssFeed = this.rssFeedResource.value.asReadonly();
   public readonly isLoaded = computed(() => isResourceLoaded(this.rssFeedResource.status()));
-  /** Guids of the read articles. */
-  public readonly readArticles = this.readArticlesState.asReadonly();
 
   public refresh(url: string): void {
     this.refreshedFeed.set({ url });

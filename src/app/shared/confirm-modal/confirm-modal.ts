@@ -16,11 +16,10 @@ import { ConfirmModalData } from "./confirm-modal-data";
   imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatDialogClose]
 })
 export class ConfirmModal {
+  public readonly data = inject<ConfirmModalData>(MAT_DIALOG_DATA);
   protected readonly labels = {
     confirmation: "Confirmation",
     close: "Fermer",
     confirm: "Confirmer"
   };
-
-  public readonly data = inject<ConfirmModalData>(MAT_DIALOG_DATA);
 }

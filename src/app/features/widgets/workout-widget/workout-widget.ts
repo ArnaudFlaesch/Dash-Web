@@ -28,16 +28,15 @@ import { WorkoutService } from "./workout-service";
   ]
 })
 export class WorkoutWidget {
+  public readonly widgetView = signal(WorkoutWidgetView.WORKOUT_SESSIONS_LIST_VIEW);
+  /** Name typed in the form adding a workout type, emptied once the workout type is added. */
+  public readonly workoutName = signal<string>("");
+  public readonly WorkoutWidgetView = WorkoutWidgetView;
   protected readonly labels = {
     title: "Workout",
     sessions: "Sessions"
   };
-
   private readonly workoutService = inject(WorkoutService);
-
-  public readonly widgetView = signal(WorkoutWidgetView.WORKOUT_SESSIONS_LIST_VIEW);
-  /** Name typed in the form adding a workout type, emptied once the workout type is added. */
-  public readonly workoutName = signal<string>("");
   public readonly currentWorkoutSessionToEdit = this.workoutService.editedWorkoutSession;
   public readonly selectedWorkoutStatistics = this.workoutService.selectedStatisticsPeriod;
   /** Month whose sessions and statistics are displayed, picked in the sessions view. */
@@ -51,8 +50,6 @@ export class WorkoutWidget {
   public readonly workoutExercises = this.workoutService.workoutExercises;
   public readonly isWidgetLoaded = this.workoutService.isLoaded;
   public readonly workoutExercisesLoaded = this.workoutService.workoutExercisesLoaded;
-
-  public readonly WorkoutWidgetView = WorkoutWidgetView;
 
   public refreshWidget(): void {
     this.workoutService.refresh();

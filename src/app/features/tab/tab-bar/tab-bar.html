@@ -1,36 +1,36 @@
-<nav id="tab-list-container" class="row items-center gap-xs" [attr.aria-label]="labels.tabs">
+<nav [attr.aria-label]="labels.tabs" class="row items-center gap-xs" id="tab-list-container">
   <div
-    id="tab-list"
+    (cdkDropListDropped)="dropTab($event)"
     cdkDropList
     cdkDropListOrientation="horizontal"
-    (cdkDropListDropped)="dropTab($event)"
     class="row gap-xs"
+    id="tab-list"
   >
     @for (tab of tabs(); track tab.id) {
       <dash-tab-label
+        (click)="tabSelected.emit(tab.id)"
+        (keydown.enter)="tabSelected.emit(tab.id)"
+        (tabDeleted)="tabDeleted.emit($event)"
+        (tabRenamed)="renameTab(tab, $event)"
+        [attr.aria-current]="activeTabId() === tab.id ? 'page' : null"
+        [cdkDragDisabled]="!editModeEnabled()"
+        [class.draggable]="editModeEnabled()"
+        [class.selected-item]="activeTabId() === tab.id"
+        [matTooltipShowDelay]="800"
+        [matTooltip]="labels.doubleClickToRename"
+        [tab]="tab"
+        cdkDrag
+        cdkDragBoundary="#tab-list"
         class="tab"
         role="link"
         tabindex="0"
-        (keydown.enter)="tabSelected.emit(tab.id)"
-        (click)="tabSelected.emit(tab.id)"
-        (tabDeleted)="tabDeleted.emit($event)"
-        (tabRenamed)="renameTab(tab, $event)"
-        [cdkDragDisabled]="!editModeEnabled()"
-        [class.selected-item]="activeTabId() === tab.id"
-        [class.draggable]="editModeEnabled()"
-        [attr.aria-current]="activeTabId() === tab.id ? 'page' : null"
-        [tab]="tab"
-        [matTooltip]="labels.doubleClickToRename"
-        [matTooltipShowDelay]="800"
-        cdkDrag
-        cdkDragBoundary="#tab-list"
       />
     }
   </div>
   <button
     (click)="newTabRequested.emit()"
-    [matTooltip]="labels.addNewTab"
     [attr.aria-label]="labels.addNewTab"
+    [matTooltip]="labels.addNewTab"
     id="add-new-tab-button"
     mat-icon-button
   >

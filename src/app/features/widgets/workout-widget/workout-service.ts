@@ -46,24 +46,31 @@ export class WorkoutService {
   private readonly workoutApi = inject(WorkoutApi);
 
   private readonly editedWorkoutSessionState = signal<WorkoutSession | undefined>(undefined);
+  public readonly editedWorkoutSession = this.editedWorkoutSessionState.asReadonly();
   private readonly selectedStatisticsPeriodState = signal<WorkoutStatisticsPeriod | undefined>(
     undefined
   );
+  public readonly selectedStatisticsPeriod = this.selectedStatisticsPeriodState.asReadonly();
   /** Month whose sessions and statistics are loaded. */
   private readonly selectedMonthState = signal<Date>(startOfMonth(new Date()));
+  public readonly selectedMonth = this.selectedMonthState.asReadonly();
   /** Whether an update of the reps of the edited session is being sent. */
   private readonly isUpdatingWorkoutExerciseState = signal(false);
+  public readonly isUpdatingWorkoutExercise = this.isUpdatingWorkoutExerciseState.asReadonly();
   // A new object on each refresh, so that the resources reload
   /** Set by the first refresh of the widget, the next ones reload the resources. */
   private readonly refreshRequest = signal<object | undefined>(undefined);
-
   private readonly workoutTypesResource = rxResource({
     params: () => this.refreshRequest(),
     stream: () =>
       this.handleError(this.workoutApi.getWorkoutTypes(), this.ERROR_MESSAGES.gettingWorkoutTypes),
     defaultValue: [] as WorkoutType[]
   });
-
+  public readonly workoutTypes = this.workoutTypesResource.value.asReadonly();
+  // Stays loaded while the widget is refreshed
+  public readonly isLoaded = computed(() =>
+    ["resolved", "reloading", "local"].includes(this.workoutTypesResource.status())
+  );
   /** Workout sessions of the selected month. */
   private readonly workoutSessionsResource = rxResource({
     params: () => this.getSelectedMonthParams(),
@@ -74,7 +81,7 @@ export class WorkoutService {
       ),
     defaultValue: [] as WorkoutSession[]
   });
-
+  public readonly workoutSessions = this.workoutSessionsResource.value.asReadonly();
   private readonly workoutStatsByWeekResource = rxResource({
     params: () => this.refreshRequest(),
     stream: () => {
@@ -87,7 +94,7 @@ export class WorkoutService {
     },
     defaultValue: [] as WorkoutStatsByPeriod[]
   });
-
+  public readonly workoutStatsByWeek = this.workoutStatsByWeekResource.value.asReadonly();
   /** Workout statistics of the selected month. */
   private readonly workoutStatsByMonthResource = rxResource({
     params: () => this.getSelectedMonthParams(),
@@ -101,7 +108,7 @@ export class WorkoutService {
       ),
     defaultValue: [] as WorkoutStatsByPeriod[]
   });
-
+  public readonly workoutStatsByMonth = this.workoutStatsByMonthResource.value.asReadonly();
   /** Workout statistics by month over the selected statistics period. */
   private readonly workoutStatsOfMonthsResource = rxResource({
     params: () => {
@@ -115,7 +122,7 @@ export class WorkoutService {
       ),
     defaultValue: [] as WorkoutStatByMonth[]
   });
-
+  public readonly workoutStatsOfMonths = this.workoutStatsOfMonthsResource.value.asReadonly();
   /** Exercises of the edited session, reloaded whenever the session changes. */
   private readonly workoutExercisesResource = rxResource({
     params: () => {
@@ -130,21 +137,7 @@ export class WorkoutService {
       ),
     defaultValue: [] as WorkoutExercise[]
   });
-
-  public readonly editedWorkoutSession = this.editedWorkoutSessionState.asReadonly();
-  public readonly selectedStatisticsPeriod = this.selectedStatisticsPeriodState.asReadonly();
-  public readonly selectedMonth = this.selectedMonthState.asReadonly();
-  public readonly isUpdatingWorkoutExercise = this.isUpdatingWorkoutExerciseState.asReadonly();
-  public readonly workoutTypes = this.workoutTypesResource.value.asReadonly();
-  public readonly workoutSessions = this.workoutSessionsResource.value.asReadonly();
-  public readonly workoutStatsByWeek = this.workoutStatsByWeekResource.value.asReadonly();
-  public readonly workoutStatsByMonth = this.workoutStatsByMonthResource.value.asReadonly();
-  public readonly workoutStatsOfMonths = this.workoutStatsOfMonthsResource.value.asReadonly();
   public readonly workoutExercises = this.workoutExercisesResource.value.asReadonly();
-  // Stays loaded while the widget is refreshed
-  public readonly isLoaded = computed(() =>
-    ["resolved", "reloading", "local"].includes(this.workoutTypesResource.status())
-  );
   // "local" once the exercises have been updated in place after a rep change
   public readonly workoutExercisesLoaded = computed(() =>
     isResourceLoaded(this.workoutExercisesResource.status())

@@ -16,14 +16,13 @@ import { ConfigService } from "@features/home/config-service";
   imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatDialogClose]
 })
 export class ImportConfigModal {
+  public readonly fileToUpload = signal<File | null>(null);
   protected readonly labels = {
     importConfig: "Importer la configuration",
     selectConfigFile: "Sélectionner un fichier de configuration",
     cancel: "Annuler",
     upload: "Importer"
   };
-
-  public readonly fileToUpload = signal<File | null>(null);
   private readonly configService = inject(ConfigService);
   public readonly isUploading = this.configService.isUploading;
 

@@ -5,6 +5,6 @@
 </mat-dialog-content>
 
 <mat-dialog-actions>
-  <button mat-raised-button mat-dialog-close color="warn">{{ labels.close }}</button>
-  <button mat-raised-button color="primary" [mat-dialog-close]="true">{{ labels.confirm }}</button>
+  <button color="warn" mat-dialog-close mat-raised-button>{{ labels.close }}</button>
+  <button [mat-dialog-close]="true" color="primary" mat-raised-button>{{ labels.confirm }}</button>
 </mat-dialog-actions>

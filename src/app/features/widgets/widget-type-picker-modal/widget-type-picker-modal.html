@@ -4,9 +4,9 @@
   <div id="widget-types-list">
     @for (widgetType of data.widgetTypes; track widgetType.id) {
       <button
-        class="widget-type-tile tile column items-center justify-center gap-sm"
         [id]="widgetType.id"
         [mat-dialog-close]="widgetType.type"
+        class="widget-type-tile tile column items-center justify-center gap-sm"
       >
         <mat-icon class="accent-text">{{ widgetType.icon }}</mat-icon>
         <span>{{ widgetType.label }}</span>
@@ -15,6 +15,6 @@
   </div>
 </mat-dialog-content>
 
-<mat-dialog-actions
-  ><button mat-button mat-dialog-close>{{ labels.close }}</button></mat-dialog-actions
->
+<mat-dialog-actions>
+  <button mat-button mat-dialog-close>{{ labels.close }}</button>
+</mat-dialog-actions>

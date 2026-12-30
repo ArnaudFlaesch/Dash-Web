@@ -16,22 +16,20 @@ import { WeatherService } from "./weather-service";
   imports: [Widget, MatIcon, MatFormField, MatLabel, MatInput, WeatherWidgetView, FormField]
 })
 export class WeatherWidget {
+  public readonly config = signal({ city: injectWidgetData("city", "") });
+  public readonly configForm = form(this.config, (path) => requiredText(path.city));
+  public readonly isFormValid = computed(() => this.configForm().valid());
+  public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
   protected readonly labels = {
     weatherTodayIn: "La météo aujourd'hui à",
     city: "Ville",
     enterCityName: "Saisissez le nom de la ville"
   };
-
   private readonly weatherService = inject(WeatherService);
-
-  public readonly config = signal({ city: injectWidgetData("city", "") });
-  public readonly configForm = form(this.config, (path) => requiredText(path.city));
   public readonly weather = this.weatherService.weather;
   public readonly forecastResponse = this.weatherService.forecast;
   public readonly cityData = this.weatherService.cityData;
   public readonly isWidgetLoaded = this.weatherService.isLoaded;
-  public readonly isFormValid = computed(() => this.configForm().valid());
-  public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
 
   /** Restores the configuration of the last refresh when the edition is cancelled. */
   public restoreSavedConfig(): void {

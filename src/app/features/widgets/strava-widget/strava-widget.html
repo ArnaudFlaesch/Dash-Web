@@ -1,18 +1,18 @@
 <dash-widget
-  [widgetData]="{}"
   (refreshWidgetAction)="refreshWidget()"
   [isFormValid]="true"
   [isWidgetLoaded]="isWidgetLoaded()"
+  [widgetData]="{}"
 >
   <ng-template #headerIcon>
     @if (athlete(); as athlete) {
       <a [href]="getAthleteProfileUrl(athlete.id)" id="strava-widget-header">
         <img
+          [alt]="labels.athleteProfile"
           [ngSrc]="athlete.profileMedium"
-          width="62"
           height="62"
           id="strava-profile-picture"
-          [alt]="labels.athleteProfile"
+          width="62"
         />
       </a>
     } @else {
@@ -30,14 +30,14 @@
 
   <ng-template #body>
     <dash-strava-widget-view
-      class="column full-height"
-      [isUserLoggedIn]="isUserLoggedIn()"
-      [activities]="activities()"
-      [pageNumber]="pageNumber()"
-      [paginationActivities]="paginationActivities"
       (loginRequested)="loginToStrava()"
       (moreRecentActivitiesRequested)="showMoreRecentActivities()"
       (olderActivitiesRequested)="showOlderActivities()"
+      [activities]="activities()"
+      [isUserLoggedIn]="isUserLoggedIn()"
+      [pageNumber]="pageNumber()"
+      [paginationActivities]="paginationActivities"
+      class="column full-height"
     />
   </ng-template>
 </dash-widget>

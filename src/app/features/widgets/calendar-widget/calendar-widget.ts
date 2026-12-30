@@ -20,6 +20,8 @@ import { CalendarService } from "./calendar-service";
   imports: [Widget, FormField, MatIcon, MatButton, MatIconButton, MatTooltip, CalendarWidgetView]
 })
 export class CalendarWidget {
+  public readonly isWidgetLoaded = signal(true);
+  public readonly isFormValid = computed(() => this.configForm().valid());
   protected readonly labels = {
     calendar: "Agenda",
     enterIcalUrl: "Saisissez une URL iCal",
@@ -27,10 +29,9 @@ export class CalendarWidget {
     delete: "Supprimer",
     addCalendar: "Ajouter un calendrier"
   };
-
   private readonly dialog = inject(MatDialog);
   private readonly calendarService = inject(CalendarService);
-
+  public readonly events = this.calendarService.events;
   private readonly config = signal({
     calendarUrls: injectWidgetData<string[]>("calendarUrls", [])
   });
@@ -38,9 +39,6 @@ export class CalendarWidget {
     minLength(path.calendarUrls, 1);
     applyEach(path.calendarUrls, (calendarUrl) => requiredText(calendarUrl));
   });
-  public readonly isWidgetLoaded = signal(true);
-  public readonly events = this.calendarService.events;
-  public readonly isFormValid = computed(() => this.configForm().valid());
   public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
 
   // Configuration of the last refresh, restored when the edition is cancelled

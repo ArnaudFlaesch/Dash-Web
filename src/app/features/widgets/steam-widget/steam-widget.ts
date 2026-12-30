@@ -17,15 +17,19 @@ import { SteamService } from "./steam-service";
   imports: [NgOptimizedImage, Widget, MatFormField, MatLabel, MatInput, FormField, SteamWidgetView]
 })
 export class SteamWidget {
+  public readonly config = signal({ steamUserId: injectWidgetData("steamUserId", "") });
+  public readonly configForm = form(this.config, (path) => requiredText(path.steamUserId));
+  // The links to the achievements need the profile of the player
+  public readonly isGamesListDisplayed = computed(
+    () => !!this.config().steamUserId && !!this.playerData()
+  );
+  public readonly isFormValid = computed(() => this.configForm().valid());
+  public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
   protected readonly labels = {
     steamUser: "Utilisateur Steam",
     enterSteamUserId: "Saisissez l'ID utilisateur du joueur Steam"
   };
-
   private readonly steamService = inject(SteamService);
-
-  public readonly config = signal({ steamUserId: injectWidgetData("steamUserId", "") });
-  public readonly configForm = form(this.config, (path) => requiredText(path.steamUserId));
   public readonly searchQuery = this.steamService.searchQuery;
   public readonly pageNumber = this.steamService.pageNumber;
   public readonly playerData = this.steamService.playerData;
@@ -34,12 +38,6 @@ export class SteamWidget {
   public readonly ownedGamesDisplay = this.steamService.ownedGamesDisplay;
   public readonly achievementsByAppId = this.steamService.achievementsByAppId;
   public readonly loadingAchievementsAppIds = this.steamService.loadingAchievementsAppIds;
-  // The links to the achievements need the profile of the player
-  public readonly isGamesListDisplayed = computed(
-    () => !!this.config().steamUserId && !!this.playerData()
-  );
-  public readonly isFormValid = computed(() => this.configForm().valid());
-  public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
 
   /** Restores the configuration of the last refresh when the edition is cancelled. */
   public restoreSavedConfig(): void {

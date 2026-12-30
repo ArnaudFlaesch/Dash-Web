@@ -31,23 +31,21 @@ import { RssService } from "./rss-service";
   ]
 })
 export class RssWidget {
+  public readonly config = signal({ url: injectWidgetData("url", "") });
+  public readonly configForm = form(this.config, (path) => requiredText(path.url));
+  public readonly isLogoBroken = signal(false);
+  public readonly isFormValid = computed(() => this.configForm().valid());
+  public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
   protected readonly labels = {
     logo: "logo",
     url: "URL",
     enterRssFeedUrl: "Saisissez l'URL du flux RSS",
     markAllFeedAsRead: "Marquer tout le flux comme lu"
   };
-
   private readonly rssService = inject(RssService);
-
-  public readonly config = signal({ url: injectWidgetData("url", "") });
-  public readonly configForm = form(this.config, (path) => requiredText(path.url));
-  public readonly isLogoBroken = signal(false);
   public readonly readArticles = this.rssService.readArticles;
   public readonly rssFeedResult = this.rssService.rssFeed;
   public readonly isWidgetLoaded = this.rssService.isLoaded;
-  public readonly isFormValid = computed(() => this.configForm().valid());
-  public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
 
   /** Restores the configuration of the last refresh when the edition is cancelled. */
   public restoreSavedConfig(): void {

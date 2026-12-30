@@ -1,12 +1,12 @@
-<div id="sidebar" #sidebar class="sidebar collapsed">
+<div #sidebar class="sidebar collapsed" id="sidebar">
   <div class="sidebar-tabs">
     <ul>
       <li>
-        <a href="#home" role="tab" [attr.aria-label]="labels.airQuality">
+        <a [attr.aria-label]="labels.airQuality" href="#home" role="tab">
           <span id="sidebar-tab-icon">
             <mat-icon>air</mat-icon>
             @if (airParifForecast()[0]; as todayForecast) {
-              <span id="sidebar-tab-indice" [class]="getIndiceClass(todayForecast.indice)"></span>
+              <span [class]="getIndiceClass(todayForecast.indice)" id="sidebar-tab-indice"></span>
             }
           </span>
         </a>
@@ -20,54 +20,54 @@
         <div class="column">
           <span id="sidebar-title">{{ labels.airQuality }}</span>
           @if (forecastToDisplay(); as forecast) {
-            <span id="sidebar-date" class="muted-text">{{ forecast.date | date: "EEEE d MMMM" }}</span>
+            <span class="muted-text" id="sidebar-date">{{ forecast.date | date: "EEEE d MMMM" }}</span>
           }
         </div>
-        <button class="sidebar-close" [attr.aria-label]="labels.close">
+        <button [attr.aria-label]="labels.close" class="sidebar-close">
           <mat-icon>close</mat-icon>
         </button>
       </div>
 
       @if (airParifForecast().length > 0) {
-        <div id="forecast-indices-data" class="column gap-md">
-          <div id="forecast-select-buttons" class="row" role="tablist">
+        <div class="column gap-md" id="forecast-indices-data">
+          <div class="row" id="forecast-select-buttons" role="tablist">
             <button
+              (click)="selectTodayForecast()"
+              [attr.aria-selected]="isForecastModeToday()"
+              [class.active]="isForecastModeToday()"
               class="forecast-select-button row items-center justify-center gap-xs"
               role="tab"
-              [class.active]="isForecastModeToday()"
-              [attr.aria-selected]="isForecastModeToday()"
-              (click)="selectTodayForecast()"
             >
-              <span class="indice-dot" [class]="getIndiceClass(airParifForecast()[0].indice)"></span>
+              <span [class]="getIndiceClass(airParifForecast()[0].indice)" class="indice-dot"></span>
               {{ labels.today }}
             </button>
             @if (airParifForecast()[1]; as tomorrowForecast) {
               <button
+                (click)="selectTomorrowForecast()"
+                [attr.aria-selected]="isForecastModeTomorrow()"
+                [class.active]="isForecastModeTomorrow()"
                 class="forecast-select-button row items-center justify-center gap-xs"
                 role="tab"
-                [class.active]="isForecastModeTomorrow()"
-                [attr.aria-selected]="isForecastModeTomorrow()"
-                (click)="selectTomorrowForecast()"
               >
-                <span class="indice-dot" [class]="getIndiceClass(tomorrowForecast.indice)"></span>
+                <span [class]="getIndiceClass(tomorrowForecast.indice)" class="indice-dot"></span>
                 {{ labels.tomorrow }}
               </button>
             }
           </div>
 
           @if (forecastToDisplay(); as forecastToDisplay) {
-            <div id="global-indice" class="column gap-sm" [class]="getIndiceSoftClass(forecastToDisplay.indice)">
+            <div [class]="getIndiceSoftClass(forecastToDisplay.indice)" class="column gap-sm" id="global-indice">
               <div class="row items-center gap-md">
-                <span id="global-indice-color" [class]="getIndiceClass(forecastToDisplay.indice)">
+                <span [class]="getIndiceClass(forecastToDisplay.indice)" id="global-indice-color">
                   <mat-icon>{{ globalIndiceDetails()?.icon ?? "air" }}</mat-icon>
                 </span>
                 <div class="column">
-                  <span id="global-indice-label" class="overline muted-text">{{ labels.globalIndice }}</span>
+                  <span class="overline muted-text" id="global-indice-label">{{ labels.globalIndice }}</span>
                   <span id="global-indice-value">{{ getIndiceLabel(forecastToDisplay.indice) }}</span>
                 </div>
               </div>
               @if (globalIndiceDetails(); as details) {
-                <p id="global-indice-advice" class="row gap-xs">
+                <p class="row gap-xs" id="global-indice-advice">
                   <mat-icon>tips_and_updates</mat-icon>
                   {{ details.advice }}
                 </p>
@@ -76,14 +76,14 @@
 
             <div class="column gap-xs">
               <span class="sidebar-section-title overline muted-text">{{ labels.pollutantDetails }}</span>
-              <div id="sidepanel-indices" class="column">
+              <div class="column" id="sidepanel-indices">
                 @for (pollutant of pollutants(); track pollutant.formula) {
                   <div class="airparif-indice row items-center justify-between gap-sm">
                     <div class="row items-center gap-sm">
                       <span class="pollutant-formula accent-soft">{{ pollutant.formula }}</span>
                       <span class="pollutant-name muted-text">{{ pollutant.name }}</span>
                     </div>
-                    <span class="indice-badge" [class]="getIndiceClass(pollutant.indice)">
+                    <span [class]="getIndiceClass(pollutant.indice)" class="indice-badge">
                       {{ getIndiceLabel(pollutant.indice) }}
                     </span>
                   </div>
@@ -97,10 +97,10 @@
             <div id="indices-legend">
               @for (indice of airParifCouleursIndices(); track indice.name) {
                 <span
-                  class="indice-label row items-center gap-xs"
                   [class.active]="indice.name === forecastToDisplay()?.indice"
+                  class="indice-label row items-center gap-xs"
                 >
-                  <span class="indice-dot" [class]="getIndiceClass(indice.name)"></span>
+                  <span [class]="getIndiceClass(indice.name)" class="indice-dot"></span>
                   {{ getIndiceLabel(indice.name) }}
                 </span>
               }
@@ -108,21 +108,21 @@
           </div>
 
           <a
-            id="airparif-source"
-            class="muted-text row items-center gap-xs"
             [href]="airParifWebsiteUrl"
-            target="_blank"
+            class="muted-text row items-center gap-xs"
+            id="airparif-source"
             rel="noopener noreferrer"
+            target="_blank"
           >
             {{ labels.source }}
             <mat-icon>open_in_new</mat-icon>
           </a>
         </div>
       } @else if (!isLoading()) {
-        <div id="forecast-empty" class="column items-center gap-sm">
+        <div class="column items-center gap-sm" id="forecast-empty">
           <mat-icon class="muted-text">cloud_off</mat-icon>
           <span id="forecast-empty-title">{{ labels.noForecast }}</span>
-          <span id="forecast-empty-hint" class="muted-text">{{ labels.noForecastHint }}</span>
+          <span class="muted-text" id="forecast-empty-hint">{{ labels.noForecastHint }}</span>
         </div>
       }
     </div>
@@ -134,6 +134,6 @@
     @if (isLoading()) {
       <mat-progress-bar id="map-loading" mode="indeterminate" />
     }
-    <div id="map" #map class="full-height"></div>
+    <div #map class="full-height" id="map"></div>
   </div>
 </div>

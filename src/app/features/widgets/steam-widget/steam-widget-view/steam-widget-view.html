@@ -1,18 +1,18 @@
 <!-- Submitting the form (with the Enter key) would reload the page: the search is live -->
-<form class="search-game-form" (submit)="$event.preventDefault()">
+<form (submit)="$event.preventDefault()" class="search-game-form">
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
     <mat-icon matPrefix>search</mat-icon>
     <mat-label>{{ labels.searchGame }}</mat-label>
-    <input matInput [value]="searchQuery()" (input)="onSearchInput($event)" />
+    <input (input)="onSearchInput($event)" [value]="searchQuery()" matInput />
     @if (searchQuery()) {
       <button
+        (click)="searchReset.emit()"
+        [attr.aria-label]="labels.cancelSearch"
+        [matTooltip]="labels.cancelSearch"
+        class="reset-form-button"
         mat-icon-button
         matSuffix
         type="button"
-        [matTooltip]="labels.cancelSearch"
-        [attr.aria-label]="labels.cancelSearch"
-        class="reset-form-button"
-        (click)="searchReset.emit()"
       >
         <mat-icon>close</mat-icon>
       </button>
@@ -29,10 +29,10 @@
     <mat-accordion class="games-list">
       @for (game of games(); track game.appid) {
         <dash-game-details
-          [gameInfo]="game"
-          [achievements]="achievementsByAppId()[game.appid]"
-          [isLoading]="loadingAchievementsAppIds().has(game.appid)"
           (achievementsRequested)="achievementsRequested.emit(game.appid)"
+          [achievements]="achievementsByAppId()[game.appid]"
+          [gameInfo]="game"
+          [isLoading]="loadingAchievementsAppIds().has(game.appid)"
         />
       } @empty {
         <div class="no-game-found muted-text column items-center gap-xs">
@@ -45,11 +45,11 @@
 }
 
 <mat-paginator
-  class="games-paginator"
   (page)="onPageChanged($event)"
+  [attr.aria-label]="labels.selectPage"
   [length]="gameCount()"
-  [pageSize]="pageSize"
   [pageIndex]="pageNumber()"
   [pageSizeOptions]="pageSizeOptions"
-  [attr.aria-label]="labels.selectPage"
+  [pageSize]="pageSize"
+  class="games-paginator"
 />

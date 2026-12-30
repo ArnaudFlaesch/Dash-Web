@@ -21,6 +21,12 @@ import { WorkoutWidget } from "@widgets/workout-widget/workout-widget";
   imports: [CdkDropList, CdkDrag, NgComponentOutlet]
 })
 export class WidgetList {
+  public readonly widgetList = input.required<WidgetConfig[]>();
+  public readonly toggleEditMode = input(false);
+  public readonly updateWidgetsOrderEvent = output<WidgetConfig[]>();
+  public readonly widgets = linkedSignal(() => this.widgetList());
+  /** Injector providing the widget id and configuration, cached so the widget is not recreated. */
+  public readonly getWidgetInjector = cachedWidgetInjectors(inject(Injector));
   private readonly WIDGET_COMPONENTS: Record<WidgetType, Type<unknown>> = {
     [WidgetType.WEATHER]: WeatherWidget,
     [WidgetType.RSS]: RssWidget,
@@ -32,16 +38,7 @@ export class WidgetList {
     [WidgetType.ECOWATT]: EcowattWidget,
     [WidgetType.INCIDENT]: IncidentWidget
   };
-
-  public readonly widgetList = input.required<WidgetConfig[]>();
-  public readonly toggleEditMode = input(false);
-  public readonly updateWidgetsOrderEvent = output<WidgetConfig[]>();
-
-  public readonly widgets = linkedSignal(() => this.widgetList());
   public readonly widgetComponents = this.WIDGET_COMPONENTS;
-
-  /** Injector providing the widget id and configuration, cached so the widget is not recreated. */
-  public readonly getWidgetInjector = cachedWidgetInjectors(inject(Injector));
 
   public drop(event: CdkDragDrop<WidgetConfig[]>): void {
     if (event.previousIndex === event.currentIndex) {

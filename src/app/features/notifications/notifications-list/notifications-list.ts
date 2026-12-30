@@ -14,17 +14,14 @@ import { DateFormatPipe } from "@shared/dates/date-format-pipe";
   imports: [MatTooltip, MatIcon, MatIconButton, MatMenuTrigger, MatBadge, MatMenu, DateFormatPipe]
 })
 export class NotificationsList {
+  public readonly notificationsList = input.required<NotificationToDisplay[]>();
+  public readonly unreadNotificationsForBadge = input<number>(0);
+  public readonly markNotificationAsReadEvent = output<number>();
+  public readonly markAllNotificationsAsReadEvent = output();
+  public readonly NotificationType = NotificationType;
   protected readonly labels = {
     notifications: "Notifications",
     markAsRead: "Marquer comme lu",
     markAllAsRead: "Marquer tout comme lu"
   };
-
-  public readonly notificationsList = input.required<NotificationToDisplay[]>();
-  public readonly unreadNotificationsForBadge = input<number>(0);
-
-  public readonly markNotificationAsReadEvent = output<number>();
-  public readonly markAllNotificationsAsReadEvent = output();
-
-  public readonly NotificationType = NotificationType;
 }

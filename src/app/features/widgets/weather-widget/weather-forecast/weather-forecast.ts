@@ -13,6 +13,9 @@ import { Forecast, ForecastMode, getWeatherIconUrl } from "@widgets/weather-widg
   imports: [NgOptimizedImage, MatTooltip, MatIcon, InitialUppercasePipe, DecimalPipe]
 })
 export class WeatherForecast {
+  public readonly forecast = input.required<Forecast[]>();
+  public readonly timezone = input(0);
+  public readonly forecastMode = input<ForecastMode>(ForecastMode.DAY);
   protected readonly labels = {
     maxTemperature: "Température maximale",
     celsius: "°C",
@@ -20,10 +23,6 @@ export class WeatherForecast {
     humidity: "Humidité",
     percent: "%"
   };
-
-  public readonly forecast = input.required<Forecast[]>();
-  public readonly timezone = input(0);
-  public readonly forecastMode = input<ForecastMode>(ForecastMode.DAY);
 
   public getIconFromWeatherApi(icon: string): string {
     return getWeatherIconUrl(icon);

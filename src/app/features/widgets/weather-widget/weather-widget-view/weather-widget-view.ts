@@ -24,17 +24,9 @@ import { WeatherToday } from "@widgets/weather-widget/weather-today/weather-toda
   styleUrl: "./weather-widget-view.scss"
 })
 export class WeatherWidgetView {
-  protected readonly labels = {
-    week: "Semaine",
-    displayFullForecast: "Afficher les prévisions complètes"
-  };
-
   public readonly weather = input.required<WeatherApiResponse>();
   public readonly forecastResponse = input.required<Forecast[]>();
   public readonly cityData = input.required<City>();
-
-  private readonly displayAllForecast = signal(false);
-  public readonly displayAllForecastForm = form(this.displayAllForecast);
   /** Days of the forecasts, in the local time of the city. */
   public readonly forecastDays = computed<Date[]>(() =>
     [
@@ -46,14 +38,18 @@ export class WeatherWidgetView {
     ].map((day) => new Date(day))
   );
   public readonly forecastMode = signal(ForecastMode.DAY);
-  private readonly selectedDayForecast = linkedSignal<Date>(
-    () => this.forecastDays()[0] ?? new Date()
-  );
-
   public readonly isForecastModeWeek = computed(() => this.forecastMode() === ForecastMode.WEEK);
-
   public readonly forecastToDisplay = computed<Forecast[]>(() =>
     this.isForecastModeWeek() ? this.getWeekForecast() : this.getDayForecast()
+  );
+  protected readonly labels = {
+    week: "Semaine",
+    displayFullForecast: "Afficher les prévisions complètes"
+  };
+  private readonly displayAllForecast = signal(false);
+  public readonly displayAllForecastForm = form(this.displayAllForecast);
+  private readonly selectedDayForecast = linkedSignal<Date>(
+    () => this.forecastDays()[0] ?? new Date()
   );
 
   public formatDate(date: Date): string {

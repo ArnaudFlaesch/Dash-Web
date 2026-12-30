@@ -21,22 +21,19 @@ import { MiniWidgetListService } from "./mini-widget-list-service";
   imports: [MatIconButton, MatTooltip, MatIcon, NgComponentOutlet]
 })
 export class MiniWidgetList {
-  private readonly MINI_WIDGET_COMPONENTS: Record<MiniWidgetType, Type<unknown>> = {
-    [MiniWidgetType.WEATHER]: WeatherMiniWidget
-  };
-
+  /** Injector providing the mini widget id and configuration, cached so the mini widget is not recreated. */
+  public readonly getMiniWidgetInjector = cachedWidgetInjectors(inject(Injector));
   protected readonly labels = {
     addNewMiniWidget: "Ajouter un nouveau mini widget",
     addMiniWidget: "Ajouter un mini widget"
   };
-
+  private readonly MINI_WIDGET_COMPONENTS: Record<MiniWidgetType, Type<unknown>> = {
+    [MiniWidgetType.WEATHER]: WeatherMiniWidget
+  };
+  public readonly miniWidgetComponents = this.MINI_WIDGET_COMPONENTS;
   private readonly dialog = inject(MatDialog);
   private readonly miniWidgetListService = inject(MiniWidgetListService);
-
   public readonly miniWidgetList = this.miniWidgetListService.miniWidgets;
-  public readonly miniWidgetComponents = this.MINI_WIDGET_COMPONENTS;
-  /** Injector providing the mini widget id and configuration, cached so the mini widget is not recreated. */
-  public readonly getMiniWidgetInjector = cachedWidgetInjectors(inject(Injector));
 
   public openCreateMiniWidgetModal(): void {
     this.dialog

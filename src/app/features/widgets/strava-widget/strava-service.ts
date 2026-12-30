@@ -11,26 +11,24 @@ import { StravaApi } from "./strava-api";
 /** Strava tokens (kept in the local storage), athlete and activities, provided by the StravaWidget. */
 @Service({ autoProvided: false })
 export class StravaService {
+  public readonly paginationActivities = 25;
   private readonly STORAGE_STRAVA_TOKEN_KEY = "strava_token";
   private readonly STORAGE_STRAVA_REFRESH_TOKEN_KEY = "strava_refresh_token";
   private readonly STORAGE_TOKEN_EXPIRATION_DATE_KEY = "strava_token_expires_at";
-
   private readonly ERROR_MESSAGES = {
     gettingToken: "Erreur lors de la connexion à Strava.",
     noRefreshToken: "Vous n'êtes pas connecté à Strava.",
     gettingAthleteData: "Erreur lors de la récupération de vos informations Strava.",
     gettingActivities: "Erreur lors de la récupération des activités Strava."
   };
-
-  public readonly paginationActivities = 25;
-
   private readonly stravaApi = inject(StravaApi);
   private readonly errorHandlerService = inject(ErrorHandlerService);
 
   private readonly athleteState = signal<Athlete | undefined>(undefined);
+  public readonly athlete = this.athleteState.asReadonly();
   private readonly pageNumberState = signal(1);
+  public readonly pageNumber = this.pageNumberState.asReadonly();
   private readonly isAthleteLoaded = signal(true);
-
   /** Page of activities of the logged in athlete, reloaded when the athlete or the page changes. */
   private readonly activitiesResource = rxResource({
     params: () => {
@@ -53,9 +51,6 @@ export class StravaService {
       ),
     defaultValue: [] as Activity[]
   });
-
-  public readonly athlete = this.athleteState.asReadonly();
-  public readonly pageNumber = this.pageNumberState.asReadonly();
   public readonly activities = this.activitiesResource.value.asReadonly();
   public readonly isLoaded = computed(
     () => this.isAthleteLoaded() && !this.activitiesResource.isLoading()

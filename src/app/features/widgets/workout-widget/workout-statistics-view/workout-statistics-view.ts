@@ -16,6 +16,12 @@ import { WorkoutStatistics } from "@widgets/workout-widget/workout-statistics/wo
   imports: [MatIconButton, MatIcon, MatTooltip, WorkoutStatistics]
 })
 export class WorkoutStatisticsView {
+  public readonly workoutTypes = input.required<WorkoutType[]>();
+  /** Statistics by month over the selected period. */
+  public readonly workoutStatsByMonth = input.required<WorkoutStatByMonth[]>();
+  public readonly selectedPeriod = input<WorkoutStatisticsPeriod>();
+  public readonly periodSelected = output<WorkoutStatisticsPeriod>();
+  public readonly backRequested = output();
   protected readonly labels = {
     statistics: "Statistiques",
     backToSessions: "Retour aux sessions",
@@ -24,15 +30,6 @@ export class WorkoutStatisticsView {
     currentYear: "Cette année",
     lastYear: "Année dernière"
   };
-
-  public readonly workoutTypes = input.required<WorkoutType[]>();
-  /** Statistics by month over the selected period. */
-  public readonly workoutStatsByMonth = input.required<WorkoutStatByMonth[]>();
-  public readonly selectedPeriod = input<WorkoutStatisticsPeriod>();
-
-  public readonly periodSelected = output<WorkoutStatisticsPeriod>();
-  public readonly backRequested = output();
-
   /** Selectable periods of the statistics, in their display order. */
   public readonly periods = [
     { value: WorkoutStatisticsPeriod.LAST_THREE_MONTHS, label: this.labels.lastThreeMonths },

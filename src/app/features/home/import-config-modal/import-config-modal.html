@@ -1,17 +1,17 @@
 <h1 mat-dialog-title>{{ labels.importConfig }}</h1>
 <mat-dialog-content>
   <input
-    type="file"
+    (change)="selectFile($event)"
+    [attr.aria-label]="labels.selectConfigFile"
+    accept=".json,application/json"
     id="file"
     name="file"
-    accept=".json,application/json"
-    [attr.aria-label]="labels.selectConfigFile"
-    (change)="selectFile($event)"
+    type="file"
   />
 </mat-dialog-content>
 <mat-dialog-actions>
-  <button mat-raised-button id="close-import-config-modal" mat-dialog-close>{{ labels.cancel }}</button>
-  <button mat-raised-button id="upload-file-button" [disabled]="!fileToUpload() || isUploading()" (click)="upload()">
+  <button id="close-import-config-modal" mat-dialog-close mat-raised-button>{{ labels.cancel }}</button>
+  <button (click)="upload()" [disabled]="!fileToUpload() || isUploading()" id="upload-file-button" mat-raised-button>
     {{ labels.upload }}
   </button>
 </mat-dialog-actions>

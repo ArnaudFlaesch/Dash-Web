@@ -1,13 +1,13 @@
 <!-- The widgets are displayed in a grid: they are sorted horizontally and vertically -->
 <div
-  id="widget-list"
-  cdkDropList
-  cdkDropListOrientation="mixed"
   (cdkDropListDropped)="drop($event)"
   [class.edit-mode]="toggleEditMode()"
+  cdkDropList
+  cdkDropListOrientation="mixed"
+  id="widget-list"
 >
   @for (widget of widgets(); track widget.id) {
-    <div class="widget-container" cdkDrag cdkDragBoundary="#widget-list" [cdkDragDisabled]="!toggleEditMode()">
+    <div [cdkDragDisabled]="!toggleEditMode()" cdkDrag cdkDragBoundary="#widget-list" class="widget-container">
       <ng-container *ngComponentOutlet="widgetComponents[widget.type]; injector: getWidgetInjector(widget)" />
     </div>
   }

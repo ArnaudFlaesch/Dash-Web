@@ -41,8 +41,7 @@ import { HomeService } from "./home-service";
   ]
 })
 export class Home {
-  private readonly MODAL_WIDTH = "640px";
-
+  public readonly editModeEnabled = signal(false);
   protected readonly labels = {
     brandName: "Dash",
     editModeHint: "Glissez-déposez les widgets et les onglets pour les réorganiser.",
@@ -54,24 +53,22 @@ export class Home {
     emptyTabHint: "Ajoutez un widget : météo, flux RSS, agenda, Strava…",
     addWidget: "Ajouter un widget"
   };
-
+  private readonly MODAL_WIDTH = "640px";
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly location = inject(Location);
   private readonly authService = inject(AuthService);
-  private readonly themeService = inject(ThemeService);
-  private readonly homeService = inject(HomeService);
-  private readonly configService = inject(ConfigService);
-
-  public readonly editModeEnabled = signal(false);
-  public readonly isDarkTheme = this.themeService.isDarkModeEnabled;
   public readonly canUserSeeNotifications = this.authService.isUserAdmin;
+  private readonly themeService = inject(ThemeService);
+  public readonly isDarkTheme = this.themeService.isDarkModeEnabled;
+  private readonly homeService = inject(HomeService);
   public readonly tabs = this.homeService.tabs;
   public readonly activeTab = this.homeService.activeTab;
   public readonly activeWidgets = this.homeService.activeWidgets;
   public readonly isDashboardLoaded = this.homeService.isDashboardLoaded;
   public readonly areWidgetsLoaded = this.homeService.areWidgetsLoaded;
+  private readonly configService = inject(ConfigService);
 
   public constructor() {
     // The tab of the url is selected once the tabs are loaded

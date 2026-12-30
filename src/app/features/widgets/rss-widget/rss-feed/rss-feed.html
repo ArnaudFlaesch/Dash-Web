@@ -1,10 +1,10 @@
 <mat-accordion>
   @for (article of feed(); track article.link) {
     <mat-expansion-panel
-      hideToggle
-      class="rss-article flat-panel"
-      (opened)="onOpenDetail(article.guid)"
       (closed)="onClosePanel()"
+      (opened)="onOpenDetail(article.guid)"
+      class="rss-article flat-panel"
+      hideToggle
     >
       <mat-expansion-panel-header>
         <mat-panel-title

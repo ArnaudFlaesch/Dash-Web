@@ -7,26 +7,26 @@
         </div>
         <div>
           <img
-            [ngSrc]="getIconFromWeatherApi(forecastDay.weather[0].icon)"
-            width="100"
-            height="100"
-            class="current-weather-icon"
-            [matTooltip]="forecastDay.weather[0].description | initialUppercase"
             [alt]="forecastDay.weather[0].description"
+            [matTooltip]="forecastDay.weather[0].description | initialUppercase"
+            [ngSrc]="getIconFromWeatherApi(forecastDay.weather[0].icon)"
+            class="current-weather-icon"
+            height="100"
+            width="100"
           />
         </div>
       </div>
       <div class="forecast-icons column">
         <div>
           <mat-icon [matTooltip]="labels.maxTemperature" class="weather-widget-icon temp-max"
-            >device_thermostat</mat-icon
-          >
+            >device_thermostat
+          </mat-icon>
           {{ forecastDay.main.tempMax | number: "1.0-0" }} {{ labels.celsius }}
         </div>
         <div>
           <mat-icon [matTooltip]="labels.minTemperature" class="weather-widget-icon temp-min"
-            >device_thermostat</mat-icon
-          >
+            >device_thermostat
+          </mat-icon>
           {{ forecastDay.main.tempMin | number: "1.0-0" }} {{ labels.celsius }}
         </div>
         <div>

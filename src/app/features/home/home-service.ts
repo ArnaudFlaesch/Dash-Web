@@ -47,8 +47,9 @@ export class HomeService {
       ),
     defaultValue: [] as Tab[]
   });
-
+  public readonly isDashboardLoaded = computed(() => !this.tabsResource.isLoading());
   private readonly tabsState = this.tabsResource.value;
+  public readonly tabs = this.tabsState.asReadonly();
   // The initial tab once the tabs are loaded, then kept as long as it exists, else the first tab
   private readonly activeTabState = linkedSignal<Tab[], number>({
     source: this.tabsState,
@@ -58,7 +59,8 @@ export class HomeService {
       return activeTab?.id ?? -1;
     }
   });
-
+  /** Id of the active tab, -1 when there is no tab. */
+  public readonly activeTab = this.activeTabState.asReadonly();
   /** Widgets of the active tab, reloaded when another tab is selected. */
   private readonly widgetsResource = rxResource({
     params: () => (this.activeTabState() === -1 ? undefined : { tabId: this.activeTabState() }),
@@ -71,15 +73,9 @@ export class HomeService {
       ),
     defaultValue: [] as WidgetConfig[]
   });
-
-  private readonly widgetsState = this.widgetsResource.value;
-
-  public readonly tabs = this.tabsState.asReadonly();
-  /** Id of the active tab, -1 when there is no tab. */
-  public readonly activeTab = this.activeTabState.asReadonly();
-  public readonly activeWidgets = this.widgetsState.asReadonly();
-  public readonly isDashboardLoaded = computed(() => !this.tabsResource.isLoading());
   public readonly areWidgetsLoaded = computed(() => !this.widgetsResource.isLoading());
+  private readonly widgetsState = this.widgetsResource.value;
+  public readonly activeWidgets = this.widgetsState.asReadonly();
 
   public constructor() {
     this.widgetService.widgetDeleted

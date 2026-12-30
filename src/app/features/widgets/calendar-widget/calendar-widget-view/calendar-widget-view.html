@@ -1,44 +1,44 @@
-<div id="calendar-actions-container" class="row wrap justify-between gap-sm">
-  <div id="date-navigation-container" class="row gap-xs">
+<div class="row wrap justify-between gap-sm" id="calendar-actions-container">
+  <div class="row gap-xs" id="date-navigation-container">
     <button
-      mat-raised-button
-      class="calendar-navigation-button"
-      [matTooltip]="labels.previous"
-      [attr.aria-label]="labels.previous"
-      mwlCalendarPreviousView
-      [view]="view()"
-      [(viewDate)]="viewDate"
-      color="primary"
       (viewDateChange)="closeOpenMonthViewDay()"
+      [(viewDate)]="viewDate"
+      [attr.aria-label]="labels.previous"
+      [matTooltip]="labels.previous"
+      [view]="view()"
+      class="calendar-navigation-button"
+      color="primary"
+      mat-raised-button
+      mwlCalendarPreviousView
     >
       <mat-icon>arrow_back</mat-icon>
     </button>
-    <button mat-raised-button [matTooltip]="labels.today" mwlCalendarToday [(viewDate)]="viewDate">
+    <button [(viewDate)]="viewDate" [matTooltip]="labels.today" mat-raised-button mwlCalendarToday>
       {{ displayTodaysDate() | initialUppercase }}
     </button>
     <button
-      mat-raised-button
-      class="calendar-navigation-button"
-      [matTooltip]="labels.next"
-      [attr.aria-label]="labels.next"
-      mwlCalendarNextView
-      [view]="view()"
-      [(viewDate)]="viewDate"
-      color="primary"
       (viewDateChange)="closeOpenMonthViewDay()"
+      [(viewDate)]="viewDate"
+      [attr.aria-label]="labels.next"
+      [matTooltip]="labels.next"
+      [view]="view()"
+      class="calendar-navigation-button"
+      color="primary"
+      mat-raised-button
+      mwlCalendarNextView
     >
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>
 
-  <div id="calendar-view-switch-container" class="row wrap gap-xs">
-    <button mat-raised-button (click)="setView(calendarView.Day)" [color]="isCalendarViewDay() ? 'primary' : ''">
+  <div class="row wrap gap-xs" id="calendar-view-switch-container">
+    <button (click)="setView(calendarView.Day)" [color]="isCalendarViewDay() ? 'primary' : ''" mat-raised-button>
       {{ labels.day }}
     </button>
-    <button mat-raised-button (click)="setView(calendarView.Month)" [color]="isCalendarViewMonth() ? 'primary' : ''">
+    <button (click)="setView(calendarView.Month)" [color]="isCalendarViewMonth() ? 'primary' : ''" mat-raised-button>
       {{ labels.month }}
     </button>
-    <button mat-raised-button (click)="setView(calendarView.Week)" [color]="isCalendarViewWeek() ? 'primary' : ''">
+    <button (click)="setView(calendarView.Week)" [color]="isCalendarViewWeek() ? 'primary' : ''" mat-raised-button>
       {{ labels.week }}
     </button>
   </div>
@@ -53,29 +53,29 @@
   @switch (view()) {
     @case (calendarView.Month) {
       <mwl-calendar-month-view
-        [viewDate]="viewDate()"
-        [events]="events()"
-        [weekStartsOn]="weekStartsOn"
-        [activeDayIsOpen]="activeDayIsOpen()"
         (dayClicked)="onMonthDayClicked($event.day)"
         (eventClicked)="eventSelected.emit($event.event)"
+        [activeDayIsOpen]="activeDayIsOpen()"
+        [events]="events()"
+        [viewDate]="viewDate()"
+        [weekStartsOn]="weekStartsOn"
       >
       </mwl-calendar-month-view>
     }
     @case (calendarView.Week) {
       <mwl-calendar-week-view
+        (eventClicked)="eventSelected.emit($event.event)"
+        [events]="events()"
         [viewDate]="viewDate()"
         [weekStartsOn]="weekStartsOn"
-        [events]="events()"
-        (eventClicked)="eventSelected.emit($event.event)"
       >
       </mwl-calendar-week-view>
     }
     @case (calendarView.Day) {
       <mwl-calendar-day-view
-        [viewDate]="viewDate()"
-        [events]="events()"
         (eventClicked)="eventSelected.emit($event.event)"
+        [events]="events()"
+        [viewDate]="viewDate()"
       ></mwl-calendar-day-view>
     }
   }

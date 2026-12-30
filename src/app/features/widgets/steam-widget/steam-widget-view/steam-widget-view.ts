@@ -30,13 +30,6 @@ import { Achievement, GameInfoDisplay } from "@widgets/steam-widget/steam";
   ]
 })
 export class SteamWidgetView {
-  protected readonly labels = {
-    searchGame: "Recherchez un jeu",
-    cancelSearch: "Annuler la recherche",
-    noGameFound: "Aucun jeu trouvé",
-    selectPage: "Sélectionnez une page"
-  };
-
   /** Search typed by the user, not debounced. */
   public readonly searchQuery = input.required<string>();
   /** Whether the games can be displayed: they need a Steam user and its player. */
@@ -50,16 +43,20 @@ export class SteamWidgetView {
   public readonly achievementsByAppId = input.required<Readonly<Record<string, Achievement[]>>>();
   /** Appids of the games whose achievements are loading. */
   public readonly loadingAchievementsAppIds = input.required<ReadonlySet<string>>();
-
   public readonly searchChanged = output<string>();
   public readonly searchReset = output();
   /** Index of the page selected in the paginator. */
   public readonly pageChanged = output<number>();
   /** Appid of the game whose achievements are requested. */
   public readonly achievementsRequested = output<string>();
-
   public readonly pageSize = 25;
   public readonly pageSizeOptions = [this.pageSize];
+  protected readonly labels = {
+    searchGame: "Recherchez un jeu",
+    cancelSearch: "Annuler la recherche",
+    noGameFound: "Aucun jeu trouvé",
+    selectPage: "Sélectionnez une page"
+  };
 
   public onSearchInput(event: Event): void {
     this.searchChanged.emit((event.target as HTMLInputElement).value);

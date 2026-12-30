@@ -13,17 +13,10 @@ import { TabLabel } from "@features/tab/tab-label";
   imports: [CdkDropList, CdkDrag, TabLabel, MatIconButton, MatIcon, MatTooltip]
 })
 export class TabBar {
-  protected readonly labels = {
-    tabs: "Onglets",
-    doubleClickToRename: "Double-cliquez pour renommer",
-    addNewTab: "Ajouter un nouvel onglet"
-  };
-
   public readonly tabs = input.required<Tab[]>();
   public readonly activeTabId = input.required<number>();
   /** The tabs can only be reordered in edit mode. */
   public readonly editModeEnabled = input(false);
-
   public readonly tabSelected = output<number>();
   /** The tab with its new name, not saved yet. */
   public readonly tabRenamed = output<Tab>();
@@ -31,6 +24,11 @@ export class TabBar {
   /** All the tabs in their new order, with their updated tabOrder. */
   public readonly tabsReordered = output<Tab[]>();
   public readonly newTabRequested = output();
+  protected readonly labels = {
+    tabs: "Onglets",
+    doubleClickToRename: "Double-cliquez pour renommer",
+    addNewTab: "Ajouter un nouvel onglet"
+  };
 
   public renameTab(tab: Tab, label: string): void {
     this.tabRenamed.emit({ ...tab, label });

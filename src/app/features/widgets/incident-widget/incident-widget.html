@@ -1,9 +1,9 @@
 <dash-widget
-  [widgetData]="widgetData()"
+  (editionCancelled)="restoreSavedConfig()"
+  (refreshWidgetAction)="refreshWidget()"
   [isFormValid]="isFormValid()"
   [isWidgetLoaded]="isWidgetLoaded()"
-  (refreshWidgetAction)="refreshWidget()"
-  (editionCancelled)="restoreSavedConfig()"
+  [widgetData]="widgetData()"
 >
   <ng-template #headerIcon>
     <mat-icon>priority_high</mat-icon>
@@ -17,21 +17,21 @@
     <mat-form-field appearance="outline">
       <mat-label>{{ labels.incidentType }}</mat-label>
       <input
-        id="incident-name"
-        matInput
         [formField]="configForm.incidentName"
         [placeholder]="labels.incidentTypePlaceholder"
+        id="incident-name"
+        matInput
       />
     </mat-form-field>
   </ng-template>
 
   <ng-template #body>
     <dash-incident-widget-view
-      class="column full-height"
-      [lastIncidentDate]="lastIncidentDate()"
-      [streaks]="streaks()"
       (newStreakRequested)="startNewStreak()"
       (streakEndRequested)="openEndStreakModal()"
+      [lastIncidentDate]="lastIncidentDate()"
+      [streaks]="streaks()"
+      class="column full-height"
     />
   </ng-template>
 </dash-widget>

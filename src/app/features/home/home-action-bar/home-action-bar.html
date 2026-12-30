@@ -1,8 +1,8 @@
-<div id="action-bar-buttons" class="row items-center">
+<div class="row items-center" id="action-bar-buttons">
   <button
+    (click)="newWidgetRequested.emit()"
     [disabled]="!canAddWidget()"
     [matTooltip]="labels.addNewWidget"
-    (click)="newWidgetRequested.emit()"
     id="open-add-widget-modal"
     mat-flat-button
   >
@@ -13,8 +13,8 @@
   @if (editModeEnabled()) {
     <button
       (click)="editModeToggled.emit()"
-      [matTooltip]="labels.validateWidgetOrder"
       [attr.aria-label]="labels.validateWidgetOrder"
+      [matTooltip]="labels.validateWidgetOrder"
       id="validate-widget-list-button"
       mat-icon-button
     >
@@ -23,8 +23,8 @@
   } @else {
     <button
       (click)="editModeToggled.emit()"
-      [matTooltip]="labels.changeWidgetOrder"
       [attr.aria-label]="labels.changeWidgetOrder"
+      [matTooltip]="labels.changeWidgetOrder"
       id="toggle-edit-mode-button"
       mat-icon-button
     >
@@ -34,10 +34,10 @@
 
   <button
     (click)="refreshRequested.emit()"
-    [matTooltip]="labels.refreshAllWidgets"
     [attr.aria-label]="labels.refreshAllWidgets"
-    mat-icon-button
+    [matTooltip]="labels.refreshAllWidgets"
     id="reload-all-widgets-button"
+    mat-icon-button
   >
     <mat-icon>refresh</mat-icon>
   </button>
@@ -45,26 +45,26 @@
   <ng-content />
 
   <button
-    mat-icon-button
-    [matTooltip]="labels.applications"
     [attr.aria-label]="labels.applications"
     [matMenuTriggerFor]="appsMenu"
+    [matTooltip]="labels.applications"
+    mat-icon-button
   >
     <mat-icon>apps</mat-icon>
   </button>
 
   <button
-    id="dash-menu"
-    [matTooltip]="labels.userMenu"
     [attr.aria-label]="labels.userMenu"
-    mat-icon-button
     [matMenuTriggerFor]="dashMenu"
+    [matTooltip]="labels.userMenu"
+    id="dash-menu"
+    mat-icon-button
   >
     <mat-icon>account_circle</mat-icon>
   </button>
 
   <mat-menu #appsMenu="matMenu">
-    <a mat-menu-item [href]="cashManagerApplicationUrl">
+    <a [href]="cashManagerApplicationUrl" mat-menu-item>
       <mat-icon>savings</mat-icon>
       <span>{{ labels.cashManager }}</span>
     </a>
@@ -72,27 +72,27 @@
 
   <mat-menu #dashMenu="matMenu">
     <div mat-menu-item>
-      <div id="toggle-mode-container" class="row items-center gap-sm">
+      <div class="row items-center gap-sm" id="toggle-mode-container">
         <mat-icon>light_mode</mat-icon>
         <mat-slide-toggle
           (change)="darkThemeToggled.emit($event.checked)"
-          [formField]="toggleThemeForm"
           [attr.aria-label]="labels.darkTheme"
+          [formField]="toggleThemeForm"
         />
         <mat-icon>dark_mode</mat-icon>
       </div>
     </div>
     <mat-divider />
-    <button mat-menu-item (click)="configDownloadRequested.emit()" id="download-config-button">
+    <button (click)="configDownloadRequested.emit()" id="download-config-button" mat-menu-item>
       <mat-icon>download</mat-icon>
       <span>{{ labels.downloadConfig }}</span>
     </button>
-    <button mat-menu-item (click)="configImportRequested.emit()" id="open-import-config-modal">
+    <button (click)="configImportRequested.emit()" id="open-import-config-modal" mat-menu-item>
       <mat-icon>upload</mat-icon>
       <span>{{ labels.importConfig }}</span>
     </button>
     <mat-divider />
-    <button mat-menu-item (click)="logoutRequested.emit()" id="logout-button">
+    <button (click)="logoutRequested.emit()" id="logout-button" mat-menu-item>
       <mat-icon>logout</mat-icon>
       <span>{{ labels.logout }}</span>
     </button>

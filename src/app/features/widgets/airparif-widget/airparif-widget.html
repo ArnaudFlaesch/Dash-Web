@@ -1,16 +1,16 @@
 <dash-widget
-  [widgetData]="widgetData()"
+  (editionCancelled)="restoreSavedConfig()"
+  (refreshWidgetAction)="refreshWidget()"
   [isFormValid]="isFormValid()"
   [isWidgetLoaded]="isWidgetLoaded()"
-  (refreshWidgetAction)="refreshWidget()"
-  (editionCancelled)="restoreSavedConfig()"
+  [widgetData]="widgetData()"
 >
   <ng-template #headerIcon>
     <mat-icon>air</mat-icon>
   </ng-template>
 
   <ng-template #headerTitle>
-    <a [href]="airParifWebsiteUrl" target="_blank" rel="noopener noreferrer">
+    <a [href]="airParifWebsiteUrl" rel="noopener noreferrer" target="_blank">
       <div>{{ labels.title }}</div>
     </a>
   </ng-template>
@@ -18,12 +18,12 @@
   <ng-template #additionalActions>
     @if (airParifForecast()[0]; as todayForecast) {
       <button
-        id="airparif-today-chip"
-        class="tile row items-center gap-xs"
-        [matTooltip]="labels.seeAirQualityDetails"
         (click)="openSidebar()"
+        [matTooltip]="labels.seeAirQualityDetails"
+        class="tile row items-center gap-xs"
+        id="airparif-today-chip"
       >
-        <span id="airparif-today-dot" [class]="getIndiceClass(todayForecast.indice)"></span>
+        <span [class]="getIndiceClass(todayForecast.indice)" id="airparif-today-dot"></span>
         {{ getIndiceLabel(todayForecast.indice) }}
       </button>
     }
@@ -33,19 +33,19 @@
     <mat-form-field appearance="outline">
       <mat-label id="airparif-api-key-label">{{ labels.apiKey }}</mat-label>
       <input
-        matInput
-        id="airparif-api-key"
         [formField]="configForm.airParifApiKey"
         [placeholder]="labels.apiKeyPlaceholder"
+        id="airparif-api-key"
+        matInput
       />
     </mat-form-field>
     <mat-form-field appearance="outline">
       <mat-label id="commune-insee-code-label">{{ labels.communeCode }}</mat-label>
       <input
-        matInput
-        id="commune-insee-code"
         [formField]="configForm.communeInseeCode"
         [placeholder]="labels.communeCodePlaceholder"
+        id="commune-insee-code"
+        matInput
       />
       <mat-hint>{{ labels.communeCodeHint }}</mat-hint>
     </mat-form-field>
@@ -53,11 +53,11 @@
 
   <ng-template #body>
     <dash-airparif-map
-      class="airparif-map full-height"
       [airParifApiKey]="config().airParifApiKey.trim()"
-      [airParifForecast]="airParifForecast()"
       [airParifCouleursIndices]="airParifCouleursIndices()"
+      [airParifForecast]="airParifForecast()"
       [isLoading]="isForecastLoading()"
+      class="airparif-map full-height"
     />
   </ng-template>
 </dash-widget>

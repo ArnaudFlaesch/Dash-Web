@@ -1,33 +1,33 @@
 @if (isDashboardLoaded()) {
-  <header id="home-header-container" class="column gap-sm">
-    <div id="home-header-top-bar" class="row wrap items-center gap-sm">
-      <div id="brand" class="row items-center gap-sm">
-        <img ngSrc="logo.svg" width="512" height="512" priority alt="" id="brand-logo" />
+  <header class="column gap-sm" id="home-header-container">
+    <div class="row wrap items-center gap-sm" id="home-header-top-bar">
+      <div class="row items-center gap-sm" id="brand">
+        <img alt="" height="512" id="brand-logo" ngSrc="logo.svg" priority width="512" />
         <span id="brand-name">{{ labels.brandName }}</span>
       </div>
 
       <dash-tab-bar
-        [tabs]="tabs()"
+        (newTabRequested)="addNewTab()"
+        (tabDeleted)="deleteTabFromDash($event)"
+        (tabRenamed)="renameTab($event)"
+        (tabSelected)="selectTab($event)"
+        (tabsReordered)="updateTabsOrder($event)"
         [activeTabId]="activeTab()"
         [editModeEnabled]="editModeEnabled()"
-        (tabSelected)="selectTab($event)"
-        (tabRenamed)="renameTab($event)"
-        (tabDeleted)="deleteTabFromDash($event)"
-        (tabsReordered)="updateTabsOrder($event)"
-        (newTabRequested)="addNewTab()"
+        [tabs]="tabs()"
       />
 
       <dash-home-action-bar
+        (configDownloadRequested)="downloadConfig()"
+        (configImportRequested)="openImportConfigModal()"
+        (darkThemeToggled)="toggleTheme($event)"
+        (editModeToggled)="toggleEditMode()"
+        (logoutRequested)="logout()"
+        (newWidgetRequested)="openCreateWidgetModal()"
+        (refreshRequested)="refreshAllWidgets()"
         [canAddWidget]="tabs().length > 0"
         [editModeEnabled]="editModeEnabled()"
         [isDarkTheme]="isDarkTheme()"
-        (newWidgetRequested)="openCreateWidgetModal()"
-        (editModeToggled)="toggleEditMode()"
-        (refreshRequested)="refreshAllWidgets()"
-        (darkThemeToggled)="toggleTheme($event)"
-        (configDownloadRequested)="downloadConfig()"
-        (configImportRequested)="openImportConfigModal()"
-        (logoutRequested)="logout()"
       >
         @if (canUserSeeNotifications()) {
           <dash-notifications />
@@ -42,51 +42,51 @@
 
   <main id="dashboard-content">
     @if (editModeEnabled()) {
-      <div id="edit-mode-banner" class="accent-soft row items-center justify-between gap-sm">
+      <div class="accent-soft row items-center justify-between gap-sm" id="edit-mode-banner">
         <output class="row items-center gap-sm">
           <mat-icon>open_with</mat-icon>
           <span>{{ labels.editModeHint }}</span>
         </output>
-        <button mat-button (click)="toggleEditMode()">{{ labels.finish }}</button>
+        <button (click)="toggleEditMode()" mat-button>{{ labels.finish }}</button>
       </div>
     }
 
     @if (areWidgetsLoaded()) {
       @if (tabs().length < 1) {
-        <div id="no-tab-message" class="dashboard-message surface column items-center gap-md">
-          <mat-icon id="no-tab-icon" class="dashboard-message-icon accent-text">tab</mat-icon>
+        <div class="dashboard-message surface column items-center gap-md" id="no-tab-message">
+          <mat-icon class="dashboard-message-icon accent-text" id="no-tab-icon">tab</mat-icon>
           <h2>{{ labels.noTab }}</h2>
           <p class="muted-text">{{ labels.noTabHint }}</p>
-          <button mat-flat-button (click)="addNewTab()">
+          <button (click)="addNewTab()" mat-flat-button>
             <mat-icon>add</mat-icon>
             {{ labels.createTab }}
           </button>
         </div>
       } @else if (activeWidgets().length < 1) {
-        <div id="empty-tab-message" class="dashboard-message surface column items-center gap-md">
-          <mat-icon id="empty-tab-icon" class="dashboard-message-icon accent-text">dashboard_customize</mat-icon>
+        <div class="dashboard-message surface column items-center gap-md" id="empty-tab-message">
+          <mat-icon class="dashboard-message-icon accent-text" id="empty-tab-icon">dashboard_customize</mat-icon>
           <h2>{{ labels.emptyTab }}</h2>
           <p class="muted-text">{{ labels.emptyTabHint }}</p>
-          <button mat-flat-button (click)="openCreateWidgetModal()">
+          <button (click)="openCreateWidgetModal()" mat-flat-button>
             <mat-icon>add</mat-icon>
             {{ labels.addWidget }}
           </button>
         </div>
       } @else {
         <dash-widget-list
-          [widgetList]="activeWidgets()"
-          [toggleEditMode]="editModeEnabled()"
           (updateWidgetsOrderEvent)="updateWidgetOrder($event)"
+          [toggleEditMode]="editModeEnabled()"
+          [widgetList]="activeWidgets()"
         />
       }
     } @else {
-      <div id="widgets-loading-spinner" class="loading-spinner">
+      <div class="loading-spinner" id="widgets-loading-spinner">
         <mat-spinner />
       </div>
     }
   </main>
 } @else {
-  <div id="dashboard-loading-spinner" class="loading-spinner">
+  <div class="loading-spinner" id="dashboard-loading-spinner">
     <mat-spinner />
   </div>
 }

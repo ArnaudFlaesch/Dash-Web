@@ -31,20 +31,18 @@ import { WeatherMiniService } from "./weather-mini-service";
   ]
 })
 export class WeatherMiniWidget {
+  public readonly config = signal({ city: injectWidgetData("city", "") });
+  public readonly configForm = form(this.config, (path) => requiredText(path.city));
+  public readonly isFormValid = computed(() => this.configForm().valid());
+  public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
   protected readonly labels = {
     city: "Ville",
     enterCityName: "Saisissez le nom de la ville",
     currentTemperature: "Température actuelle",
     celsius: "°C"
   };
-
   private readonly weatherMiniService = inject(WeatherMiniService);
-
-  public readonly config = signal({ city: injectWidgetData("city", "") });
-  public readonly configForm = form(this.config, (path) => requiredText(path.city));
   public readonly weather = this.weatherMiniService.weather;
-  public readonly isFormValid = computed(() => this.configForm().valid());
-  public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
   public readonly isWidgetLoaded = this.weatherMiniService.isLoaded;
 
   public getIconFromWeatherApi(icon: string): string {

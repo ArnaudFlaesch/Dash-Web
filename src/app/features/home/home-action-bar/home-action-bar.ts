@@ -26,8 +26,17 @@ import { MatTooltip } from "@angular/material/tooltip";
   ]
 })
 export class HomeActionBar {
-  private readonly CASH_MANAGER_URL = "https://arnaudflaesch.github.io/CashManager/";
-
+  /** A widget can only be added to a tab. */
+  public readonly canAddWidget = input(false);
+  public readonly editModeEnabled = input(false);
+  public readonly isDarkTheme = input(false);
+  public readonly newWidgetRequested = output();
+  public readonly editModeToggled = output();
+  public readonly refreshRequested = output();
+  public readonly darkThemeToggled = output<boolean>();
+  public readonly configDownloadRequested = output();
+  public readonly configImportRequested = output();
+  public readonly logoutRequested = output();
   protected readonly labels = {
     addNewWidget: "Ajouter un nouveau widget",
     widget: "Widget",
@@ -42,22 +51,8 @@ export class HomeActionBar {
     importConfig: "Importer une configuration",
     logout: "Déconnexion"
   };
-
-  /** A widget can only be added to a tab. */
-  public readonly canAddWidget = input(false);
-  public readonly editModeEnabled = input(false);
-  public readonly isDarkTheme = input(false);
-
-  public readonly newWidgetRequested = output();
-  public readonly editModeToggled = output();
-  public readonly refreshRequested = output();
-  public readonly darkThemeToggled = output<boolean>();
-  public readonly configDownloadRequested = output();
-  public readonly configImportRequested = output();
-  public readonly logoutRequested = output();
-
+  private readonly CASH_MANAGER_URL = "https://arnaudflaesch.github.io/CashManager/";
+  public readonly cashManagerApplicationUrl = this.CASH_MANAGER_URL;
   private readonly darkTheme = linkedSignal(() => this.isDarkTheme());
   public readonly toggleThemeForm = form(this.darkTheme);
-
-  public readonly cashManagerApplicationUrl = this.CASH_MANAGER_URL;
 }

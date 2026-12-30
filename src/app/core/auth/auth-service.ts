@@ -9,23 +9,11 @@ import { User } from "./user";
 @Service()
 export class AuthService {
   private readonly USER_STORAGE_KEY = "user";
-
-  /** Reads the payload of a JWT, without verifying it. Throws if the token is malformed. */
-  private decodeJwtPayload(token: string): Jwt {
-    const payload = token.split(".")[1];
-    if (!payload) {
-      throw new Error("Invalid token");
-    }
-    // The payload is encoded in base64url
-    return JSON.parse(atob(payload.replaceAll("-", "+").replaceAll("_", "/"))) as Jwt;
-  }
-
+  private readonly http = inject(HttpClient);
+  private readonly currentUser = signal<User | null>(this.readStoredUser());
   public readonly isUserAdmin = computed(
     () => this.currentUser()?.roles?.includes(Role.ROLE_ADMIN) ?? false
   );
-
-  private readonly http = inject(HttpClient);
-  private readonly currentUser = signal<User | null>(this.readStoredUser());
 
   /** Saves the logged in user, fails when the backend returns no token (the user couldn't use the app). */
   public login(username: string, password: string): Observable<User> {
@@ -62,6 +50,16 @@ export class AuthService {
     } catch {
       return false;
     }
+  }
+
+  /** Reads the payload of a JWT, without verifying it. Throws if the token is malformed. */
+  private decodeJwtPayload(token: string): Jwt {
+    const payload = token.split(".")[1];
+    if (!payload) {
+      throw new Error("Invalid token");
+    }
+    // The payload is encoded in base64url
+    return JSON.parse(atob(payload.replaceAll("-", "+").replaceAll("_", "/"))) as Jwt;
   }
 
   /** User saved in the storage, null when there is none or when the entry is corrupted. */

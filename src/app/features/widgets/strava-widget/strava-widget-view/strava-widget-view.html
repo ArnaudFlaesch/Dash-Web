@@ -20,31 +20,31 @@
         </div>
       </div>
 
-      <div id="strava-statistics" class="strava-chart chart-container">
-        <canvas baseChart [data]="activitiesChartData()" [options]="chartOptions" [type]="'bar'"></canvas>
+      <div class="strava-chart chart-container" id="strava-statistics">
+        <canvas [data]="activitiesChartData()" [options]="chartOptions" [type]="'bar'" baseChart></canvas>
       </div>
 
       <div id="strava-activities-container">
         <dash-strava-activities [activities]="activities()" />
       </div>
 
-      <div id="activities-pagination-container" class="row items-center justify-between">
+      <div class="row items-center justify-between" id="activities-pagination-container">
         <button
-          mat-button
+          (click)="moreRecentActivitiesRequested.emit()"
           [disabled]="pageNumber() <= 1"
           [matTooltip]="labels.moreRecentActivities"
-          (click)="moreRecentActivitiesRequested.emit()"
+          mat-button
         >
           <mat-icon>chevron_left</mat-icon>
           {{ labels.moreRecent }}
         </button>
         <span class="strava-page-number muted-text">{{ labels.page }} {{ pageNumber() }}</span>
         <button
-          mat-button
-          class="older-activities-button"
+          (click)="olderActivitiesRequested.emit()"
           [disabled]="activities().length < paginationActivities()"
           [matTooltip]="labels.olderActivities"
-          (click)="olderActivitiesRequested.emit()"
+          class="older-activities-button"
+          mat-button
         >
           {{ labels.older }}
           <mat-icon>chevron_right</mat-icon>

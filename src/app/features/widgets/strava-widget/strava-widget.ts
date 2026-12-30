@@ -14,25 +14,21 @@ import { StravaService } from "./strava-service";
   imports: [NgOptimizedImage, Widget, MatIcon, StravaWidgetView]
 })
 export class StravaWidget implements OnInit {
-  private readonly STRAVA_CLIENT_ID = 30391;
-  private readonly STRAVA_ATHLETE_URL = "https://www.strava.com/athletes/";
-
   protected readonly labels = {
     athleteProfile: "Athlete profile",
     strava: "Strava"
   };
-
+  private readonly STRAVA_CLIENT_ID = 30391;
+  private readonly STRAVA_ATHLETE_URL = "https://www.strava.com/athletes/";
   private readonly stravaService = inject(StravaService);
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
-
   public readonly athlete = this.stravaService.athlete;
   public readonly pageNumber = this.stravaService.pageNumber;
   public readonly activities = this.stravaService.activities;
   public readonly isWidgetLoaded = this.stravaService.isLoaded;
   public readonly paginationActivities = this.stravaService.paginationActivities;
-
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   // Strava redirects to the current page, encoded so that its query parameters are kept
   private readonly loginToStravaUrl = `https://www.strava.com/oauth/authorize?client_id=${this.STRAVA_CLIENT_ID}&redirect_uri=${encodeURIComponent(location.href)}&response_type=code&scope=read,activity:read`;
 
