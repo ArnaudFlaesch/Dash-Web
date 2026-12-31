@@ -47,7 +47,7 @@ jobs:
 
       - name: Test
         id: application-tests
-        run: npm run test:coverage -- --reporters=junit -- --output-file=test-report.junit.xml
+        run: npm run test:coverage -- --reporters=junit --output-file=test-report.junit.xml
 
       - name: Login to Github Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
