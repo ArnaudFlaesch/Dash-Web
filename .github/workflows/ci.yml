@@ -47,7 +47,7 @@ jobs:
 
       - name: Test
         id: application-tests
-        run: npm run test:coverage
+        run: npm run test:coverage --reporter=junit --outputFile=test-report.junit.xml
 
       - name: Login to Github Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -131,7 +131,13 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       - name : Codecov bundle analysis
+        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         run : npx @codecov/bundle-analyzer ./dist --bundle-name=dash --upload-token=${{ secrets.CODECOV_TOKEN }}
+
+      - name: Upload test results to Codecov
+        uses: codecov/test-results-action@v1
+        with:
+         token: ${{ secrets.CODECOV_TOKEN }}
       
       - name: Generate documentation
         if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
