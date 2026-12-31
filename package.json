@@ -11,7 +11,7 @@
     "start:dev": "ng serve -o -c=dev",
     "build": "ng build --configuration=production",
     "build:bundle-stats": "npm run build -- --stats-json",
-    "bundle:analyze": "esbuild-visualizer --metadata ./dist/Dash-Web/stats.json --filename ./bundle-stats/index.html",
+    "bundle:analyze": "esbuild-visualizer --metadata ./dist/Dash-Web/browser-stats.json --filename ./bundle-stats/index.html",
     "test": "ng test",
     "test:coverage": "ng test --coverage --watch=false",
     "cy:open": "cypress open",
