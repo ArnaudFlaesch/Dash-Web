@@ -100,14 +100,14 @@ describe("NotificationsList", () => {
   });
 
   it("Should ask to mark a notification as read", async () => {
-    const markAsReadSpy = vi.spyOn(component.markNotificationAsReadEvent, "emit");
+    const markAsReadSpy = vi.spyOn(component.notificationRead, "emit");
     await openMenu();
     document.querySelector<HTMLButtonElement>(".mark-notification-as-read-button")?.click();
     expect(markAsReadSpy).toHaveBeenCalledWith(1);
   });
 
   it("Should ask to mark all the notifications as read", async () => {
-    const markAllAsReadSpy = vi.spyOn(component.markAllNotificationsAsReadEvent, "emit");
+    const markAllAsReadSpy = vi.spyOn(component.allNotificationsRead, "emit");
     fixture.componentRef.setInput("unreadNotificationsForBadge", 1);
     await openMenu();
     document.querySelector<HTMLButtonElement>("#mark-all-notifications-as-read-button")?.click();

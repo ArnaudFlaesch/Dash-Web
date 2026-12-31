@@ -104,7 +104,7 @@ describe("Notifications", () => {
   it("Should mark all notifications as read", async () => {
     await loadNotifications(notificationsData.content);
 
-    getList().markAllNotificationsAsReadEvent.emit();
+    getList().allNotificationsRead.emit();
 
     const markNotificationAsReadRequest = httpTestingController.expectOne(markAsReadUrl);
     expect(markNotificationAsReadRequest.request.body).toEqual({ notificationIds: [1, 2] });
@@ -150,7 +150,7 @@ describe("Notifications", () => {
 
   it("Should mark one notification as read and sort the notifications by date", async () => {
     await loadNotifications(notifications);
-    getList().markNotificationAsReadEvent.emit(1);
+    getList().notificationRead.emit(1);
 
     const request = httpTestingController.expectOne(markAsReadUrl);
     expect(request.request.body).toEqual({ notificationIds: [1] });
@@ -186,7 +186,7 @@ describe("Notifications", () => {
   it("Should display an error when a notification can't be marked as read", async () => {
     const handleErrorSpy = vi.spyOn(TestBed.inject(ErrorHandlerService), "handleError");
     await loadNotifications(notifications);
-    getList().markNotificationAsReadEvent.emit(1);
+    getList().notificationRead.emit(1);
     httpTestingController
       .expectOne(markAsReadUrl)
       .flush(null, { status: 500, statusText: "Server error" });
