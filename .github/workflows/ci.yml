@@ -130,15 +130,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
-      - name : Codecov bundle analysis
-        run : npx @codecov/bundle-analyzer ./dist --bundle-name=dash --upload-token=${{ secrets.CODECOV_TOKEN }}
+      - name: Codecov bundle analysis
+        run: npx @codecov/bundle-analyzer ./dist --bundle-name=dash --upload-token=${{ secrets.CODECOV_TOKEN }}
 
       - name: Upload test results to Codecov
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
-         report_type: "test_results"
-         token: ${{ secrets.CODECOV_TOKEN }}
-      
+          report_type: "test_results"
+          token: ${{ secrets.CODECOV_TOKEN }}
+
       - name: Generate documentation
         if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         run: |
