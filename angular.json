@@ -95,8 +95,15 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
+            "setupFiles": ["src/test-setup.ts"],
+            "providersFile": "src/testing/providers.ts",
             "coverageReporters": ["lcov", "text-summary"],
-            "coverageExclude": ["**/*.spec.ts", "**/*-fixtures.ts"]
+            "coverageExclude": [
+              "**/*.spec.ts",
+              "**/*-fixtures.ts",
+              "src/environments/**",
+              "src/testing/**"
+            ]
           }
         }
       }

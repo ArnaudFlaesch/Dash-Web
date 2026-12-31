@@ -1,14 +1,14 @@
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { MatDialog, MatDialogRef } from "@angular/material/dialog";
 import { startOfYesterday } from "date-fns";
-import { of } from "rxjs";
-import { vi } from "vitest";
+import { type MockInstance, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
 import { ConfirmModal } from "@shared/confirm-modal/confirm-modal";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { mockDialogResult } from "@testing/dialog";
+import { getElement } from "@testing/dom";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { Incident, IncidentStreak } from "./incident";
 import { IncidentWidget } from "./incident-widget";
@@ -35,7 +35,7 @@ describe("IncidentWidget", () => {
   ];
 
   let httpTestingController: HttpTestingController;
-  let handleErrorSpy: ReturnType<typeof vi.spyOn>;
+  let handleErrorSpy: MockInstance<ErrorHandlerService["handleError"]>;
 
   async function configure(widgetData?: Record<string, unknown>): Promise<void> {
     await TestBed.configureTestingModule({
@@ -85,18 +85,12 @@ describe("IncidentWidget", () => {
 
   function findButton(element: HTMLElement, text: string): HTMLButtonElement | undefined {
     return Array.from(element.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes(text)
+      button.textContent.includes(text)
     );
   }
 
   function getDaysSinceLastIncident(element: HTMLElement): string | undefined {
-    return element.querySelector("#number-of-days-since-last-incident")?.textContent?.trim();
-  }
-
-  function mockConfirmModal(isConfirmed: boolean): ReturnType<typeof vi.spyOn> {
-    return vi
-      .spyOn(TestBed.inject(MatDialog), "open")
-      .mockReturnValue({ afterClosed: () => of(isConfirmed) } as MatDialogRef<unknown>);
+    return element.querySelector("#number-of-days-since-last-incident")?.textContent.trim();
   }
 
   it("should display the configuration form without saved configuration, and save it", async () => {
@@ -112,7 +106,7 @@ describe("IncidentWidget", () => {
     // The configuration is not valid, so the widget is not loaded
     httpTestingController.expectNone(incidentConfigUrl);
 
-    const input = element.querySelector<HTMLInputElement>("#incident-name")!;
+    const input = getElement(element, "#incident-name", HTMLInputElement);
     input.value = "Chute";
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
@@ -120,7 +114,7 @@ describe("IncidentWidget", () => {
 
     validateButton?.click();
     const saveRequest = httpTestingController.expectOne(
-      environment.backend_url + "/widgets/" + widgetId
+      `${environment.backend_url}/widgets/${widgetId}`
     );
     expect(saveRequest.request.body).toEqual({ data: { incidentName: "Chute" } });
     saveRequest.flush({});
@@ -130,7 +124,7 @@ describe("IncidentWidget", () => {
     await flushIncident(incidentConfig, []);
     await fixture.whenStable();
     expect(element.querySelector(".widget-read-mode")?.textContent).toContain("Incident Chute");
-    expect(getDaysSinceLastIncident(element)).toEqual("1 jours");
+    expect(getDaysSinceLastIncident(element)).toBe("1 jours");
   });
 
   it("should display a spinner until the configuration is loaded", async () => {
@@ -161,7 +155,7 @@ describe("IncidentWidget", () => {
     await flushResources();
     await fixture.whenStable();
 
-    expect(getDaysSinceLastIncident(element)).toEqual("0 jours");
+    expect(getDaysSinceLastIncident(element)).toBe("0 jours");
     expect(findButton(element, "Départ")).toBeUndefined();
   });
 
@@ -171,7 +165,7 @@ describe("IncidentWidget", () => {
     expect(element.querySelector("#incident-widget-body-header")?.textContent).toContain(
       "Dernier incident le"
     );
-    expect(getDaysSinceLastIncident(element)).toEqual("1 jours");
+    expect(getDaysSinceLastIncident(element)).toBe("1 jours");
     expect(element.querySelector("#end-current-streak-button")?.textContent).toContain("Terminer");
     expect(findButton(element, "Séries précédentes")).toBeUndefined();
   });
@@ -182,22 +176,22 @@ describe("IncidentWidget", () => {
     findButton(element, "Séries précédentes")?.click();
     await fixture.whenStable();
     const pastStreaks = [...element.querySelectorAll("#past-streaks-list > div")].map((streak) =>
-      streak.textContent?.trim()
+      streak.textContent.trim()
     );
     expect(pastStreaks).toEqual(["3 jours", "31 jours", "10 jours"]);
   });
 
   it("should end the current streak once confirmed, and reload the past streaks", async () => {
     const { fixture, element } = await createWidget(incidentConfig);
-    const openSpy = mockConfirmModal(true);
+    const openSpy = mockDialogResult(true);
 
-    element.querySelector<HTMLButtonElement>("#end-current-streak-button")!.click();
+    getElement(element, "#end-current-streak-button", HTMLButtonElement).click();
     expect(openSpy).toHaveBeenCalledWith(ConfirmModal, {
       width: "600px",
       data: { confirmMessage: "Êtes-vous sûr de vouloir clôturer cette série ?" }
     });
     const endStreakRequest = httpTestingController.expectOne(endStreakUrl);
-    expect(endStreakRequest.request.method).toEqual("POST");
+    expect(endStreakRequest.request.method).toBe("POST");
     expect(endStreakRequest.request.body).toBeNull();
     endStreakRequest.flush({ ...incidentConfig, lastIncidentDate: new Date().toISOString() });
     TestBed.tick();
@@ -207,19 +201,19 @@ describe("IncidentWidget", () => {
     await flushResources();
     await fixture.whenStable();
 
-    expect(getDaysSinceLastIncident(element)).toEqual("0 jours");
-    expect(findButton(element, "Séries précédentes")).not.toBeUndefined();
+    expect(getDaysSinceLastIncident(element)).toBe("0 jours");
+    expect(findButton(element, "Séries précédentes")).toBeDefined();
   });
 
   it("should not end the current streak when the modal is cancelled", async () => {
     const { fixture, element } = await createWidget(incidentConfig);
-    mockConfirmModal(false);
+    mockDialogResult(false);
 
-    element.querySelector<HTMLButtonElement>("#end-current-streak-button")!.click();
+    getElement(element, "#end-current-streak-button", HTMLButtonElement).click();
     await fixture.whenStable();
 
     httpTestingController.expectNone(endStreakUrl);
-    expect(getDaysSinceLastIncident(element)).toEqual("1 jours");
+    expect(getDaysSinceLastIncident(element)).toBe("1 jours");
   });
 
   it("should handle the errors when starting a streak", async () => {
@@ -235,15 +229,15 @@ describe("IncidentWidget", () => {
       "Erreur lors du démarrage de la série."
     );
     // Still no incident
-    expect(findButton(element, "Départ")).not.toBeUndefined();
+    expect(findButton(element, "Départ")).toBeDefined();
     expect(element.querySelector("#incident-widget-body")).toBeNull();
   });
 
   it("should handle the errors when ending a streak", async () => {
     const { fixture, element } = await createWidget(incidentConfig);
-    mockConfirmModal(true);
+    mockDialogResult(true);
 
-    element.querySelector<HTMLButtonElement>("#end-current-streak-button")!.click();
+    getElement(element, "#end-current-streak-button", HTMLButtonElement).click();
     httpTestingController
       .expectOne(endStreakUrl)
       .flush(null, { status: 500, statusText: "Internal Server Error" });
@@ -253,7 +247,7 @@ describe("IncidentWidget", () => {
       "Erreur lors de la clôture de la série."
     );
     // The current streak goes on
-    expect(getDaysSinceLastIncident(element)).toEqual("1 jours");
+    expect(getDaysSinceLastIncident(element)).toBe("1 jours");
   });
 
   it("should handle the errors when getting the configuration and the streaks", async () => {
@@ -272,7 +266,7 @@ describe("IncidentWidget", () => {
     );
     // The widget is loaded, without incident
     expect(element.querySelector("mat-spinner")).toBeNull();
-    expect(findButton(element, "Départ")).not.toBeUndefined();
+    expect(findButton(element, "Départ")).toBeDefined();
     httpTestingController.expectNone(streaksUrl);
 
     handleErrorSpy.mockClear();
@@ -290,7 +284,7 @@ describe("IncidentWidget", () => {
       "Erreur lors de la récupération des séries."
     );
     // No past streaks
-    expect(getDaysSinceLastIncident(element)).toEqual("1 jours");
+    expect(getDaysSinceLastIncident(element)).toBe("1 jours");
     expect(findButton(element, "Séries précédentes")).toBeUndefined();
   });
 });

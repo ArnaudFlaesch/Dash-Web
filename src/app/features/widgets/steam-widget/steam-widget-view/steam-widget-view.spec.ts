@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { vi } from "vitest";
+import { getElement } from "@testing/dom";
 import { GameDetails } from "@widgets/steam-widget/game-details/game-details";
 import { Achievement, GameInfoDisplay } from "@widgets/steam-widget/steam";
 import { SteamWidgetView } from "./steam-widget-view";
@@ -56,7 +57,7 @@ describe("SteamWidgetView", () => {
   }
 
   function getPaginatorRange(): string | undefined {
-    return element.querySelector(".mat-mdc-paginator-range-label")?.textContent?.trim();
+    return element.querySelector(".mat-mdc-paginator-range-label")?.textContent.trim();
   }
 
   it("should display the games, the search field and the paginator", () => {
@@ -72,7 +73,7 @@ describe("SteamWidgetView", () => {
     );
     expect(element.querySelector(".reset-form-button")).toBeNull();
     expect(getPaginatorRange()).toMatch(/^1\D+25\D+30$/);
-    expect(element.querySelector("mat-paginator")?.getAttribute("aria-label")).toEqual(
+    expect(element.querySelector("mat-paginator")?.getAttribute("aria-label")).toBe(
       "Sélectionnez une page"
     );
   });
@@ -126,7 +127,7 @@ describe("SteamWidgetView", () => {
     const achievementsRequestedSpy = vi.fn();
     fixture.componentInstance.achievementsRequested.subscribe(achievementsRequestedSpy);
 
-    getGameDetails()[1].querySelector<HTMLElement>("mat-expansion-panel-header")!.click();
+    getElement(getGameDetails()[1], "mat-expansion-panel-header", HTMLElement).click();
     await fixture.whenStable();
     expect(achievementsRequestedSpy).toHaveBeenCalledExactlyOnceWith("340");
   });
@@ -135,7 +136,7 @@ describe("SteamWidgetView", () => {
     const pageChangedSpy = vi.fn();
     fixture.componentInstance.pageChanged.subscribe(pageChangedSpy);
 
-    element.querySelector<HTMLButtonElement>(".mat-mdc-paginator-navigation-next")!.click();
+    getElement(element, ".mat-mdc-paginator-navigation-next", HTMLButtonElement).click();
     expect(pageChangedSpy).toHaveBeenCalledExactlyOnceWith(1);
   });
 
@@ -143,7 +144,7 @@ describe("SteamWidgetView", () => {
     const searchChangedSpy = vi.fn();
     fixture.componentInstance.searchChanged.subscribe(searchChangedSpy);
 
-    const searchInput = element.querySelector<HTMLInputElement>(".search-game-form input")!;
+    const searchInput = getElement(element, ".search-game-form input", HTMLInputElement);
     searchInput.value = "Lost";
     searchInput.dispatchEvent(new Event("input"));
     expect(searchChangedSpy).toHaveBeenCalledExactlyOnceWith("Lost");
@@ -155,18 +156,16 @@ describe("SteamWidgetView", () => {
     fixture.componentRef.setInput("searchQuery", "Lost");
     await fixture.whenStable();
 
-    expect(element.querySelector<HTMLInputElement>(".search-game-form input")!.value).toEqual(
-      "Lost"
-    );
-    const resetButton = element.querySelector<HTMLButtonElement>(".reset-form-button")!;
-    expect(resetButton.getAttribute("aria-label")).toEqual("Annuler la recherche");
+    expect(getElement(element, ".search-game-form input", HTMLInputElement).value).toBe("Lost");
+    const resetButton = getElement(element, ".reset-form-button", HTMLButtonElement);
+    expect(resetButton.getAttribute("aria-label")).toBe("Annuler la recherche");
     resetButton.click();
     expect(searchResetSpy).toHaveBeenCalledOnce();
   });
 
   it("should not reload the page when the search is submitted", () => {
     const submitEvent = new Event("submit", { cancelable: true });
-    element.querySelector(".search-game-form")!.dispatchEvent(submitEvent);
+    getElement(element, ".search-game-form", HTMLElement).dispatchEvent(submitEvent);
     expect(submitEvent.defaultPrevented).toBe(true);
   });
 });

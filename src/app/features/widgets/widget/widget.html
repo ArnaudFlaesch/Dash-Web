@@ -13,6 +13,7 @@
             [matTooltip]="labels.deleteWidget"
             class="delete-button"
             mat-icon-button
+            type="button"
           >
             <mat-icon>delete_outline</mat-icon>
           </button>
@@ -24,9 +25,17 @@
         </div>
         <div class="edit-component-actions row gap-sm">
           @if (isWidgetLoaded() && isWidgetDataSaved() && widgetData()) {
-            <button (click)="cancelEdition()" class="cancel-button" mat-button>{{ labels.cancel }}</button>
+            <button (click)="cancelEdition()" class="cancel-button" mat-button type="button">
+              {{ labels.cancel }}
+            </button>
           }
-          <button (click)="onValidation()" [disabled]="!isFormValid()" class="validate-button" mat-flat-button>
+          <button
+            (click)="onValidation()"
+            [disabled]="!isFormValid()"
+            class="validate-button"
+            mat-flat-button
+            type="button"
+          >
             <mat-icon>check</mat-icon>
             {{ labels.validate }}
           </button>
@@ -60,6 +69,7 @@
             [matTooltip]="labels.refreshWidget"
             class="refresh-button"
             mat-icon-button
+            type="button"
           >
             <mat-icon>refresh</mat-icon>
           </button>
@@ -70,6 +80,7 @@
               [matTooltip]="labels.editWidget"
               class="edit-button"
               mat-icon-button
+              type="button"
             >
               <mat-icon>settings</mat-icon>
             </button>

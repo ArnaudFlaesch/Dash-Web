@@ -15,7 +15,7 @@
 
   <ng-template #editComponent>
     <div class="column gap-sm" id="calendar-urls-list-container">
-      @for (calendarUrlField of configForm.calendarUrls; track calendarUrlField; let index = $index) {
+      @for (calendarUrlField of configForm.calendarUrls; track calendarUrlField) {
         <div class="calendar-url-container row items-center gap-xs">
           <input
             [attr.aria-label]="labels.calendarUrl"
@@ -23,18 +23,25 @@
             [placeholder]="labels.enterIcalUrl"
           />
           <button
-            (click)="removeCalendarUrl(index)"
+            (click)="removeCalendarUrl($index)"
             [attr.aria-label]="labels.delete"
             [matTooltip]="labels.delete"
             class="remove-calendar-url"
             mat-icon-button
+            type="button"
           >
             <mat-icon>delete_outline</mat-icon>
           </button>
         </div>
       }
     </div>
-    <button (click)="onCalendarUrlAdded()" class="add-calendar-url-button" id="add-calendar-url" mat-stroked-button>
+    <button
+      (click)="onCalendarUrlAdded()"
+      class="add-calendar-url-button"
+      id="add-calendar-url"
+      mat-stroked-button
+      type="button"
+    >
       <mat-icon>add</mat-icon>
       {{ labels.addCalendar }}
     </button>

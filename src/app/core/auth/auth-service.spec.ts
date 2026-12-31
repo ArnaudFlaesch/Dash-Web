@@ -79,7 +79,7 @@ describe("AuthService", () => {
     expect(authService.getAccessToken()).toBeUndefined();
 
     localStorage.setItem("user", JSON.stringify({ accessToken: "accessToken" }));
-    expect(authService.getAccessToken()).toEqual("accessToken");
+    expect(authService.getAccessToken()).toBe("accessToken");
   });
   it("Should treat a corrupted stored user as logged out", () => {
     localStorage.setItem("user", "{not json");
@@ -105,6 +105,6 @@ describe("AuthService", () => {
     httpTestingController = TestBed.inject(HttpTestingController);
 
     expect(service.isUserAdmin()).toBe(false);
-    expect(service.getAccessToken()).toEqual("token");
+    expect(service.getAccessToken()).toBe("token");
   });
 });

@@ -24,9 +24,12 @@ export class ConfigService {
   /** Downloads the configuration of the dashboard as a JSON file. */
   public downloadConfig(): void {
     this.configApi.exportConfig().subscribe({
-      next: (response) => this.downloadFile(response),
-      error: (error: HttpErrorResponse) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.exportConfiguration)
+      next: (response) => {
+        this.downloadFile(response);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.exportConfiguration);
+      }
     });
   }
 

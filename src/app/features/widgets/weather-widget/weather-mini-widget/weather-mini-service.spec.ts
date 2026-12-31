@@ -4,7 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { weatherData } from "@widgets/weather-widget/weather-widget-fixtures";
 import { WeatherMiniService } from "./weather-mini-service";
 
@@ -36,7 +36,7 @@ describe("WeatherMiniService", () => {
     expect(store.isLoaded()).toBe(false);
     httpTestingController.expectOne(weatherUrl).flush(weatherData);
     await nextMacrotask();
-    expect(store.city()).toEqual("Paris");
+    expect(store.city()).toBe("Paris");
     expect(store.weather()).toEqual(weatherData);
     expect(store.isLoaded()).toBe(true);
   });

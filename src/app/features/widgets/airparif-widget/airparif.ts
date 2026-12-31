@@ -47,5 +47,6 @@ export function getIndiceClass(indice: AirparifIndice, prefix = "indice"): strin
 
 /** The API sends the keys of the enum (e.g. TRES_MAUVAIS) instead of its labels. */
 export function getIndiceLabel(indice: AirparifIndice): string {
-  return AirparifIndice[indice as unknown as keyof typeof AirparifIndice] ?? indice;
+  const labelsByKey: Partial<Record<string, string>> = AirparifIndice;
+  return labelsByKey[indice] ?? indice;
 }

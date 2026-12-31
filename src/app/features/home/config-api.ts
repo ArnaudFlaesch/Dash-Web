@@ -12,9 +12,9 @@ export class ConfigApi {
     return this.http.get(this.baseUrl, { responseType: "blob" });
   }
 
-  public importConfig(file: File): Observable<void> {
+  public importConfig(file: File): Observable<null> {
     const formData = new FormData();
     formData.append("file", file);
-    return this.http.post<void>(this.baseUrl, formData);
+    return this.http.post<null>(this.baseUrl, formData);
   }
 }

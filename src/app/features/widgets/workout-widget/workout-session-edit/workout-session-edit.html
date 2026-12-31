@@ -10,6 +10,7 @@
         class="session-mode-button"
         id="validate-session-button"
         mat-icon-button
+        type="button"
       >
         <mat-icon>check</mat-icon>
       </button>
@@ -20,6 +21,7 @@
         [matTooltip]="labels.editReps"
         id="edit-session-button"
         mat-icon-button
+        type="button"
       >
         <mat-icon>edit</mat-icon>
       </button>
@@ -37,10 +39,11 @@
           @if (sessionEditMode()) {
             <button
               (click)="decrementExerciseNumberOfReps(workoutType.id)"
-              [attr.aria-label]="labels.removeRep + ' ' + workoutType.name"
+              [attr.aria-label]="`${labels.removeRep} ${workoutType.name}`"
               [disabled]="isUpdating()"
               class="subtract-rep-to-workout-button"
               mat-icon-button
+              type="button"
             >
               <mat-icon>remove</mat-icon>
             </button>
@@ -55,10 +58,11 @@
           @if (sessionEditMode()) {
             <button
               (click)="incrementExerciseNumberOfReps(workoutType.id)"
-              [attr.aria-label]="labels.addRep + ' ' + workoutType.name"
+              [attr.aria-label]="`${labels.addRep} ${workoutType.name}`"
               [disabled]="isUpdating()"
               class="add-rep-to-workout-button"
               mat-icon-button
+              type="button"
             >
               <mat-icon>add</mat-icon>
             </button>

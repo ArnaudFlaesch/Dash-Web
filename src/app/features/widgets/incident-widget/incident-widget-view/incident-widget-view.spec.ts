@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { startOfYesterday } from "date-fns";
 import { vi } from "vitest";
+import { getElement } from "@testing/dom";
 import { IncidentStreak } from "@widgets/incident-widget/incident";
 import { IncidentWidgetView } from "./incident-widget-view";
 
@@ -32,12 +33,12 @@ describe("IncidentWidgetView", () => {
 
   function findButton(text: string): HTMLButtonElement | undefined {
     return Array.from(element.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes(text)
+      button.textContent.includes(text)
     );
   }
 
   function getDaysSinceLastIncident(): string | undefined {
-    return element.querySelector("#number-of-days-since-last-incident")?.textContent?.trim();
+    return element.querySelector("#number-of-days-since-last-incident")?.textContent.trim();
   }
 
   it("should request a new streak when the incident has never happened", async () => {
@@ -56,7 +57,7 @@ describe("IncidentWidgetView", () => {
     expect(element.querySelector("#incident-widget-body-header")?.textContent).toContain(
       "Dernier incident le"
     );
-    expect(getDaysSinceLastIncident()).toEqual("1 jours");
+    expect(getDaysSinceLastIncident()).toBe("1 jours");
     expect(element.querySelector("#end-current-streak-button")?.textContent).toContain("Terminer");
     expect(findButton("Séries précédentes")).toBeUndefined();
     expect(findButton("Départ")).toBeUndefined();
@@ -67,7 +68,7 @@ describe("IncidentWidgetView", () => {
     const streakEndRequestedSpy = vi.fn();
     fixture.componentInstance.streakEndRequested.subscribe(streakEndRequestedSpy);
 
-    element.querySelector<HTMLButtonElement>("#end-current-streak-button")!.click();
+    getElement(element, "#end-current-streak-button", HTMLButtonElement).click();
     expect(streakEndRequestedSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -78,7 +79,7 @@ describe("IncidentWidgetView", () => {
     await fixture.whenStable();
     expect(element.querySelector("#incident-widget-body")).toBeNull();
     const pastStreaks = [...element.querySelectorAll("#past-streaks-list > div")].map((streak) =>
-      streak.textContent?.trim()
+      streak.textContent.trim()
     );
     // Number of days of each streak, in the given order
     expect(pastStreaks).toEqual(["3 jours", "31 jours", "10 jours"]);
@@ -86,7 +87,7 @@ describe("IncidentWidgetView", () => {
       "Série actuelle"
     );
 
-    element.querySelector<HTMLButtonElement>("#go-to-current-streak-button")!.click();
+    getElement(element, "#go-to-current-streak-button", HTMLButtonElement).click();
     await fixture.whenStable();
     expect(element.querySelector("#past-streaks-list")).toBeNull();
     expect(element.querySelector("#incident-widget-body")).not.toBeNull();

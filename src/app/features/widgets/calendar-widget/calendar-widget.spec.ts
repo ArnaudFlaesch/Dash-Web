@@ -16,6 +16,7 @@ import { endOfDay } from "date-fns";
 import { vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { getElement, queryElement } from "@testing/dom";
 import { EventDetailModal } from "@widgets/calendar-widget/event-detail-modal/event-detail-modal";
 import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { CalendarData } from "./calendar-data";
@@ -51,24 +52,22 @@ describe("CalendarWidget", () => {
     httpTestingController.verify();
   });
 
-  function query<T extends HTMLElement = HTMLElement>(selector: string): T | null {
-    return element.querySelector<T>(selector);
-  }
-
   function getButtonByText(text: string): HTMLButtonElement | undefined {
     return [...element.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => button.textContent?.trim() === text
+      (button) => button.textContent.trim() === text
     );
   }
 
   /** Events given to the month view, displayed by default. */
   function getDisplayedEvents(): CalendarEvent[] {
-    return fixture.debugElement.query(By.directive(CalendarMonthViewComponent)).componentInstance
-      .events;
+    return (
+      fixture.debugElement.query(By.directive(CalendarMonthViewComponent))
+        .componentInstance as CalendarMonthViewComponent
+    ).events;
   }
 
   function getSelectedDate(): string | undefined {
-    return query("#calendar-selected-date h3")?.textContent?.trim();
+    return queryElement(element, "#calendar-selected-date h3")?.textContent.trim();
   }
 
   /** Creates the widget with saved calendars, which loads their events. */
@@ -91,81 +90,83 @@ describe("CalendarWidget", () => {
     });
 
     it("Should not load events without calendar", () => {
-      expect(query(".widget-edit-mode")).toBeTruthy();
-      expect(query("mwl-calendar-month-view")).toBeNull();
+      expect(queryElement(element, ".widget-edit-mode")).toBeTruthy();
+      expect(queryElement(element, "mwl-calendar-month-view")).toBeNull();
       httpTestingController.expectNone(calendarPath);
     });
 
     it("Should add and remove calendar urls", async () => {
-      expect(query("#add-calendar-url")?.textContent).toContain("Ajouter un calendrier");
+      expect(queryElement(element, "#add-calendar-url")?.textContent).toContain(
+        "Ajouter un calendrier"
+      );
       expect(element.querySelectorAll(".calendar-url-container")).toHaveLength(0);
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(true);
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(true);
 
-      query("#add-calendar-url")?.click();
+      getElement(element, "#add-calendar-url", HTMLElement).click();
       await fixture.whenStable();
-      query("#add-calendar-url")?.click();
+      getElement(element, "#add-calendar-url", HTMLElement).click();
       await fixture.whenStable();
       let inputs = element.querySelectorAll<HTMLInputElement>(".calendar-url-container input");
       expect(inputs).toHaveLength(2);
-      expect(inputs[0].placeholder).toEqual("Saisissez une URL iCal");
-      expect(inputs[0].getAttribute("aria-label")).toEqual("URL du calendrier");
-      expect(element.querySelector(".remove-calendar-url")?.getAttribute("aria-label")).toEqual(
+      expect(inputs[0].placeholder).toBe("Saisissez une URL iCal");
+      expect(inputs[0].getAttribute("aria-label")).toBe("URL du calendrier");
+      expect(element.querySelector(".remove-calendar-url")?.getAttribute("aria-label")).toBe(
         "Supprimer"
       );
       // Empty urls can't be saved
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(true);
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(true);
 
       inputs[0].value = calendarUrl;
       inputs[0].dispatchEvent(new Event("input"));
       await fixture.whenStable();
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(true);
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(true);
 
       element.querySelectorAll<HTMLButtonElement>(".remove-calendar-url")[1].click();
       await fixture.whenStable();
       inputs = element.querySelectorAll<HTMLInputElement>(".calendar-url-container input");
       expect([...inputs].map((input) => input.value)).toEqual([calendarUrl]);
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(false);
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(false);
 
       element.querySelectorAll<HTMLButtonElement>(".remove-calendar-url")[0].click();
       await fixture.whenStable();
       expect(element.querySelectorAll(".calendar-url-container")).toHaveLength(0);
       // Without calendar, the configuration can't be saved
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(true);
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(true);
     });
 
     it("Should not save an empty or blank calendar url", async () => {
-      query("#add-calendar-url")?.click();
+      getElement(element, "#add-calendar-url", HTMLElement).click();
       await fixture.whenStable();
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(true);
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(true);
 
-      const input = query<HTMLInputElement>(".calendar-url-container input");
-      input!.value = "   ";
-      input!.dispatchEvent(new Event("input"));
+      const input = getElement(element, ".calendar-url-container input", HTMLInputElement);
+      input.value = "   ";
+      input.dispatchEvent(new Event("input"));
       await fixture.whenStable();
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(true);
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(true);
     });
 
     it("Should not cancel the edition of a widget which has never been saved", async () => {
-      query("#add-calendar-url")?.click();
+      getElement(element, "#add-calendar-url", HTMLElement).click();
       await fixture.whenStable();
-      const input = query<HTMLInputElement>(".calendar-url-container input");
-      input!.value = calendarUrl;
-      input!.dispatchEvent(new Event("input"));
+      const input = getElement(element, ".calendar-url-container input", HTMLInputElement);
+      input.value = calendarUrl;
+      input.dispatchEvent(new Event("input"));
       await fixture.whenStable();
 
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(false);
-      expect(query(".cancel-button")).toBeNull();
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(false);
+      expect(queryElement(element, ".cancel-button")).toBeNull();
     });
 
     it("Should save the calendar urls and load the events", async () => {
-      query("#add-calendar-url")?.click();
+      getElement(element, "#add-calendar-url", HTMLElement).click();
       await fixture.whenStable();
-      const input = query<HTMLInputElement>(".calendar-url-container input");
-      input!.value = calendarUrl;
-      input!.dispatchEvent(new Event("input"));
+      const input = getElement(element, ".calendar-url-container input", HTMLInputElement);
+      input.value = calendarUrl;
+      input.dispatchEvent(new Event("input"));
       await fixture.whenStable();
 
-      query(".validate-button")?.click();
+      getElement(element, ".validate-button", HTMLElement).click();
       const saveRequest = httpTestingController.expectOne(environment.backend_url + "/widgets/1");
       expect(saveRequest.request.body).toEqual({ data: { calendarUrls: [calendarUrl] } });
       saveRequest.flush({});
@@ -176,8 +177,8 @@ describe("CalendarWidget", () => {
       expect(eventsRequest.request.body).toEqual({ calendarUrl });
       eventsRequest.flush([]);
       await fixture.whenStable();
-      expect(query(".widget-read-mode")).toBeTruthy();
-      expect(query("mwl-calendar-month-view")).toBeTruthy();
+      expect(queryElement(element, ".widget-read-mode")).toBeTruthy();
+      expect(queryElement(element, "mwl-calendar-month-view")).toBeTruthy();
     });
   });
 
@@ -231,7 +232,7 @@ describe("CalendarWidget", () => {
 
       const requests = httpTestingController.match(calendarPath);
       expect(requests.map((request) => request.request.method)).toEqual(["POST", "POST"]);
-      expect(requests.map((request) => request.request.body)).toEqual(
+      expect(requests.map((request): unknown => request.request.body)).toEqual(
         calendarUrls.map((url) => ({ calendarUrl: url }))
       );
       requests[0].flush([
@@ -388,14 +389,18 @@ describe("CalendarWidget", () => {
       vi.useRealTimers();
     });
 
-    function getOpenedDayEventTitle(): HTMLElement | null {
-      return query("mwl-calendar-month-view .cal-open-day-events .cal-event-title");
+    function getOpenedDayEventTitle(): Element | null {
+      return queryElement(element, "mwl-calendar-month-view .cal-open-day-events .cal-event-title");
     }
 
     it("Should display the header and the events in the calendar view", () => {
-      expect(query(".widget-read-mode .widget-header")?.textContent).toContain("Agenda");
-      expect(query("dash-calendar-widget-view mwl-calendar-month-view")).toBeTruthy();
-      expect(getSelectedDate()).toEqual("Novembre 2022");
+      expect(queryElement(element, ".widget-read-mode .widget-header")?.textContent).toContain(
+        "Agenda"
+      );
+      expect(
+        queryElement(element, "dash-calendar-widget-view mwl-calendar-month-view")
+      ).toBeTruthy();
+      expect(getSelectedDate()).toBe("Novembre 2022");
       expect(getDisplayedEvents().map((event) => event.title)).toEqual(["Réunion d'équipe"]);
       // The day of the view date is opened
       expect(getOpenedDayEventTitle()?.textContent).toContain("Réunion d'équipe");
@@ -406,7 +411,11 @@ describe("CalendarWidget", () => {
         .spyOn(TestBed.inject(MatDialog), "open")
         .mockReturnValue(undefined as never);
 
-      getOpenedDayEventTitle()?.click();
+      getElement(
+        element,
+        "mwl-calendar-month-view .cal-open-day-events .cal-event-title",
+        HTMLElement
+      ).click();
       expect(openSpy).toHaveBeenCalledWith(EventDetailModal, {
         width: "500px",
         data: getDisplayedEvents()[0]
@@ -420,28 +429,29 @@ describe("CalendarWidget", () => {
       getButtonByText("Jour")?.click();
       await fixture.whenStable();
 
-      query<HTMLElement>("mwl-calendar-day-view .cal-event-title")?.click();
-      expect(openSpy).toHaveBeenCalledWith(EventDetailModal, {
+      getElement(element, "mwl-calendar-day-view .cal-event-title", HTMLElement).click();
+      expect(openSpy.mock.lastCall?.[0]).toBe(EventDetailModal);
+      expect(openSpy.mock.lastCall?.[1]).toMatchObject({
         width: "500px",
-        data: expect.objectContaining({ title: "Réunion d'équipe" })
+        data: { title: "Réunion d'équipe" }
       });
     });
 
     it("Should restore the saved calendars when the edition is cancelled", async () => {
-      query(".edit-button")?.click();
+      getElement(element, ".edit-button", HTMLElement).click();
       await fixture.whenStable();
-      query("#add-calendar-url")?.click();
+      getElement(element, "#add-calendar-url", HTMLElement).click();
       await fixture.whenStable();
       const inputs = element.querySelectorAll<HTMLInputElement>(".calendar-url-container input");
       inputs[1].value = "https://other.ical";
       inputs[1].dispatchEvent(new Event("input"));
       await fixture.whenStable();
 
-      query(".cancel-button")?.click();
+      getElement(element, ".cancel-button", HTMLElement).click();
       await fixture.whenStable();
-      expect(query(".widget-read-mode")).toBeTruthy();
+      expect(queryElement(element, ".widget-read-mode")).toBeTruthy();
 
-      query(".edit-button")?.click();
+      getElement(element, ".edit-button", HTMLElement).click();
       await fixture.whenStable();
       const restoredInputs = element.querySelectorAll<HTMLInputElement>(
         ".calendar-url-container input"
@@ -456,15 +466,16 @@ describe("CalendarWidget", () => {
       getButtonByText("Semaine")?.click();
       await fixture.whenStable();
 
-      query<HTMLElement>("mwl-calendar-week-view .cal-event-title")?.click();
-      expect(openSpy).toHaveBeenCalledWith(EventDetailModal, {
+      getElement(element, "mwl-calendar-week-view .cal-event-title", HTMLElement).click();
+      expect(openSpy.mock.lastCall?.[0]).toBe(EventDetailModal);
+      expect(openSpy.mock.lastCall?.[1]).toMatchObject({
         width: "500px",
-        data: expect.objectContaining({ title: "Réunion d'équipe" })
+        data: { title: "Réunion d'équipe" }
       });
     });
 
     it("Should reload the events when the widget is refreshed", async () => {
-      query(".refresh-button")?.click();
+      getElement(element, ".refresh-button", HTMLElement).click();
       TestBed.tick();
       httpTestingController.expectOne(calendarPath).flush([]);
       await fixture.whenStable();
@@ -475,7 +486,7 @@ describe("CalendarWidget", () => {
       const handleErrorSpy = vi
         .spyOn(TestBed.inject(ErrorHandlerService), "handleError")
         .mockImplementation(() => undefined);
-      query(".refresh-button")?.click();
+      getElement(element, ".refresh-button", HTMLElement).click();
       TestBed.tick();
       httpTestingController
         .expectOne(calendarPath)

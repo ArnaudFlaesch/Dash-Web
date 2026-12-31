@@ -6,7 +6,8 @@ import { By } from "@angular/platform-browser";
 import { vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { getElement } from "@testing/dom";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { AirparifMap } from "@widgets/airparif-widget/airparif-map/airparif-map";
 import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { Widget } from "@widgets/widget/widget";
@@ -62,16 +63,6 @@ describe("AirparifWidget", () => {
   let element: HTMLElement;
   let httpTestingController: HttpTestingController;
 
-  beforeAll(() => {
-    if (!window.ResizeObserver) {
-      window.ResizeObserver = class ResizeObserver {
-        public observe = vi.fn();
-        public unobserve = vi.fn();
-        public disconnect = vi.fn();
-      };
-    }
-  });
-
   /** Creates the widget with its saved configuration, which loads the forecast if it is valid. */
   async function createWidget(data?: Record<string, unknown>): Promise<void> {
     await TestBed.configureTestingModule({
@@ -99,14 +90,14 @@ describe("AirparifWidget", () => {
   }
 
   async function typeInInput(selector: string, value: string): Promise<void> {
-    const input = element.querySelector<HTMLInputElement>(selector)!;
+    const input = getElement(element, selector, HTMLInputElement);
     input.value = value;
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
   }
 
   function getValidateButton(): HTMLButtonElement {
-    return element.querySelector<HTMLButtonElement>(".validate-button")!;
+    return getElement(element, ".validate-button", HTMLButtonElement);
   }
 
   /** Answers the requests of the forecast and of the colors of the indices. */
@@ -125,13 +116,13 @@ describe("AirparifWidget", () => {
     await fixture.whenStable();
 
     expect(element.querySelector("#airparif-api-key-label")?.textContent).toContain("Clé d'API");
-    expect(element.querySelector<HTMLInputElement>("#airparif-api-key")!.placeholder).toEqual(
+    expect(getElement(element, "#airparif-api-key", HTMLInputElement).placeholder).toBe(
       "Saisissez la clé d'API Airparif"
     );
     expect(element.querySelector("#commune-insee-code-label")?.textContent).toContain(
       "Code commune"
     );
-    expect(element.querySelector<HTMLInputElement>("#commune-insee-code")!.placeholder).toEqual(
+    expect(getElement(element, "#commune-insee-code", HTMLInputElement).placeholder).toBe(
       "Saisissez le code commune"
     );
     expect(element.querySelector("mat-hint")?.textContent).toContain(
@@ -185,7 +176,9 @@ describe("AirparifWidget", () => {
     expect(element.querySelector("#commune-insee-code")).not.toBeNull();
     expect(element.querySelector("dash-airparif-map")).toBeNull();
 
-    fixture.debugElement.query(By.directive(Widget)).componentInstance.refreshWidgetAction.emit();
+    (
+      fixture.debugElement.query(By.directive(Widget)).componentInstance as Widget
+    ).refreshWidgetAction.emit();
     TestBed.tick();
     httpTestingController.expectNone(() => true);
   });
@@ -195,7 +188,7 @@ describe("AirparifWidget", () => {
     // Loading
     expect(element.querySelector("#map-loading")).not.toBeNull();
     expect(element.querySelector("#airparif-today-chip")).toBeNull();
-    const titleLink = element.querySelector<HTMLAnchorElement>(".widget-header a")!;
+    const titleLink = getElement(element, ".widget-header a", HTMLAnchorElement);
     expect(titleLink.getAttribute("href")).toEqual(AIRPARIF_WEBSITE_URL);
     expect(titleLink.textContent).toContain("Airparif");
 
@@ -205,13 +198,13 @@ describe("AirparifWidget", () => {
     );
 
     expect(element.querySelector("#map-loading")).toBeNull();
-    const todayChip = element.querySelector<HTMLButtonElement>("#airparif-today-chip")!;
+    const todayChip = getElement(element, "#airparif-today-chip", HTMLButtonElement);
     expect(todayChip.textContent).toContain("Très mauvais");
-    expect(element.querySelector("#airparif-today-dot")?.className).toEqual("indice-tres-mauvais");
+    expect(element.querySelector("#airparif-today-dot")?.className).toBe("indice-tres-mauvais");
     expect(element.querySelector("#global-indice-value")?.textContent).toContain("Très mauvais");
 
     // The chip opens the sidebar of the map, with the details of the forecast
-    const sidebar = element.querySelector<HTMLElement>("#sidebar")!;
+    const sidebar = getElement(element, "#sidebar", HTMLElement);
     expect(sidebar.classList).toContain("collapsed");
     todayChip.click();
     expect(sidebar.classList).not.toContain("collapsed");
@@ -232,28 +225,28 @@ describe("AirparifWidget", () => {
     await createWidget(widgetData);
     await flushForecast();
 
-    element.querySelector<HTMLButtonElement>(".edit-button")!.click();
+    getElement(element, ".edit-button", HTMLButtonElement).click();
     await fixture.whenStable();
     await typeInInput("#commune-insee-code", "69123");
-    element.querySelector<HTMLButtonElement>(".cancel-button")!.click();
+    getElement(element, ".cancel-button", HTMLButtonElement).click();
     await fixture.whenStable();
     expect(element.querySelector(".widget-read-mode")).not.toBeNull();
 
     // The forecast of the saved commune is reloaded on refresh
-    element.querySelector<HTMLButtonElement>(".refresh-button")!.click();
+    getElement(element, ".refresh-button", HTMLButtonElement).click();
     TestBed.tick();
     await flushForecast();
 
-    element.querySelector<HTMLButtonElement>(".edit-button")!.click();
+    getElement(element, ".edit-button", HTMLButtonElement).click();
     await fixture.whenStable();
-    expect(element.querySelector<HTMLInputElement>("#commune-insee-code")?.value).toEqual("75112");
+    expect(element.querySelector<HTMLInputElement>("#commune-insee-code")?.value).toBe("75112");
   });
 
   it("should reload the forecast of the same commune on refresh", async () => {
     await createWidget(widgetData);
     await flushForecast();
 
-    element.querySelector<HTMLButtonElement>(".refresh-button")!.click();
+    getElement(element, ".refresh-button", HTMLButtonElement).click();
     TestBed.tick();
     await flushForecast([{ ...forecastData[0], indice: "BON" }]);
 
@@ -268,8 +261,10 @@ describe("AirparifWidget", () => {
     await createWidget(widgetData);
     await flushForecast();
 
-    const todayChip = element.querySelector<HTMLButtonElement>("#airparif-today-chip")!;
-    expect(() => todayChip.click()).not.toThrow();
+    const todayChip = getElement(element, "#airparif-today-chip", HTMLButtonElement);
+    expect(() => {
+      todayChip.click();
+    }).not.toThrow();
     expect(element.querySelector("#sidebar")).toBeNull();
   });
 

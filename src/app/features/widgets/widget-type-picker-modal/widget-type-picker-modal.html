@@ -7,6 +7,7 @@
         [id]="widgetType.id"
         [mat-dialog-close]="widgetType.type"
         class="widget-type-tile tile column items-center justify-center gap-sm"
+        type="button"
       >
         <mat-icon class="accent-text">{{ widgetType.icon }}</mat-icon>
         <span>{{ widgetType.label }}</span>
@@ -16,5 +17,5 @@
 </mat-dialog-content>
 
 <mat-dialog-actions>
-  <button mat-button mat-dialog-close>{{ labels.close }}</button>
+  <button mat-button mat-dialog-close type="button">{{ labels.close }}</button>
 </mat-dialog-actions>

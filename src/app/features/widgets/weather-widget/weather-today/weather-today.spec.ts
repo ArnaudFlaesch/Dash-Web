@@ -18,13 +18,13 @@ describe("WeatherToday", () => {
     await fixture.whenStable();
 
     const icon = element.querySelector<HTMLImageElement>(".current-weather-icon");
-    expect(icon?.src).toEqual("https://openweathermap.org/img/wn/01d@2x.png");
-    expect(icon?.alt).toEqual("ciel dégagé");
-    expect(element.querySelector(".current-temperature-container > div")?.textContent).toEqual(
+    expect(icon?.src).toBe("https://openweathermap.org/img/wn/01d@2x.png");
+    expect(icon?.alt).toBe("ciel dégagé");
+    expect(element.querySelector(".current-temperature-container > div")?.textContent).toBe(
       "Ciel dégagé"
     );
     const temperature = new DecimalPipe(TestBed.inject(LOCALE_ID)).transform(7.57, "1.0-1");
-    expect(element.querySelector(".temperature")?.textContent?.trim()).toEqual(`${temperature} °C`);
+    expect(element.querySelector(".temperature")?.textContent.trim()).toBe(`${temperature} °C`);
   });
 
   it("Should display the times in the timezone of the city", async () => {
@@ -42,7 +42,7 @@ describe("WeatherToday", () => {
     // New York is in UTC-5: sunrise at 06:23:08 UTC is 01:23:08 there
     fixture.componentRef.setInput("weather", { ...weatherData, timezone: -18000 });
     await fixture.whenStable();
-    expect(element.querySelector(".time-container > div")?.textContent).toEqual("01:23:08");
+    expect(element.querySelector(".time-container > div")?.textContent).toBe("01:23:08");
   });
 
   it("Should display nothing without weather description", async () => {

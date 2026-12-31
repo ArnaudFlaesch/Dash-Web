@@ -4,6 +4,7 @@
   [matTooltip]="labels.notifications"
   id="display-notifications-button"
   mat-icon-button
+  type="button"
 >
   <mat-icon
     [matBadgeHidden]="!unreadNotificationsForBadge()"
@@ -24,6 +25,7 @@
       [matTooltip]="labels.markAllAsRead"
       id="mark-all-notifications-as-read-button"
       mat-icon-button
+      type="button"
     >
       <mat-icon>check</mat-icon>
     </button>
@@ -47,6 +49,7 @@
           [attr.aria-label]="labels.markAsRead"
           class="mark-notification-as-read-button"
           mat-icon-button
+          type="button"
         >
           <mat-icon>check</mat-icon>
         </button>

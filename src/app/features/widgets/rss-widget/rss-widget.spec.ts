@@ -5,6 +5,7 @@ import { By } from "@angular/platform-browser";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { getElement, queryElement } from "@testing/dom";
 import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { RssWidget } from "./rss-widget";
 
@@ -65,10 +66,6 @@ describe("RssWidget", () => {
     httpTestingController.verify();
   });
 
-  function query<T extends HTMLElement = HTMLElement>(selector: string): T | null {
-    return element.querySelector<T>(selector);
-  }
-
   function spyOnHandleError(): Mock {
     return vi
       .spyOn(TestBed.inject(ErrorHandlerService), "handleError")
@@ -82,25 +79,25 @@ describe("RssWidget", () => {
     });
 
     it("Should not load the feed while the url is missing", async () => {
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(true);
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(true);
       // Even if the widget asks for a refresh
       fixture.debugElement.query(By.css("dash-widget")).triggerEventHandler("refreshWidgetAction");
       await fixture.whenStable();
 
       httpTestingController.expectNone(() => true);
-      expect(query(".rss-widget-body")).toBeNull();
+      expect(queryElement(element, ".rss-widget-body")).toBeNull();
     });
 
     it("Should save the url typed in edit mode and load the feed", async () => {
-      const input = query<HTMLInputElement>("#rss-feed-url")!;
-      expect(input.placeholder).toEqual("Saisissez l'URL du flux RSS");
-      expect(query("mat-label")?.textContent).toEqual("URL");
+      const input = getElement(element, "#rss-feed-url", HTMLInputElement);
+      expect(input.placeholder).toBe("Saisissez l'URL du flux RSS");
+      expect(queryElement(element, "mat-label")?.textContent).toBe("URL");
 
       input.value = urlFeed;
       input.dispatchEvent(new Event("input"));
       await fixture.whenStable();
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(false);
-      query(".validate-button")?.click();
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(false);
+      getElement(element, ".validate-button", HTMLElement).click();
       const saveRequest = httpTestingController.expectOne(updateWidgetPath);
       expect(saveRequest.request.body).toEqual({ data: { url: urlFeed } });
       saveRequest.flush({});
@@ -109,7 +106,9 @@ describe("RssWidget", () => {
 
       httpTestingController.expectOne(rssFeedPath).flush({ channel });
       await fixture.whenStable();
-      expect(query(".rss-widget-description")?.textContent).toEqual(channel.description);
+      expect(queryElement(element, ".rss-widget-description")?.textContent).toEqual(
+        channel.description
+      );
     });
   });
 
@@ -138,66 +137,78 @@ describe("RssWidget", () => {
     }
 
     function markAllFeedAsRead(): void {
-      query(".mark-all-articles-as-read-button")?.click();
+      getElement(element, ".mark-all-articles-as-read-button", HTMLElement).click();
       // Not whenStable: a pending request of the feed would keep the fixture unstable
       TestBed.tick();
     }
 
     it("Should display a spinner, then the feed", async () => {
-      expect(query("mat-spinner")).toBeTruthy();
+      expect(queryElement(element, "mat-spinner")).toBeTruthy();
       await loadFeed();
 
-      expect(query("mat-spinner")).toBeNull();
-      const logo = query<HTMLImageElement>(".rss-widget-header");
-      expect(logo?.src).toEqual(channel.image.url);
-      expect(logo?.alt).toEqual("logo");
-      expect(query(".widget-header a")?.getAttribute("href")).toEqual(channel.image.link);
-      expect(query(".widget-header .rss-title")?.textContent).toEqual(channel.title);
-      expect(query(".rss-widget-description")?.textContent).toEqual(channel.description);
+      expect(queryElement(element, "mat-spinner")).toBeNull();
+      const logo = getElement(element, ".rss-widget-header", HTMLImageElement);
+      expect(logo.src).toEqual(channel.image.url);
+      expect(logo.alt).toBe("logo");
+      expect(queryElement(element, ".widget-header a")?.getAttribute("href")).toEqual(
+        channel.image.link
+      );
+      expect(queryElement(element, ".widget-header .rss-title")?.textContent).toEqual(
+        channel.title
+      );
+      expect(queryElement(element, ".rss-widget-description")?.textContent).toEqual(
+        channel.description
+      );
       expect(getArticleTitles()).toHaveLength(2);
       expect(getReadStates()).toEqual([true, false]);
     });
 
     it("Should display the default icon when the logo can't be loaded", async () => {
       await loadFeed();
-      query(".rss-widget-header")?.dispatchEvent(new Event("error"));
+      queryElement(element, ".rss-widget-header")?.dispatchEvent(new Event("error"));
       await fixture.whenStable();
-      expect(query(".rss-widget-header")).toBeNull();
-      expect(query(".widget-header mat-icon")?.textContent).toEqual("rss_feed");
+      expect(queryElement(element, ".rss-widget-header")).toBeNull();
+      expect(queryElement(element, ".widget-header mat-icon")?.textContent).toBe("rss_feed");
 
       // The logo is tried again on the next refresh, the url of the feed may have changed
-      query(".refresh-button")?.click();
+      getElement(element, ".refresh-button", HTMLElement).click();
       TestBed.tick();
       await loadFeed();
-      expect(query<HTMLImageElement>(".rss-widget-header")?.src).toEqual(channel.image.url);
+      expect(getElement(element, ".rss-widget-header", HTMLImageElement).src).toEqual(
+        channel.image.url
+      );
     });
 
     it("Should label the button marking all the feed as read", async () => {
       await loadFeed();
-      expect(query(".mark-all-articles-as-read-button")?.getAttribute("aria-label")).toEqual(
-        "Marquer tout le flux comme lu"
-      );
+      expect(
+        queryElement(element, ".mark-all-articles-as-read-button")?.getAttribute("aria-label")
+      ).toBe("Marquer tout le flux comme lu");
     });
 
     it("Should display the title without link and the default icon of a feed without image", async () => {
       await loadFeed({ channel: { ...channel, image: undefined } });
-      expect(query(".rss-widget-header")).toBeNull();
-      expect(query(".widget-header mat-icon")?.textContent).toEqual("rss_feed");
-      expect(query(".widget-header a")).toBeNull();
-      expect(query(".widget-header .rss-title")?.textContent).toEqual(channel.title);
+      expect(queryElement(element, ".rss-widget-header")).toBeNull();
+      expect(queryElement(element, ".widget-header mat-icon")?.textContent).toBe("rss_feed");
+      expect(queryElement(element, ".widget-header a")).toBeNull();
+      expect(queryElement(element, ".widget-header .rss-title")?.textContent).toEqual(
+        channel.title
+      );
     });
 
     it("Should display an empty feed for a response without channel", async () => {
       await loadFeed({});
-      expect(query("mat-spinner")).toBeNull();
-      expect(query(".rss-title")).toBeNull();
-      expect(query(".rss-widget-description")?.textContent).toEqual("");
+      expect(queryElement(element, "mat-spinner")).toBeNull();
+      expect(queryElement(element, ".rss-title")).toBeNull();
+      expect(queryElement(element, ".rss-widget-description")?.textContent).toBe("");
       expect(getArticleTitles()).toHaveLength(0);
     });
 
     it("Should display an empty feed for a channel without articles", async () => {
       await loadFeed({ channel: { ...channel, item: undefined } });
-      expect(query(".widget-header .rss-title")?.textContent).toEqual(channel.title);
+      expect(queryElement(element, ".widget-header .rss-title")?.textContent).toEqual(
+        channel.title
+      );
       expect(getArticleTitles()).toHaveLength(0);
 
       // The feed is loaded but empty: marking it all as read saves no read article
@@ -222,11 +233,9 @@ describe("RssWidget", () => {
 
       markAllFeedAsRead();
       const request = httpTestingController.expectOne(updateWidgetPath);
-      expect(request.request.body.data.readArticlesGuids).toEqual([
-        "42",
-        JSON.stringify({ isPermaLink: "false" }),
-        ""
-      ]);
+      expect(request.request.body).toMatchObject({
+        data: { readArticlesGuids: ["42", JSON.stringify({ isPermaLink: "false" }), ""] }
+      });
       request.flush({});
     });
 
@@ -247,7 +256,9 @@ describe("RssWidget", () => {
       // Displayed as read before the answer of the backend
       expect(getReadStates()).toEqual([true, false]);
       const request = httpTestingController.expectOne(updateWidgetPath);
-      expect(request.request.body.data.readArticlesGuids).toEqual([articleUrl, "guid-1"]);
+      expect(request.request.body).toMatchObject({
+        data: { readArticlesGuids: [articleUrl, "guid-1"] }
+      });
       request.flush({
         data: { readArticlesGuids: [{ isPermaLink: "true", "": articleUrl }, articleUrl] }
       });
@@ -257,7 +268,9 @@ describe("RssWidget", () => {
       // The saved guids are converted to strings, without duplicates
       await openArticle(1);
       const secondRequest = httpTestingController.expectOne(updateWidgetPath);
-      expect(secondRequest.request.body.data.readArticlesGuids).toEqual(["guid-2", articleUrl]);
+      expect(secondRequest.request.body).toMatchObject({
+        data: { readArticlesGuids: ["guid-2", articleUrl] }
+      });
       secondRequest.flush({});
     });
 
@@ -266,7 +279,7 @@ describe("RssWidget", () => {
       await openArticle(1);
 
       const request = httpTestingController.expectOne(updateWidgetPath);
-      expect(request.request.method).toEqual("PATCH");
+      expect(request.request.method).toBe("PATCH");
       expect(request.request.body).toEqual({
         data: { url: urlFeed, readArticlesGuids: ["guid-2", "guid-1"] }
       });
@@ -295,7 +308,7 @@ describe("RssWidget", () => {
       });
       request.flush({ data: { url: urlFeed, readArticlesGuids: ["guid-1", "guid-2"] } });
       await fixture.whenStable();
-      expect(query("mat-spinner")).toBeNull();
+      expect(queryElement(element, "mat-spinner")).toBeNull();
       expect(getReadStates()).toEqual([true, true]);
     });
 
@@ -311,20 +324,20 @@ describe("RssWidget", () => {
     it("Should restore the read articles and display an error when they can't be saved", async () => {
       const handleErrorSpy = spyOnHandleError();
       await loadFeed();
-      query(".mark-all-articles-as-read-button")?.click();
+      getElement(element, ".mark-all-articles-as-read-button", HTMLElement).click();
       httpTestingController
         .expectOne(updateWidgetPath)
         .flush(null, { status: 500, statusText: "Server error" });
       await fixture.whenStable();
 
       expect(handleErrorSpy).toHaveBeenCalledWith(expect.anything(), ERROR_MARKING_FEED_AS_READ);
-      expect(query("mat-spinner")).toBeNull();
+      expect(queryElement(element, "mat-spinner")).toBeNull();
       expect(getReadStates()).toEqual([true, false]);
     });
 
     it("Should reload the feed when the widget is refreshed", async () => {
       await loadFeed();
-      query(".refresh-button")?.click();
+      getElement(element, ".refresh-button", HTMLElement).click();
       TestBed.tick();
       await loadFeed({ channel: { ...channel, item: [channel.item[0]] } });
       expect(getArticleTitles()).toHaveLength(1);
@@ -338,7 +351,7 @@ describe("RssWidget", () => {
       await fixture.whenStable();
 
       expect(handleErrorSpy).toHaveBeenCalledWith(expect.anything(), ERROR_GETTING_RSS_FEED);
-      expect(query(".rss-title")).toBeNull();
+      expect(queryElement(element, ".rss-title")).toBeNull();
       expect(getArticleTitles()).toHaveLength(0);
 
       // Without a loaded feed, the read articles are kept
@@ -353,25 +366,25 @@ describe("RssWidget", () => {
     httpTestingController.expectOne(rssFeedPath).flush({ channel });
     await fixture.whenStable();
     const openEdition = async (): Promise<void> => {
-      element.querySelector<HTMLElement>(".edit-button")!.click();
+      getElement(element, ".edit-button", HTMLElement).click();
       await fixture.whenStable();
     };
     await openEdition();
-    const input = element.querySelector<HTMLInputElement>("#rss-feed-url")!;
+    const input = getElement(element, "#rss-feed-url", HTMLInputElement);
     input.value = "https://other.feed/rss";
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
 
-    element.querySelector<HTMLElement>(".cancel-button")!.click();
+    getElement(element, ".cancel-button", HTMLElement).click();
     await fixture.whenStable();
     await openEdition();
-    expect(element.querySelector<HTMLInputElement>("#rss-feed-url")!.value).toEqual(urlFeed);
+    expect(getElement(element, "#rss-feed-url", HTMLInputElement).value).toEqual(urlFeed);
   });
 
   it("Should keep the edited configuration when the edition of a never saved widget is cancelled", async () => {
     createComponent(undefined);
     await fixture.whenStable();
-    const input = element.querySelector<HTMLInputElement>("#rss-feed-url")!;
+    const input = getElement(element, "#rss-feed-url", HTMLInputElement);
     input.value = "https://other.feed/rss";
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
@@ -379,7 +392,7 @@ describe("RssWidget", () => {
     // A never saved widget has no cancel button, the edition can only be cancelled by the widget
     fixture.debugElement.query(By.css("dash-widget")).triggerEventHandler("editionCancelled");
     await fixture.whenStable();
-    expect(element.querySelector<HTMLInputElement>("#rss-feed-url")!.value).toEqual(
+    expect(getElement(element, "#rss-feed-url", HTMLInputElement).value).toBe(
       "https://other.feed/rss"
     );
   });

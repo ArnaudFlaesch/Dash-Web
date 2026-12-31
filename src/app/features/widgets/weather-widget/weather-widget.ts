@@ -17,7 +17,9 @@ import { WeatherService } from "./weather-service";
 })
 export class WeatherWidget {
   public readonly config = signal({ city: injectWidgetData("city", "") });
-  public readonly configForm = form(this.config, (path) => requiredText(path.city));
+  public readonly configForm = form(this.config, (path) => {
+    requiredText(path.city);
+  });
   public readonly isFormValid = computed(() => this.configForm().valid());
   public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
   protected readonly labels = {

@@ -5,7 +5,7 @@ import { addDays, subDays } from "date-fns";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { Activity, Athlete, TokenData } from "./strava";
 import { StravaService } from "./strava-service";
 
@@ -44,9 +44,9 @@ describe("StravaService", () => {
 
   /** Removes the stored token, as before a login. */
   function clearToken(): void {
-    [stravaTokenKey, stravaRefreshTokenKey, stravaTokenExpirationDateKey].forEach((key) =>
-      localStorage.removeItem(key)
-    );
+    [stravaTokenKey, stravaRefreshTokenKey, stravaTokenExpirationDateKey].forEach((key) => {
+      localStorage.removeItem(key);
+    });
   }
 
   /** Activity started at this date, named after it. */
@@ -121,8 +121,8 @@ describe("StravaService", () => {
     request.flush(tokenData);
     await settle();
 
-    expect(localStorage.getItem(stravaTokenKey)).toEqual("NEW_TOKEN");
-    expect(localStorage.getItem(stravaRefreshTokenKey)).toEqual("NEW_REFRESH_TOKEN");
+    expect(localStorage.getItem(stravaTokenKey)).toBe("NEW_TOKEN");
+    expect(localStorage.getItem(stravaRefreshTokenKey)).toBe("NEW_REFRESH_TOKEN");
     expect(localStorage.getItem(stravaTokenExpirationDateKey)).toEqual(tokenData.expiresAt);
     expect(store.athlete()).toEqual(athlete);
     httpTestingController.expectOne(activitiesUrl(1, "NEW_TOKEN")).flush([]);
@@ -135,7 +135,7 @@ describe("StravaService", () => {
     expect(request.request.body).toEqual({ apiCode: "API_CODE" });
     request.flush(tokenData);
     expect(await connected).toBe(true);
-    expect(localStorage.getItem(stravaTokenKey)).toEqual("NEW_TOKEN");
+    expect(localStorage.getItem(stravaTokenKey)).toBe("NEW_TOKEN");
     httpTestingController
       .expectOne(`${environment.backend_url}/strava/athlete?token=NEW_TOKEN`)
       .flush(athlete);
@@ -168,19 +168,19 @@ describe("StravaService", () => {
 
     // No more recent page than the first one
     store.showMoreRecentActivities();
-    expect(store.pageNumber()).toEqual(1);
+    expect(store.pageNumber()).toBe(1);
 
     store.showOlderActivities();
-    expect(store.pageNumber()).toEqual(2);
+    expect(store.pageNumber()).toBe(2);
     TestBed.tick();
     httpTestingController.expectOne(activitiesUrl(2)).flush([]);
     await settle();
 
     // No older page after an incomplete one
     store.showOlderActivities();
-    expect(store.pageNumber()).toEqual(2);
+    expect(store.pageNumber()).toBe(2);
     store.showMoreRecentActivities();
-    expect(store.pageNumber()).toEqual(1);
+    expect(store.pageNumber()).toBe(1);
     TestBed.tick();
     httpTestingController.expectOne(activitiesUrl(1)).flush(fullPage);
   });

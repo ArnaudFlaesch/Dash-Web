@@ -23,7 +23,7 @@
             <span class="muted-text" id="sidebar-date">{{ forecast.date | date: "EEEE d MMMM" }}</span>
           }
         </div>
-        <button [attr.aria-label]="labels.close" class="sidebar-close">
+        <button [attr.aria-label]="labels.close" class="sidebar-close" type="button">
           <mat-icon>close</mat-icon>
         </button>
       </div>
@@ -37,6 +37,7 @@
               [class.active]="isForecastModeToday()"
               class="forecast-select-button row items-center justify-center gap-xs"
               role="tab"
+              type="button"
             >
               <span [class]="getIndiceClass(airParifForecast()[0].indice)" class="indice-dot"></span>
               {{ labels.today }}
@@ -48,6 +49,7 @@
                 [class.active]="isForecastModeTomorrow()"
                 class="forecast-select-button row items-center justify-center gap-xs"
                 role="tab"
+                type="button"
               >
                 <span [class]="getIndiceClass(tomorrowForecast.indice)" class="indice-dot"></span>
                 {{ labels.tomorrow }}

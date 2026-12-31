@@ -2,7 +2,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { computed, inject, Service, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { isAfter } from "date-fns";
-import { catchError, finalize, map, of } from "rxjs";
+import { finalize, map } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { settleRequest } from "@shared/http/settle-request";
 import { Activity, Athlete, TokenData } from "./strava";
@@ -44,10 +44,7 @@ export class StravaService {
             this.byMostRecentActivity(activityA, activityB)
           )
         ),
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingActivities);
-          return of([]);
-        })
+        this.errorHandlerService.catchError(this.ERROR_MESSAGES.gettingActivities, [])
       ),
     defaultValue: [] as Activity[]
   });
@@ -116,11 +113,18 @@ export class StravaService {
     this.isAthleteLoaded.set(false);
     this.stravaApi
       .getAthleteData(token)
-      .pipe(finalize(() => this.isAthleteLoaded.set(true)))
+      .pipe(
+        finalize(() => {
+          this.isAthleteLoaded.set(true);
+        })
+      )
       .subscribe({
-        next: (response) => this.athleteState.set(response),
-        error: (error: HttpErrorResponse) =>
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingAthleteData)
+        next: (response) => {
+          this.athleteState.set(response);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingAthleteData);
+        }
       });
   }
 
@@ -128,14 +132,19 @@ export class StravaService {
     this.isAthleteLoaded.set(false);
     this.stravaApi
       .getRefreshToken(refreshToken)
-      .pipe(finalize(() => this.isAthleteLoaded.set(true)))
+      .pipe(
+        finalize(() => {
+          this.isAthleteLoaded.set(true);
+        })
+      )
       .subscribe({
         next: (response: TokenData) => {
           this.storeTokenData(response);
           this.athleteState.set(response.athlete);
         },
-        error: (error: HttpErrorResponse) =>
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.noRefreshToken)
+        error: (error: HttpErrorResponse) => {
+          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.noRefreshToken);
+        }
       });
   }
 

@@ -21,7 +21,7 @@
       </div>
 
       <div class="strava-chart chart-container" id="strava-statistics">
-        <canvas [data]="activitiesChartData()" [options]="chartOptions" [type]="'bar'" baseChart></canvas>
+        <canvas [data]="activitiesChartData()" [options]="chartOptions" type="bar" baseChart></canvas>
       </div>
 
       <div id="strava-activities-container">
@@ -34,6 +34,7 @@
           [disabled]="pageNumber() <= 1"
           [matTooltip]="labels.moreRecentActivities"
           mat-button
+          type="button"
         >
           <mat-icon>chevron_left</mat-icon>
           {{ labels.moreRecent }}
@@ -45,6 +46,7 @@
           [matTooltip]="labels.olderActivities"
           class="older-activities-button"
           mat-button
+          type="button"
         >
           {{ labels.older }}
           <mat-icon>chevron_right</mat-icon>
@@ -63,7 +65,7 @@
       <mat-icon>directions_run</mat-icon>
     </span>
     <p class="muted-text">{{ labels.connectStravaAccount }}</p>
-    <button (click)="loginRequested.emit()" id="login-to-strava-button" mat-flat-button>
+    <button (click)="loginRequested.emit()" id="login-to-strava-button" mat-flat-button type="button">
       <mat-icon>link</mat-icon>
       {{ labels.loginToStrava }}
     </button>

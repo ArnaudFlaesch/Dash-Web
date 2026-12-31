@@ -41,7 +41,7 @@
       @case (WorkoutWidgetView.EDIT_WORKOUT_SESSION_VIEW) {
         @if (currentWorkoutSessionToEdit(); as currentWorkoutSessionToEdit) {
           <div class="workout-view column gap-sm">
-            <button (click)="backToWorkoutSessionsList()" class="workout-back-button" mat-button>
+            <button (click)="backToWorkoutSessionsList()" class="workout-back-button" mat-button type="button">
               <mat-icon>arrow_back</mat-icon>
               {{ labels.sessions }}
             </button>

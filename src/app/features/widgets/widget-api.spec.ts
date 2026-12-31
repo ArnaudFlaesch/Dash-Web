@@ -35,7 +35,7 @@ describe("WidgetApi", () => {
     let widgets: WidgetConfig[] = [];
     widgetApi.getWidgets(1).subscribe((response) => (widgets = response));
     const request = httpTestingController.expectOne(`${widgetUrl}?tabId=1`);
-    expect(request.request.method).toEqual("GET");
+    expect(request.request.method).toBe("GET");
     request.flush([widget]);
     expect(widgets).toEqual([widget]);
   });
@@ -43,7 +43,7 @@ describe("WidgetApi", () => {
   it("Should add a widget to a tab", () => {
     widgetApi.addWidget(WidgetType.WEATHER, 2).subscribe();
     const request = httpTestingController.expectOne(widgetUrl);
-    expect(request.request.method).toEqual("POST");
+    expect(request.request.method).toBe("POST");
     expect(request.request.body).toEqual({ type: WidgetType.WEATHER, tabId: 2 });
     request.flush(widget);
   });
@@ -51,7 +51,7 @@ describe("WidgetApi", () => {
   it("Should update the data of a widget", () => {
     widgetApi.updateWidgetData(1, { url: "other.rss.xml" }).subscribe();
     const request = httpTestingController.expectOne(`${widgetUrl}/1`);
-    expect(request.request.method).toEqual("PATCH");
+    expect(request.request.method).toBe("PATCH");
     expect(request.request.body).toEqual({ data: { url: "other.rss.xml" } });
     request.flush(widget);
   });
@@ -59,7 +59,7 @@ describe("WidgetApi", () => {
   it("Should update the order of the widgets", () => {
     widgetApi.updateWidgetsOrder([widget]).subscribe();
     const request = httpTestingController.expectOne(widgetUrl);
-    expect(request.request.method).toEqual("PATCH");
+    expect(request.request.method).toBe("PATCH");
     expect(request.request.body).toEqual([widget]);
     request.flush([widget]);
   });
@@ -67,7 +67,7 @@ describe("WidgetApi", () => {
   it("Should delete a widget", () => {
     widgetApi.deleteWidget(1).subscribe();
     const request = httpTestingController.expectOne(`${widgetUrl}/1`);
-    expect(request.request.method).toEqual("DELETE");
+    expect(request.request.method).toBe("DELETE");
     request.flush(null);
   });
 });

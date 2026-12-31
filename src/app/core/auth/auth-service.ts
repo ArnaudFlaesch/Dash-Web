@@ -2,7 +2,7 @@ import { HttpClient } from "@angular/common/http";
 import { computed, inject, Service, signal } from "@angular/core";
 import { Observable, tap } from "rxjs";
 import { environment } from "@environments/environment";
-import { Jwt } from "./jwt";
+import { JwtPayload } from "./jwt-payload";
 import { Role } from "./role";
 import { User } from "./user";
 
@@ -53,13 +53,13 @@ export class AuthService {
   }
 
   /** Reads the payload of a JWT, without verifying it. Throws if the token is malformed. */
-  private decodeJwtPayload(token: string): Jwt {
+  private decodeJwtPayload(token: string): JwtPayload {
     const payload = token.split(".")[1];
     if (!payload) {
       throw new Error("Invalid token");
     }
     // The payload is encoded in base64url
-    return JSON.parse(atob(payload.replaceAll("-", "+").replaceAll("_", "/"))) as Jwt;
+    return JSON.parse(atob(payload.replaceAll("-", "+").replaceAll("_", "/"))) as JwtPayload;
   }
 
   /** User saved in the storage, null when there is none or when the entry is corrupted. */

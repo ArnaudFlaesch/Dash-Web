@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { vi } from "vitest";
+import { getElement } from "@testing/dom";
 import { WIDGET_ID } from "@widgets/widget-tokens";
 import { EcowattWidget } from "./ecowatt-widget";
 
@@ -18,6 +20,10 @@ describe("EcowattWidget", () => {
     element = fixture.nativeElement as HTMLElement;
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   function getIframe(): HTMLIFrameElement | null {
     return element.querySelector<HTMLIFrameElement>("iframe");
   }
@@ -25,10 +31,10 @@ describe("EcowattWidget", () => {
   it("Should display the Ecowatt iframe in read mode", async () => {
     await fixture.whenStable();
     expect(element.querySelector(".widget-read-mode")).toBeTruthy();
-    expect(element.querySelector(".ecowatt-widget-header")?.textContent).toEqual("Ecowatt");
+    expect(element.querySelector(".ecowatt-widget-header")?.textContent).toBe("Ecowatt");
     expect(element.querySelector(".edit-button")).toBeNull();
     expect(getIframe()?.src).toEqual(ECOWATT_IFRAME_URL);
-    expect(getIframe()?.title).toEqual("Prévisions Ecowatt");
+    expect(getIframe()?.title).toBe("Prévisions Ecowatt");
     // Sized by its style, not by attributes
     expect(getIframe()?.classList).toContain("ecowatt-iframe");
     expect(getIframe()?.hasAttribute("width")).toBe(false);
@@ -37,22 +43,14 @@ describe("EcowattWidget", () => {
 
   it("Should reload the iframe when the widget is refreshed", async () => {
     await fixture.whenStable();
-    const iframe = getIframe()!;
-    let srcAssignments = 0;
-    const srcDescriptor = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "src")!;
-    Object.defineProperty(iframe, "src", {
-      configurable: true,
-      get: () => srcDescriptor.get!.call(iframe),
-      set: (value: string) => {
-        srcAssignments++;
-        srcDescriptor.set!.call(iframe, value);
-      }
-    });
+    const iframe = getElement(element, "iframe", HTMLIFrameElement);
+    // Spies on the setter of the src of the iframes, still setting it
+    const srcSetter = vi.spyOn(HTMLIFrameElement.prototype, "src", "set");
 
-    element.querySelector<HTMLButtonElement>(".refresh-button")?.click();
+    getElement(element, ".refresh-button", HTMLButtonElement).click();
     await fixture.whenStable();
 
-    expect(srcAssignments).toEqual(1);
+    expect(srcSetter).toHaveBeenCalledTimes(1);
     expect(iframe.src).toEqual(ECOWATT_IFRAME_URL);
   });
 });

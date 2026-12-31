@@ -115,7 +115,9 @@ export class Home {
       )
       .afterClosed()
       .pipe(filter((type) => type !== undefined))
-      .subscribe((type) => this.homeService.addWidget(type));
+      .subscribe((type) => {
+        this.homeService.addWidget(type);
+      });
   }
 
   public refreshAllWidgets(): void {

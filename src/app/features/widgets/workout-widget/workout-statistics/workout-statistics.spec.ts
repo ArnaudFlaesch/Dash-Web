@@ -18,7 +18,7 @@ describe("WorkoutStatistics", () => {
     await fixture.whenStable();
     chart = fixture.debugElement
       .query(By.css("canvas#workout-statistics"))
-      .injector.get(BaseChartDirective);
+      .injector.get(BaseChartDirective) as BaseChartDirective;
   });
 
   const workoutTypes = [{ id: 1, name: "Abdos" } as WorkoutType, { id: 2, name: "Pompes" }];
@@ -44,7 +44,7 @@ describe("WorkoutStatistics", () => {
   ];
 
   it("Should display a line chart of the reps of each workout type by month", () => {
-    expect(chart.type).toEqual("line");
+    expect(chart.type).toBe("line");
     expect(chart.data).toEqual({
       datasets: [
         { data: [6, 4], label: "Abdos" },

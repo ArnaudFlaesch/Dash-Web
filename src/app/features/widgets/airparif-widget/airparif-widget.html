@@ -22,6 +22,7 @@
         [matTooltip]="labels.seeAirQualityDetails"
         class="tile row items-center gap-xs"
         id="airparif-today-chip"
+        type="button"
       >
         <span [class]="getIndiceClass(todayForecast.indice)" id="airparif-today-dot"></span>
         {{ getIndiceLabel(todayForecast.indice) }}

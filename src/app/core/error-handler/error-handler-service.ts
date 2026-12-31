@@ -2,12 +2,11 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { inject, Service } from "@angular/core";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { Router } from "@angular/router";
+import { catchError, of, OperatorFunction } from "rxjs";
 import { AuthService } from "@core/auth/auth-service";
 
 @Service()
 export class ErrorHandlerService {
-  private readonly ERROR_AUTHENTICATING_USER = "Erreur lors de la connexion de l'utilisateur.";
-
   private readonly ERROR_UNAUTHORIZED =
     "Votre jeton d'authentification n'est plus valide, veuillez vous reconnecter.";
 
@@ -22,33 +21,44 @@ export class ErrorHandlerService {
 
   public handleError(error: HttpErrorResponse, messageToDisplay: string): void {
     switch (error.status) {
-      case 401: {
+      case 401:
         // The rejected token is removed, else it would still be sent until it expires
         this.authService.logout();
         this.router
           .navigate(["login"])
-          .then(() => this.displayErrorMessage(error.message, this.ERROR_UNAUTHORIZED))
-          .catch((navigationError) => console.error(navigationError));
+          .then(() => {
+            this.displayErrorMessage(error.message, this.ERROR_UNAUTHORIZED);
+          })
+          .catch((navigationError: unknown) => {
+            console.error(navigationError);
+          });
         break;
-      }
-      case 403: {
+      case 403:
         this.displayErrorMessage(error.message, this.ERROR_FORBIDDEN);
         break;
-      }
-      default: {
+      default:
         this.displayErrorMessage(error.message, messageToDisplay);
-      }
     }
   }
 
-  public handleLoginError(error: Error): void {
-    this.displayErrorMessage(error.message, this.ERROR_AUTHENTICATING_USER);
+  /** Handles the error and falls back to a default value, so that a resource never ends up in error. */
+  public catchError<T, F>(messageToDisplay: string, fallbackValue: F): OperatorFunction<T, T | F> {
+    return catchError((error: HttpErrorResponse) => {
+      this.handleError(error, messageToDisplay);
+      return of(fallbackValue);
+    });
+  }
+
+  /** Displays the message of a failed login (rejected request, or response without token). */
+  public handleLoginError(error: unknown, messageToDisplay: string): void {
+    this.displayErrorMessage(
+      error instanceof Error || error instanceof HttpErrorResponse ? error.message : String(error),
+      messageToDisplay
+    );
   }
 
   private displayErrorMessage(errorMessage: string, messageToDisplay: string): void {
     console.error(errorMessage);
-    this.snackbar.open(messageToDisplay, undefined, {
-      duration: this.SNACKBAR_DURATION
-    });
+    this.snackbar.open(messageToDisplay, undefined, { duration: this.SNACKBAR_DURATION });
   }
 }

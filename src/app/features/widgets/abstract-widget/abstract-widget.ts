@@ -79,9 +79,12 @@ export abstract class AbstractWidget implements OnInit {
   /** Saves the configuration of the widget, then displays it in read mode. */
   public onValidation(): void {
     this.widgetPersistence.updateWidgetData(this.widgetId, { ...this.widgetData() }).subscribe({
-      next: () => this.onWidgetDataSaved(),
-      error: (error: HttpErrorResponse) =>
-        this.errorHandlerService.handleError(error, this.ERROR_UPDATING_WIDGET_DATA)
+      next: () => {
+        this.onWidgetDataSaved();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.errorHandlerService.handleError(error, this.ERROR_UPDATING_WIDGET_DATA);
+      }
     });
   }
 

@@ -25,7 +25,7 @@ export class TabApi {
     return this.http.patch<Tab[]>(this.baseUrl, tabs);
   }
 
-  public deleteTab(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  public deleteTab(id: number): Observable<null> {
+    return this.http.delete<null>(`${this.baseUrl}/${id}`);
   }
 }

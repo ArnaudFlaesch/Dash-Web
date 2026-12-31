@@ -49,6 +49,8 @@ export class MiniWidgetList {
       )
       .afterClosed()
       .pipe(filter((type) => type !== undefined))
-      .subscribe((type) => this.miniWidgetListService.addMiniWidget(type));
+      .subscribe((type) => {
+        this.miniWidgetListService.addMiniWidget(type);
+      });
   }
 }

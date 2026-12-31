@@ -18,7 +18,9 @@ import { SteamService } from "./steam-service";
 })
 export class SteamWidget {
   public readonly config = signal({ steamUserId: injectWidgetData("steamUserId", "") });
-  public readonly configForm = form(this.config, (path) => requiredText(path.steamUserId));
+  public readonly configForm = form(this.config, (path) => {
+    requiredText(path.steamUserId);
+  });
   // The links to the achievements need the profile of the player
   public readonly isGamesListDisplayed = computed(
     () => !!this.config().steamUserId && !!this.playerData()

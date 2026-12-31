@@ -21,7 +21,9 @@ import { IncidentService } from "./incident-service";
 })
 export class IncidentWidget {
   public readonly config = signal({ incidentName: injectWidgetData("incidentName", "") });
-  public readonly configForm = form(this.config, (path) => requiredText(path.incidentName));
+  public readonly configForm = form(this.config, (path) => {
+    requiredText(path.incidentName);
+  });
   public readonly isFormValid = computed(() => this.configForm().valid());
   public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
   protected readonly labels = {
@@ -59,6 +61,8 @@ export class IncidentWidget {
       })
       .afterClosed()
       .pipe(filter(Boolean))
-      .subscribe(() => this.incidentService.endCurrentStreak());
+      .subscribe(() => {
+        this.incidentService.endCurrentStreak();
+      });
   }
 }

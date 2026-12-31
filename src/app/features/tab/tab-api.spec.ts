@@ -28,7 +28,7 @@ describe("TabApi", () => {
     let tabs: Tab[] = [];
     tabApi.getTabs().subscribe((response) => (tabs = response));
     const request = httpTestingController.expectOne(tabUrl);
-    expect(request.request.method).toEqual("GET");
+    expect(request.request.method).toBe("GET");
     request.flush([tab]);
     expect(tabs).toEqual([tab]);
   });
@@ -36,7 +36,7 @@ describe("TabApi", () => {
   it("Should add a tab", () => {
     tabApi.addTab("Nouvel onglet").subscribe();
     const request = httpTestingController.expectOne(tabUrl);
-    expect(request.request.method).toEqual("POST");
+    expect(request.request.method).toBe("POST");
     expect(request.request.body).toEqual({ label: "Nouvel onglet" });
     request.flush(tab);
   });
@@ -44,7 +44,7 @@ describe("TabApi", () => {
   it("Should update a tab", () => {
     tabApi.updateTab(1, "Météo", 2).subscribe();
     const request = httpTestingController.expectOne(`${tabUrl}/1`);
-    expect(request.request.method).toEqual("PUT");
+    expect(request.request.method).toBe("PUT");
     expect(request.request.body).toEqual({ label: "Météo", tabOrder: 2 });
     request.flush({ id: 1, label: "Météo", tabOrder: 2 });
   });
@@ -52,7 +52,7 @@ describe("TabApi", () => {
   it("Should update all the tabs", () => {
     tabApi.updateTabs([tab]).subscribe();
     const request = httpTestingController.expectOne(tabUrl);
-    expect(request.request.method).toEqual("PATCH");
+    expect(request.request.method).toBe("PATCH");
     expect(request.request.body).toEqual([tab]);
     request.flush([tab]);
   });
@@ -60,7 +60,7 @@ describe("TabApi", () => {
   it("Should delete a tab", () => {
     tabApi.deleteTab(1).subscribe();
     const request = httpTestingController.expectOne(`${tabUrl}/1`);
-    expect(request.request.method).toEqual("DELETE");
+    expect(request.request.method).toBe("DELETE");
     request.flush(null);
   });
 });

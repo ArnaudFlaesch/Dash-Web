@@ -4,7 +4,7 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { WidgetService } from "@widgets/widget-service";
 import { AppNotification, NotificationType } from "./app-notification";
 import { NotificationService } from "./notification-service";
@@ -64,7 +64,7 @@ describe("NotificationService", () => {
   it("Should load the notifications and count the unread ones", async () => {
     await loadNotifications(notifications);
     expect(store.notifications()).toEqual(notifications);
-    expect(store.unreadNotificationsCount()).toEqual(2);
+    expect(store.unreadNotificationsCount()).toBe(2);
   });
 
   it("Should reload the notifications when the widgets are refreshed", async () => {
@@ -81,7 +81,7 @@ describe("NotificationService", () => {
     expect(request.request.body).toEqual({ notificationIds: [3] });
     request.flush([{ ...notifications[2], isRead: true }]);
     expect(store.notifications().map((notification) => notification.id)).toEqual([1, 2, 3]);
-    expect(store.unreadNotificationsCount()).toEqual(1);
+    expect(store.unreadNotificationsCount()).toBe(1);
   });
 
   it("Should only send the unread notifications when all are marked as read", async () => {
@@ -90,7 +90,7 @@ describe("NotificationService", () => {
     const request = httpTestingController.expectOne(`${notificationsUrl}/read`);
     expect(request.request.body).toEqual({ notificationIds: [1, 3] });
     request.flush(null, { status: 500, statusText: "Server error" });
-    expect(store.unreadNotificationsCount()).toEqual(2);
+    expect(store.unreadNotificationsCount()).toBe(2);
     expect(handleErrorSpy).toHaveBeenCalledWith(
       expect.anything(),
       "Erreur lors du traitement de la requête."

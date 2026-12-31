@@ -13,7 +13,7 @@ import {
   subMonths,
   subYears
 } from "date-fns";
-import { catchError, Observable, of } from "rxjs";
+import { Observable } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { toUtcWallClock } from "@shared/dates/timezone";
 import { settleRequest } from "@shared/http/settle-request";
@@ -174,13 +174,15 @@ export class WorkoutService {
   public addWorkoutType(workoutName: string): Promise<boolean> {
     return settleRequest(
       this.workoutApi.addWorkoutType(workoutName),
-      (addedWorkoutType) =>
+      (addedWorkoutType) => {
         this.workoutTypesResource.value.update((oldWorkoutTypes) => [
           ...oldWorkoutTypes,
           addedWorkoutType
-        ]),
-      (error) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.creatingWorkoutType)
+        ]);
+      },
+      (error) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.creatingWorkoutType);
+      }
     );
   }
 
@@ -199,8 +201,9 @@ export class WorkoutService {
         }
         this.editedWorkoutSessionState.set(addedWorkoutSession);
       },
-      (error) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.creatingWorkoutSession)
+      (error) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.creatingWorkoutSession);
+      }
     );
   }
 
@@ -246,11 +249,6 @@ export class WorkoutService {
   }
 
   private handleError<T>(request: Observable<T[]>, errorMessage: string): Observable<T[]> {
-    return request.pipe(
-      catchError((error: HttpErrorResponse) => {
-        this.errorHandlerService.handleError(error, errorMessage);
-        return of([]);
-      })
-    );
+    return request.pipe(this.errorHandlerService.catchError(errorMessage, []));
   }
 }

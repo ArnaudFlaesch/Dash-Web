@@ -18,6 +18,7 @@
       "@environments/*": ["./src/environments/*"],
       "@features/*": ["./src/app/features/*"],
       "@shared/*": ["./src/app/shared/*"],
+      "@testing/*": ["./src/testing/*"],
       "@widgets/*": ["./src/app/features/widgets/*"]
     }
   },

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { vi } from "vitest";
 import { NotificationToDisplay, NotificationType } from "@features/notifications/app-notification";
+import { getElement, queryElement } from "@testing/dom";
 import { NotificationsList } from "./notifications-list";
 
 describe("NotificationsList", () => {
@@ -43,14 +44,10 @@ describe("NotificationsList", () => {
     document.querySelector(".cdk-overlay-container")?.replaceChildren();
   });
 
-  function getElement<T extends HTMLElement>(selector: string): T {
-    return (fixture.nativeElement as HTMLElement).querySelector<T>(selector)!;
-  }
-
   /** Opens the notifications menu, rendered in an overlay. */
   async function openMenu(): Promise<void> {
     await fixture.whenStable();
-    getElement<HTMLButtonElement>("#display-notifications-button").click();
+    getElement(fixture, "#display-notifications-button", HTMLButtonElement).click();
     await fixture.whenStable();
   }
 
@@ -60,18 +57,20 @@ describe("NotificationsList", () => {
 
   it("Should hide the badge when there is no unread notification", async () => {
     await fixture.whenStable();
-    expect(getElement("mat-icon").getAttribute("title")).toEqual("Notifications");
-    expect(getElement("#display-notifications-button").getAttribute("aria-label")).toEqual(
+    expect(getElement(fixture, "mat-icon", HTMLElement).getAttribute("title")).toBe(
       "Notifications"
     );
-    expect(getElement(".mat-badge-hidden")).not.toBeNull();
+    expect(
+      getElement(fixture, "#display-notifications-button", HTMLElement).getAttribute("aria-label")
+    ).toBe("Notifications");
+    expect(queryElement(fixture, ".mat-badge-hidden")).not.toBeNull();
   });
 
   it("Should display the number of unread notifications in the badge", async () => {
     fixture.componentRef.setInput("unreadNotificationsForBadge", 1);
     await fixture.whenStable();
-    expect(getElement(".mat-badge-hidden")).toBeNull();
-    expect(getElement(".mat-badge-content").textContent?.trim()).toEqual("1");
+    expect(queryElement(fixture, ".mat-badge-hidden")).toBeNull();
+    expect(getElement(fixture, ".mat-badge-content", HTMLElement).textContent.trim()).toBe("1");
   });
 
   it("Should list the notifications in the menu", async () => {
@@ -83,7 +82,7 @@ describe("NotificationsList", () => {
     );
     expect(
       containers.map((container) =>
-        container.querySelector(".notification-date")?.textContent?.trim()
+        container.querySelector(".notification-date")?.textContent.trim()
       )
     ).toEqual(["09:30", "02/11"]);
     expect(containers.map((container) => container.querySelector("mat-icon")?.textContent)).toEqual(
@@ -95,7 +94,7 @@ describe("NotificationsList", () => {
     expect(containers[1].classList).toContain("info");
     expect(
       containers[0].querySelector(".mark-notification-as-read-button")?.getAttribute("aria-label")
-    ).toEqual("Marquer comme lu");
+    ).toBe("Marquer comme lu");
     expect(containers[1].querySelector(".mark-notification-as-read-button")).toBeNull();
     expect(document.querySelector("#mark-all-notifications-as-read-button")).toBeNull();
   });

@@ -26,7 +26,7 @@ export class WidgetApi {
     return this.http.patch<WidgetConfig[]>(this.baseUrl, widgetsData);
   }
 
-  public deleteWidget(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  public deleteWidget(id: number): Observable<null> {
+    return this.http.delete<null>(`${this.baseUrl}/${id}`);
   }
 }

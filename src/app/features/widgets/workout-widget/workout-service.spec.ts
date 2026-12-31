@@ -9,7 +9,7 @@ import { format, startOfMonth, subMonths } from "date-fns";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { WorkoutSession, WorkoutStatisticsPeriod, WorkoutType } from "./workout";
 import { WorkoutService } from "./workout-service";
 
@@ -58,7 +58,9 @@ describe("WorkoutService", () => {
     expectRequest("GET", "/sessions").flush([workoutSession]);
     httpTestingController
       .match((request) => request.url === `${workoutUrl}/stats/by-period`)
-      .forEach((request) => request.flush([]));
+      .forEach((request) => {
+        request.flush([]);
+      });
     await settle();
   }
 
@@ -83,7 +85,9 @@ describe("WorkoutService", () => {
     expectRequest("GET", "/sessions").flush([]);
     httpTestingController
       .match((request) => request.url === `${workoutUrl}/stats/by-period`)
-      .forEach((request) => request.flush([]));
+      .forEach((request) => {
+        request.flush([]);
+      });
     await settle();
     expect(store.workoutSessions()).toEqual([]);
   });

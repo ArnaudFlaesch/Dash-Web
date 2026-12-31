@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { BaseChartDirective } from "ng2-charts";
 import { vi } from "vitest";
+import { getElement } from "@testing/dom";
 import { Activity } from "@widgets/strava-widget/strava";
 import { StravaWidgetView } from "./strava-widget-view";
 
@@ -50,17 +51,21 @@ describe("StravaWidgetView", () => {
   }
 
   function findButton(text: string): HTMLButtonElement {
-    return Array.from(element.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes(text)
-    )!;
+    const button = Array.from(element.querySelectorAll("button")).find((candidate) =>
+      candidate.textContent.includes(text)
+    );
+    if (!button) {
+      throw new Error(`No button "${text}"`);
+    }
+    return button;
   }
 
   function getOlderButton(): HTMLButtonElement {
-    return element.querySelector<HTMLButtonElement>(".older-activities-button")!;
+    return getElement(element, ".older-activities-button", HTMLButtonElement);
   }
 
   function getPageNumber(): string | undefined {
-    return element.querySelector(".strava-page-number")?.textContent?.trim();
+    return element.querySelector(".strava-page-number")?.textContent.trim();
   }
 
   function getChartData(): BaseChartDirective["data"] {
@@ -77,7 +82,7 @@ describe("StravaWidgetView", () => {
     expect(element.querySelector(".strava-login")?.textContent).toContain(
       "Connectez votre compte Strava pour suivre vos activités."
     );
-    const loginButton = element.querySelector<HTMLButtonElement>("#login-to-strava-button")!;
+    const loginButton = getElement(element, "#login-to-strava-button", HTMLButtonElement);
     expect(loginButton.textContent).toContain("Se connecter à Strava");
     expect(element.querySelector(".strava-summary")).toBeNull();
 
@@ -124,9 +129,9 @@ describe("StravaWidgetView", () => {
     const chartData = getChartData();
     expect(chartData?.labels).toEqual(["oct. 2022"]);
     const [distanceDataset, activitiesDataset] = chartData?.datasets ?? [];
-    expect(distanceDataset.label).toEqual("Distance (km)");
+    expect(distanceDataset.label).toBe("Distance (km)");
     expect(distanceDataset.data).toEqual([268]);
-    expect(activitiesDataset.label).toEqual("Activités");
+    expect(activitiesDataset.label).toBe("Activités");
     expect(activitiesDataset.data).toEqual([25]);
   });
 
@@ -179,7 +184,7 @@ describe("StravaWidgetView", () => {
     const olderActivitiesRequestedSpy = vi.fn();
     fixture.componentInstance.olderActivitiesRequested.subscribe(olderActivitiesRequestedSpy);
 
-    expect(getPageNumber()).toEqual("Page 1");
+    expect(getPageNumber()).toBe("Page 1");
     expect(findButton("Plus récentes").disabled).toBe(true);
     expect(getOlderButton().disabled).toBe(false);
     expect(getOlderButton().textContent).toContain("Plus anciennes");
@@ -195,7 +200,7 @@ describe("StravaWidgetView", () => {
       moreRecentActivitiesRequestedSpy
     );
 
-    expect(getPageNumber()).toEqual("Page 2");
+    expect(getPageNumber()).toBe("Page 2");
     // Last page, as it is not full
     expect(getOlderButton().disabled).toBe(true);
     const moreRecentButton = findButton("Plus récentes");

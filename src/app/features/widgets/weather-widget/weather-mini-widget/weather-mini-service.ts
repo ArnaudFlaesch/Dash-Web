@@ -1,7 +1,5 @@
-import { HttpErrorResponse } from "@angular/common/http";
 import { computed, inject, Service, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
-import { catchError, of } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { isResourceLoaded } from "@shared/resources/resource-status";
 import { WeatherApiResponse } from "@widgets/weather-widget/weather";
@@ -25,12 +23,9 @@ export class WeatherMiniService {
   private readonly weatherResource = rxResource({
     params: () => this.refreshedCity(),
     stream: ({ params: { city } }) =>
-      this.weatherApi.fetchWeatherData(city).pipe(
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingWeatherData);
-          return of(null);
-        })
-      ),
+      this.weatherApi
+        .fetchWeatherData(city)
+        .pipe(this.errorHandlerService.catchError(this.ERROR_MESSAGES.gettingWeatherData, null)),
     defaultValue: null as WeatherApiResponse | null
   });
   public readonly weather = this.weatherResource.value.asReadonly();

@@ -87,7 +87,9 @@ describe("WidgetList rendering", () => {
     // Not whenStable: the pending requests of the weather widget would keep the fixture unstable
     TestBed.tick();
     weatherRequests = httpTestingController.match((request) => request.url.includes("/weather/"));
-    weatherRequests.forEach((request) => request.flush({}));
+    weatherRequests.forEach((request) => {
+      request.flush({});
+    });
     await fixture.whenStable();
   });
 
@@ -98,12 +100,14 @@ describe("WidgetList rendering", () => {
   it("Should create the weather widget with its saved city", () => {
     expect(weatherRequests).toHaveLength(2);
     weatherRequests.forEach((request) => {
-      expect(request.request.params.get("city")).toEqual("Paris");
+      expect(request.request.params.get("city")).toBe("Paris");
     });
   });
 
   function getDropList(): CdkDropList<WidgetConfig[]> {
-    return fixture.debugElement.query(By.css("#widget-list")).injector.get(CdkDropList);
+    return fixture.debugElement
+      .query(By.css("#widget-list"))
+      .injector.get(CdkDropList) as CdkDropList<WidgetConfig[]>;
   }
 
   function getWidgetTags(): string[] {
@@ -135,7 +139,7 @@ describe("WidgetList rendering", () => {
   });
 
   it("Should sort the widgets of the grid both horizontally and vertically", () => {
-    expect(getDropList().orientation).toEqual("mixed");
+    expect(getDropList().orientation).toBe("mixed");
   });
 
   function getWidgetInjector(selector: string): Injector {
@@ -143,9 +147,9 @@ describe("WidgetList rendering", () => {
   }
 
   it("Should provide the widget id and data to each widget", () => {
-    expect(getWidgetInjector("dash-weather-widget").get(WIDGET_ID)).toEqual(3);
+    expect(getWidgetInjector("dash-weather-widget").get(WIDGET_ID)).toBe(3);
     expect(getWidgetInjector("dash-weather-widget").get(WIDGET_DATA)).toEqual({ city: "Paris" });
-    expect(getWidgetInjector("dash-rss-widget").get(WIDGET_ID)).toEqual(2);
+    expect(getWidgetInjector("dash-rss-widget").get(WIDGET_ID)).toBe(2);
     expect(getWidgetInjector("dash-rss-widget").get(WIDGET_DATA)).toEqual({});
   });
 

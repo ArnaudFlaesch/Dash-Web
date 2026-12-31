@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { computed, inject, Service } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { catchError, map, of } from "rxjs";
+import { map } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { WidgetService } from "@widgets/widget-service";
 import { AppNotification } from "./app-notification";
@@ -24,10 +24,7 @@ export class NotificationService {
     stream: () =>
       this.notificationApi.getNotifications().pipe(
         map((notifications) => notifications.content),
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingNotifications);
-          return of([]);
-        })
+        this.errorHandlerService.catchError(this.ERROR_MESSAGES.gettingNotifications, [])
       ),
     defaultValue: [] as AppNotification[]
   });
@@ -66,8 +63,9 @@ export class NotificationService {
           )
         );
       },
-      error: (error: HttpErrorResponse) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.markingNotificationAsRead)
+      error: (error: HttpErrorResponse) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.markingNotificationAsRead);
+      }
     });
   }
 }

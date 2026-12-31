@@ -6,10 +6,11 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from "@angul
 import { addDays } from "date-fns";
 import { BaseChartDirective } from "ng2-charts";
 import { NEVER } from "rxjs";
-import { vi } from "vitest";
+import { type MockInstance, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { getElement } from "@testing/dom";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { WIDGET_ID } from "@widgets/widget-tokens";
 import { Activity, Athlete } from "./strava";
 import { StravaApi } from "./strava-api";
@@ -52,7 +53,7 @@ async function flushResources(): Promise<void> {
   TestBed.tick();
 }
 
-function spyOnHandleError(): ReturnType<typeof vi.spyOn> {
+function spyOnHandleError(): MockInstance<ErrorHandlerService["handleError"]> {
   return vi
     .spyOn(TestBed.inject(ErrorHandlerService), "handleError")
     .mockImplementation(() => undefined);
@@ -148,13 +149,17 @@ describe("StravaWidget", () => {
   }
 
   function findButton(text: string): HTMLButtonElement {
-    return Array.from(element.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes(text)
-    )!;
+    const button = Array.from(element.querySelectorAll("button")).find((candidate) =>
+      candidate.textContent.includes(text)
+    );
+    if (!button) {
+      throw new Error(`No button "${text}"`);
+    }
+    return button;
   }
 
   function getPageNumber(): string | undefined {
-    return element.querySelector(".strava-page-number")?.textContent?.trim();
+    return element.querySelector(".strava-page-number")?.textContent.trim();
   }
 
   function getChartData(): BaseChartDirective["data"] {
@@ -186,7 +191,7 @@ describe("StravaWidget", () => {
     expect(element.querySelector(".strava-login")?.textContent).toContain(
       "Connectez votre compte Strava pour suivre vos activités."
     );
-    const loginButton = element.querySelector<HTMLButtonElement>("#login-to-strava-button")!;
+    const loginButton = getElement(element, "#login-to-strava-button", HTMLButtonElement);
     expect(loginButton.textContent).toContain("Se connecter à Strava");
 
     loginButton.click();
@@ -205,15 +210,15 @@ describe("StravaWidget", () => {
       const pageUrl = location.href;
       createWidget();
       await fixture.whenStable();
-      element.querySelector<HTMLButtonElement>("#login-to-strava-button")!.click();
+      getElement(element, "#login-to-strava-button", HTMLButtonElement).click();
 
       expect(openSpy).toHaveBeenCalledWith(expect.any(String), "_self");
       const loginUrl = new URL(openSpy.mock.calls[0][0] as string);
-      expect(loginUrl.origin + loginUrl.pathname).toEqual("https://www.strava.com/oauth/authorize");
-      expect(loginUrl.searchParams.get("client_id")).toEqual("30391");
+      expect(loginUrl.origin + loginUrl.pathname).toBe("https://www.strava.com/oauth/authorize");
+      expect(loginUrl.searchParams.get("client_id")).toBe("30391");
       expect(loginUrl.searchParams.get("redirect_uri")).toEqual(pageUrl);
-      expect(loginUrl.searchParams.get("response_type")).toEqual("code");
-      expect(loginUrl.searchParams.get("scope")).toEqual("read,activity:read");
+      expect(loginUrl.searchParams.get("response_type")).toBe("code");
+      expect(loginUrl.searchParams.get("scope")).toBe("read,activity:read");
       expect(loginUrl.searchParams.has("view")).toBe(false);
     } finally {
       history.replaceState(null, "", initialUrl);
@@ -250,12 +255,12 @@ describe("StravaWidget", () => {
   it("should display the athlete and the summary of the activities", async () => {
     await createLoggedInWidget(activities);
 
-    expect(element.querySelector("#strava-widget-header")?.getAttribute("href")).toEqual(
+    expect(element.querySelector("#strava-widget-header")?.getAttribute("href")).toBe(
       `https://www.strava.com/athletes/${athlete.id}`
     );
-    const profilePicture = element.querySelector<HTMLImageElement>("#strava-profile-picture")!;
+    const profilePicture = getElement(element, "#strava-profile-picture", HTMLImageElement);
     expect(profilePicture.src).toEqual(athlete.profileMedium);
-    expect(profilePicture.alt).toEqual("Athlete profile");
+    expect(profilePicture.alt).toBe("Athlete profile");
     expect(element.querySelector(".strava-header")?.textContent).toContain("Arnaud Flaesch");
     expect(element.querySelector(".strava-login")).toBeNull();
 
@@ -299,7 +304,7 @@ describe("StravaWidget", () => {
     ]);
 
     const names = Array.from(element.querySelectorAll(".activity-name")).map((name) =>
-      name.textContent?.trim()
+      name.textContent.trim()
     );
     expect(names).toEqual(["Last October run", "October run", "September run"]);
 
@@ -314,8 +319,8 @@ describe("StravaWidget", () => {
   it("should navigate between the pages of activities", async () => {
     await createLoggedInWidget(activities);
     const moreRecentButton = findButton("Plus récentes");
-    const olderButton = element.querySelector<HTMLButtonElement>(".older-activities-button")!;
-    expect(getPageNumber()).toEqual("Page 1");
+    const olderButton = getElement(element, ".older-activities-button", HTMLButtonElement);
+    expect(getPageNumber()).toBe("Page 1");
     expect(moreRecentButton.disabled).toBe(true);
     expect(olderButton.disabled).toBe(false);
     expect(olderButton.textContent).toContain("Plus anciennes");
@@ -326,13 +331,11 @@ describe("StravaWidget", () => {
     await flushResources();
     await fixture.whenStable();
 
-    expect(getPageNumber()).toEqual("Page 2");
+    expect(getPageNumber()).toBe("Page 2");
     const pageTwoMoreRecentButton = findButton("Plus récentes");
     expect(pageTwoMoreRecentButton.disabled).toBe(false);
     // Last page, as it is not full
-    expect(element.querySelector<HTMLButtonElement>(".older-activities-button")!.disabled).toBe(
-      true
-    );
+    expect(getElement(element, ".older-activities-button", HTMLButtonElement).disabled).toBe(true);
     expect(element.querySelectorAll(".strava-activity")).toHaveLength(3);
 
     pageTwoMoreRecentButton.click();
@@ -340,7 +343,7 @@ describe("StravaWidget", () => {
     httpTestingController.expectOne(activitiesUrl(1)).flush(activities);
     await flushResources();
     await fixture.whenStable();
-    expect(getPageNumber()).toEqual("Page 1");
+    expect(getPageNumber()).toBe("Page 1");
     expect(element.querySelectorAll(".strava-activity")).toHaveLength(25);
   });
 
@@ -348,7 +351,7 @@ describe("StravaWidget", () => {
     // More activities than a page: not the expected page, so not followed by another one
     await createLoggedInWidget([...activities, createActivity({ id: 26 })]);
 
-    const olderButton = element.querySelector<HTMLButtonElement>(".older-activities-button")!;
+    const olderButton = getElement(element, ".older-activities-button", HTMLButtonElement);
     expect(olderButton.disabled).toBe(false);
     olderButton.click();
     findButton("Plus récentes").dispatchEvent(new MouseEvent("click"));
@@ -356,7 +359,7 @@ describe("StravaWidget", () => {
     await fixture.whenStable();
 
     httpTestingController.expectNone(() => true);
-    expect(getPageNumber()).toEqual("Page 1");
+    expect(getPageNumber()).toBe("Page 1");
   });
 
   it("should display a message without activities", async () => {

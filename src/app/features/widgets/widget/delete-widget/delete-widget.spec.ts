@@ -29,11 +29,11 @@ describe("DeleteWidget", () => {
   });
 
   it("Should display the confirmation message and the actions", () => {
-    expect(element.querySelector("h4")?.textContent).toEqual(
+    expect(element.querySelector("h4")?.textContent).toBe(
       "Êtes-vous sûr de vouloir supprimer ce widget ?"
     );
-    expect(element.querySelector(".cancel-button")?.textContent?.trim()).toEqual("Annuler");
-    expect(element.querySelector(".validate-deletion-button")?.textContent?.trim()).toEqual(
+    expect(element.querySelector(".cancel-button")?.textContent.trim()).toBe("Annuler");
+    expect(element.querySelector(".validate-deletion-button")?.textContent.trim()).toBe(
       "Supprimer"
     );
   });

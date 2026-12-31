@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { CalendarEvent, DateAdapter, provideCalendar } from "angular-calendar";
 import { adapterFactory } from "angular-calendar/date-adapters/date-fns";
 import { vi } from "vitest";
+import { getElement, queryElement } from "@testing/dom";
 import { CalendarWidgetView } from "./calendar-widget-view";
 
 describe("CalendarWidgetView", () => {
@@ -35,28 +36,26 @@ describe("CalendarWidgetView", () => {
     vi.useRealTimers();
   });
 
-  function query<T extends HTMLElement = HTMLElement>(selector: string): T | null {
-    return element.querySelector<T>(selector);
-  }
-
   function getButtonByText(text: string): HTMLButtonElement | undefined {
     return [...element.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => button.textContent?.trim() === text
+      (button) => button.textContent.trim() === text
     );
   }
 
   function getSelectedDate(): string | undefined {
-    return query("#calendar-selected-date h3")?.textContent?.trim();
+    return queryElement(element, "#calendar-selected-date h3")?.textContent.trim();
   }
 
-  function getOpenedDayEventTitle(): HTMLElement | null {
-    return query("mwl-calendar-month-view .cal-open-day-events .cal-event-title");
+  function getOpenedDayEventTitle(): Element | null {
+    return queryElement(element, "mwl-calendar-month-view .cal-open-day-events .cal-event-title");
   }
 
   function expectSelectedView(view: "Jour" | "Mois" | "Semaine"): void {
-    (["Jour", "Mois", "Semaine"] as const).forEach((viewLabel) =>
-      expect(getButtonByText(viewLabel)?.classList.contains("mat-primary")).toBe(viewLabel === view)
-    );
+    (["Jour", "Mois", "Semaine"] as const).forEach((viewLabel) => {
+      expect(getButtonByText(viewLabel)?.classList.contains("mat-primary")).toBe(
+        viewLabel === view
+      );
+    });
   }
 
   function spyOnEventSelected(): ReturnType<typeof vi.fn> {
@@ -70,8 +69,8 @@ describe("CalendarWidgetView", () => {
     expect(getButtonByText("Semaine")).toBeTruthy();
     expect(getButtonByText("Mois")).toBeTruthy();
     expectSelectedView("Mois");
-    expect(query("mwl-calendar-month-view")).toBeTruthy();
-    expect(getSelectedDate()).toEqual("Novembre 2022");
+    expect(queryElement(element, "mwl-calendar-month-view")).toBeTruthy();
+    expect(getSelectedDate()).toBe("Novembre 2022");
     expect(getOpenedDayEventTitle()?.textContent).toContain("Réunion d'équipe");
   });
 
@@ -79,45 +78,47 @@ describe("CalendarWidgetView", () => {
     getButtonByText("Semaine")?.click();
     await fixture.whenStable();
     expectSelectedView("Semaine");
-    expect(query("mwl-calendar-week-view")).toBeTruthy();
-    expect(query("mwl-calendar-month-view")).toBeNull();
-    expect(query("mwl-calendar-week-view")?.textContent).toContain("Réunion d'équipe");
+    expect(queryElement(element, "mwl-calendar-week-view")).toBeTruthy();
+    expect(queryElement(element, "mwl-calendar-month-view")).toBeNull();
+    expect(queryElement(element, "mwl-calendar-week-view")?.textContent).toContain(
+      "Réunion d'équipe"
+    );
 
     getButtonByText("Jour")?.click();
     await fixture.whenStable();
     expectSelectedView("Jour");
-    expect(query("mwl-calendar-day-view")).toBeTruthy();
+    expect(queryElement(element, "mwl-calendar-day-view")).toBeTruthy();
 
     getButtonByText("Mois")?.click();
     await fixture.whenStable();
     expectSelectedView("Mois");
-    expect(query("mwl-calendar-month-view")).toBeTruthy();
-    expect(query("mwl-calendar-day-view")).toBeNull();
+    expect(queryElement(element, "mwl-calendar-month-view")).toBeTruthy();
+    expect(queryElement(element, "mwl-calendar-day-view")).toBeNull();
   });
 
   it("Should navigate between the months, and close the opened day", async () => {
     const navigationButtons = element.querySelectorAll<HTMLButtonElement>(
       "#date-navigation-container button"
     );
-    expect(navigationButtons[1].textContent?.trim()).toEqual("Mar. 01");
+    expect(navigationButtons[1].textContent.trim()).toBe("Mar. 01");
 
     navigationButtons[2].click();
     await fixture.whenStable();
-    expect(getSelectedDate()).toEqual("Décembre 2022");
+    expect(getSelectedDate()).toBe("Décembre 2022");
 
     navigationButtons[0].click();
     await fixture.whenStable();
-    expect(getSelectedDate()).toEqual("Novembre 2022");
+    expect(getSelectedDate()).toBe("Novembre 2022");
     // Back on the month of the opened day, which has been closed
     expect(getOpenedDayEventTitle()).toBeNull();
 
     navigationButtons[0].click();
     await fixture.whenStable();
-    expect(getSelectedDate()).toEqual("Octobre 2022");
+    expect(getSelectedDate()).toBe("Octobre 2022");
 
     navigationButtons[1].click();
     await fixture.whenStable();
-    expect(getSelectedDate()).toEqual("Novembre 2022");
+    expect(getSelectedDate()).toBe("Novembre 2022");
   });
 
   it("Should close the opened day when clicked, and open another day of the month", async () => {
@@ -125,7 +126,7 @@ describe("CalendarWidgetView", () => {
       [...element.querySelectorAll<HTMLElement>("mwl-calendar-month-view .cal-day-cell")].find(
         (cell) =>
           !cell.classList.contains("cal-out-month") &&
-          cell.querySelector(".cal-day-number")?.textContent?.trim() === dayNumber
+          cell.querySelector(".cal-day-number")?.textContent.trim() === dayNumber
       );
 
     getDayCell("1")?.click();
@@ -146,14 +147,18 @@ describe("CalendarWidgetView", () => {
     const navigationButtons = element.querySelectorAll<HTMLButtonElement>(
       "#date-navigation-container button"
     );
-    expect(navigationButtons[0].getAttribute("aria-label")).toEqual("Précédent");
-    expect(navigationButtons[2].getAttribute("aria-label")).toEqual("Suivant");
+    expect(navigationButtons[0].getAttribute("aria-label")).toBe("Précédent");
+    expect(navigationButtons[2].getAttribute("aria-label")).toBe("Suivant");
   });
 
   it("Should emit the event clicked in the opened day of the month view", () => {
     const eventSelectedSpy = spyOnEventSelected();
 
-    getOpenedDayEventTitle()?.click();
+    getElement(
+      element,
+      "mwl-calendar-month-view .cal-open-day-events .cal-event-title",
+      HTMLElement
+    ).click();
     expect(eventSelectedSpy).toHaveBeenCalledWith(meeting);
   });
 
@@ -162,7 +167,7 @@ describe("CalendarWidgetView", () => {
     getButtonByText("Semaine")?.click();
     await fixture.whenStable();
 
-    query("mwl-calendar-week-view .cal-event-title")?.click();
+    getElement(element, "mwl-calendar-week-view .cal-event-title", HTMLElement).click();
     expect(eventSelectedSpy).toHaveBeenCalledWith(meeting);
   });
 
@@ -171,7 +176,7 @@ describe("CalendarWidgetView", () => {
     getButtonByText("Jour")?.click();
     await fixture.whenStable();
 
-    query("mwl-calendar-day-view .cal-event-title")?.click();
+    getElement(element, "mwl-calendar-day-view .cal-event-title", HTMLElement).click();
     expect(eventSelectedSpy).toHaveBeenCalledWith(meeting);
   });
 });

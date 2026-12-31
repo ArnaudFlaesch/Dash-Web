@@ -1,3 +1,4 @@
+import { getElement } from "@testing/dom";
 import { SidebarControl } from "./sidebar-control";
 
 describe("SidebarControl", () => {
@@ -83,7 +84,7 @@ describe("SidebarControl", () => {
   it("should not handle the click on a link which is not a tab", () => {
     const element = createSidebarElement();
     new SidebarControl({ element });
-    const externalLink = element.querySelector<HTMLAnchorElement>("#external-tab a")!;
+    const externalLink = getElement(element, "#external-tab a", HTMLAnchorElement);
     let isPreventedBySidebar: boolean | undefined;
     // Called after the listeners of the sidebar, the navigation is not supported by the tests
     externalLink.addEventListener("click", (event) => {

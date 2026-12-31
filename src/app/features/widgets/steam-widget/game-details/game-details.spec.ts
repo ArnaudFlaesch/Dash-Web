@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { vi } from "vitest";
+import { getElement } from "@testing/dom";
 import { Achievement, GameInfoDisplay } from "@widgets/steam-widget/steam";
 import { GameDetails } from "./game-details";
 
@@ -34,7 +35,7 @@ describe("GameDetails", () => {
 
   /** Opens the panel of the game, which requests its achievements. */
   async function openPanel(): Promise<void> {
-    element.querySelector<HTMLElement>("mat-expansion-panel-header")!.click();
+    getElement(element, "mat-expansion-panel-header", HTMLElement).click();
     await fixture.whenStable();
   }
 
@@ -49,9 +50,9 @@ describe("GameDetails", () => {
   }
 
   it("should display the game, without requesting its achievements", () => {
-    const image = element.querySelector<HTMLImageElement>(".game-info img")!;
+    const image = getElement(element, ".game-info img", HTMLImageElement);
     expect(image.src).toEqual(gameInfo.gameImgSrc);
-    expect(image.alt).toEqual("game icon");
+    expect(image.alt).toBe("game icon");
     expect(element.querySelector(".game-info p")?.textContent).toContain(gameInfo.name);
     expect(element.querySelector(".game-panel")?.getAttribute("title")).toEqual(gameInfo.name);
     expect(achievementsRequestedSpy).not.toHaveBeenCalled();
@@ -82,15 +83,15 @@ describe("GameDetails", () => {
 
     expect(element.querySelector("mat-progress-spinner")).toBeNull();
     // Exact texts, without surrounding spaces, as checked by the end-to-end tests
-    expect(element.querySelector(".progress-value")?.textContent).toEqual("66%");
+    expect(element.querySelector(".progress-value")?.textContent).toBe("66%");
     expect(element.querySelector(".achievements-progress")?.getAttribute("href")).toEqual(
       gameInfo.playerAchievementUrl
     );
-    expect(element.querySelector(".totalachievements")?.textContent).toEqual("Succès : 3");
-    expect(element.querySelector(".completed-achievements")?.textContent).toEqual(
+    expect(element.querySelector(".totalachievements")?.textContent).toBe("Succès : 3");
+    expect(element.querySelector(".completed-achievements")?.textContent).toBe(
       "Succès complétés : 2"
     );
-    const communityHubLink = element.querySelector<HTMLAnchorElement>(".community-hub-link")!;
+    const communityHubLink = getElement(element, ".community-hub-link", HTMLAnchorElement);
     expect(communityHubLink.getAttribute("href")).toEqual(gameInfo.appIdLink);
     expect(communityHubLink.textContent).toContain("Community hub");
     expect(element.querySelector(".no-achievements")).toBeNull();
@@ -106,9 +107,9 @@ describe("GameDetails", () => {
       { apiname: "EP2_BEAT_ANTLIONGUARDS", achieved: 1, unlocktime: 1352492128 }
     ]);
 
-    expect(element.querySelector(".progress-value")?.textContent).toEqual("80%");
-    expect(element.querySelector(".totalachievements")?.textContent).toEqual("Succès : 5");
-    expect(element.querySelector(".completed-achievements")?.textContent).toEqual(
+    expect(element.querySelector(".progress-value")?.textContent).toBe("80%");
+    expect(element.querySelector(".totalachievements")?.textContent).toBe("Succès : 5");
+    expect(element.querySelector(".completed-achievements")?.textContent).toBe(
       "Succès complétés : 4"
     );
   });

@@ -24,13 +24,13 @@ describe("ThemeService", () => {
     themeService.selectDarkMode(true);
     expect(themeService.isDarkModeEnabled()).toBe(true);
     expect(document.body.classList).toContain("dark-mode");
-    expect(localStorage.getItem("preferredTheme")).toEqual("dark");
+    expect(localStorage.getItem("preferredTheme")).toBe("dark");
     expect(themeService.isPreferredThemeDarkMode()).toBe(true);
 
     themeService.selectDarkMode(false);
     expect(themeService.isDarkModeEnabled()).toBe(false);
     expect(document.body.classList).not.toContain("dark-mode");
-    expect(localStorage.getItem("preferredTheme")).toEqual("light");
+    expect(localStorage.getItem("preferredTheme")).toBe("light");
     expect(themeService.isPreferredThemeDarkMode()).toBe(false);
   });
 

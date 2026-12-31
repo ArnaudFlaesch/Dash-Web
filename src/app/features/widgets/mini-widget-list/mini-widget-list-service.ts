@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { inject, Service } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { catchError, of } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { MiniWidgetApi } from "@widgets/mini-widget-api";
 import { MiniWidgetConfig } from "@widgets/mini-widget-config";
@@ -23,12 +22,9 @@ export class MiniWidgetListService {
 
   private readonly miniWidgetsResource = rxResource({
     stream: () =>
-      this.miniWidgetApi.getMiniWidgets().pipe(
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.getMiniWidgets);
-          return of([]);
-        })
-      ),
+      this.miniWidgetApi
+        .getMiniWidgets()
+        .pipe(this.errorHandlerService.catchError(this.ERROR_MESSAGES.getMiniWidgets, [])),
     defaultValue: [] as MiniWidgetConfig[]
   });
 
@@ -37,26 +33,32 @@ export class MiniWidgetListService {
   public constructor() {
     this.miniWidgetService.miniWidgetDeleted
       .pipe(takeUntilDestroyed())
-      .subscribe((miniWidgetId) => this.deleteMiniWidget(miniWidgetId));
+      .subscribe((miniWidgetId) => {
+        this.deleteMiniWidget(miniWidgetId);
+      });
   }
 
   public addMiniWidget(type: MiniWidgetType): void {
     this.miniWidgetApi.addMiniWidget(type).subscribe({
-      next: (createdMiniWidget) =>
-        this.miniWidgetsResource.value.update((miniWidgets) => [...miniWidgets, createdMiniWidget]),
-      error: (error: HttpErrorResponse) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.addMiniWidget)
+      next: (createdMiniWidget) => {
+        this.miniWidgetsResource.value.update((miniWidgets) => [...miniWidgets, createdMiniWidget]);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.addMiniWidget);
+      }
     });
   }
 
   private deleteMiniWidget(miniWidgetId: number): void {
     this.miniWidgetApi.deleteMiniWidget(miniWidgetId).subscribe({
-      next: () =>
+      next: () => {
         this.miniWidgetsResource.value.update((miniWidgets) =>
           miniWidgets.filter((miniWidget) => miniWidget.id !== miniWidgetId)
-        ),
-      error: (error: HttpErrorResponse) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.deleteMiniWidget)
+        );
+      },
+      error: (error: HttpErrorResponse) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.deleteMiniWidget);
+      }
     });
   }
 }

@@ -5,11 +5,13 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { getElement, queryElement } from "@testing/dom";
 import { MiniWidgetService } from "@widgets/mini-widget-service";
 import { WIDGET_ID } from "@widgets/widget-tokens";
 import { MiniWidget } from "./mini-widget";
 
 @Component({
+  selector: "dash-mini-widget-host",
   template: `
     <dash-mini-widget
       [widgetData]="widgetData()"
@@ -32,6 +34,7 @@ class MiniWidgetHost {
 
 /** Mini widget which can't be configured. */
 @Component({
+  selector: "dash-mini-widget-without-edition-host",
   template: `
     <dash-mini-widget
       [widgetData]="widgetData()"
@@ -82,12 +85,8 @@ describe("MiniWidget", () => {
     await fixture.whenStable();
   }
 
-  function query<T extends HTMLElement = HTMLElement>(selector: string): T | null {
-    return element.querySelector<T>(selector);
-  }
-
   async function doubleClickBody(): Promise<void> {
-    query(".read-mini-widget-body-container")?.dispatchEvent(
+    queryElement(element, ".read-mini-widget-body-container")?.dispatchEvent(
       new MouseEvent("dblclick", { bubbles: true })
     );
     await fixture.whenStable();
@@ -104,32 +103,32 @@ describe("MiniWidget", () => {
     });
 
     it("Should display the edit component without the cancel button", () => {
-      expect(query(".edit-mini-widget .test-edit-component")).toBeTruthy();
-      expect(query(".validate-button")).toBeTruthy();
-      expect(query(".cancel-button")).toBeNull();
-      expect(query(".test-body")).toBeNull();
+      expect(queryElement(element, ".edit-mini-widget .test-edit-component")).toBeTruthy();
+      expect(queryElement(element, ".validate-button")).toBeTruthy();
+      expect(queryElement(element, ".cancel-button")).toBeNull();
+      expect(queryElement(element, ".test-body")).toBeNull();
     });
 
     it("Should only allow the validation of a valid form", async () => {
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(false);
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(false);
       host.isFormValid.set(false);
       await fixture.whenStable();
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(true);
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(true);
     });
 
     it("Should save the mini widget data on validation, then display and refresh it", async () => {
       host.widgetData.set({ city: "Lyon" });
       await fixture.whenStable();
       const initialRefreshCount = host.refreshCount;
-      query(".validate-button")?.click();
+      getElement(element, ".validate-button", HTMLElement).click();
       const request = httpTestingController.expectOne(updateUrl);
-      expect(request.request.method).toEqual("PATCH");
+      expect(request.request.method).toBe("PATCH");
       expect(request.request.body).toEqual({ data: { city: "Lyon" } });
       request.flush({});
       await fixture.whenStable();
 
-      expect(query(".read-mini-widget-body-container .test-body")).toBeTruthy();
-      expect(query(".edit-mini-widget")).toBeNull();
+      expect(queryElement(element, ".read-mini-widget-body-container .test-body")).toBeTruthy();
+      expect(queryElement(element, ".edit-mini-widget")).toBeNull();
       expect(host.refreshCount).toEqual(initialRefreshCount + 1);
     });
 
@@ -138,7 +137,7 @@ describe("MiniWidget", () => {
         .spyOn(TestBed.inject(ErrorHandlerService), "handleError")
         .mockImplementation(() => undefined);
       const initialRefreshCount = host.refreshCount;
-      query(".validate-button")?.click();
+      getElement(element, ".validate-button", HTMLElement).click();
       httpTestingController
         .expectOne(updateUrl)
         .flush(null, { status: 500, statusText: "Server error" });
@@ -148,7 +147,7 @@ describe("MiniWidget", () => {
         expect.anything(),
         "Erreur lors de la mise à jour de la configuration du widget."
       );
-      expect(query(".edit-mini-widget")).toBeTruthy();
+      expect(queryElement(element, ".edit-mini-widget")).toBeTruthy();
       expect(host.refreshCount).toEqual(initialRefreshCount);
     });
 
@@ -157,36 +156,42 @@ describe("MiniWidget", () => {
       TestBed.inject(MiniWidgetService).miniWidgetDeleted.subscribe(deletedSpy);
       await clickDeleteButton();
 
-      expect(query(".delete-mini-widget h4")?.textContent).toEqual(
+      expect(queryElement(element, ".delete-mini-widget h4")?.textContent).toBe(
         "Êtes-vous sûr de vouloir supprimer ce widget ?"
       );
-      expect(query(".delete-mini-widget .cancel-button")?.textContent?.trim()).toEqual("Annuler");
-      const validateDeletionButton = query(".delete-mini-widget .validate-deletion-button");
-      expect(validateDeletionButton?.textContent?.trim()).toEqual("Supprimer");
-      expect(query(".edit-mini-widget")).toBeNull();
+      expect(queryElement(element, ".delete-mini-widget .cancel-button")?.textContent.trim()).toBe(
+        "Annuler"
+      );
+      const validateDeletionButton = getElement(
+        element,
+        ".delete-mini-widget .validate-deletion-button",
+        HTMLButtonElement
+      );
+      expect(validateDeletionButton.textContent.trim()).toBe("Supprimer");
+      expect(queryElement(element, ".edit-mini-widget")).toBeNull();
       expect(deletedSpy).not.toHaveBeenCalled();
 
-      validateDeletionButton?.click();
+      validateDeletionButton.click();
       expect(deletedSpy).toHaveBeenCalledWith(miniWidgetId);
     });
 
     it("Should go back to edit mode when the deletion of a mini widget without data is cancelled", async () => {
       await clickDeleteButton();
-      query(".delete-mini-widget .cancel-button")?.click();
+      getElement(element, ".delete-mini-widget .cancel-button", HTMLElement).click();
       await fixture.whenStable();
-      expect(query(".delete-mini-widget")).toBeNull();
-      expect(query(".edit-mini-widget")).toBeTruthy();
+      expect(queryElement(element, ".delete-mini-widget")).toBeNull();
+      expect(queryElement(element, ".edit-mini-widget")).toBeTruthy();
     });
   });
 
   describe("Read mode", () => {
     it("Should display the body of a loaded mini widget", async () => {
       await createHost({ city: "Lyon" });
-      expect(query(".read-mini-widget-body-container .test-body")).toBeTruthy();
-      expect(query("mat-spinner")).toBeNull();
-      expect(query(".edit-mini-widget")).toBeNull();
+      expect(queryElement(element, ".read-mini-widget-body-container .test-body")).toBeTruthy();
+      expect(queryElement(element, "mat-spinner")).toBeNull();
+      expect(queryElement(element, ".edit-mini-widget")).toBeNull();
       // Refreshed once on initialization, as the form is valid
-      expect(host.refreshCount).toEqual(1);
+      expect(host.refreshCount).toBe(1);
     });
 
     it("Should not refresh a mini widget with an invalid form on initialization", async () => {
@@ -194,73 +199,75 @@ describe("MiniWidget", () => {
       host = fixture.componentInstance;
       host.isFormValid.set(false);
       await fixture.whenStable();
-      expect(host.refreshCount).toEqual(0);
+      expect(host.refreshCount).toBe(0);
     });
 
     it("Should display a spinner while the mini widget is loading", async () => {
       await createHost({ city: "Lyon" }, false);
-      expect(query(".loading-spinner mat-spinner")).toBeTruthy();
-      expect(query(".test-body")).toBeNull();
+      expect(queryElement(element, ".loading-spinner mat-spinner")).toBeTruthy();
+      expect(queryElement(element, ".test-body")).toBeNull();
     });
 
     it("Should edit the mini widget on double click, then cancel the edition", async () => {
       await createHost({ city: "Lyon" });
       await doubleClickBody();
-      expect(query(".edit-mini-widget .test-edit-component")).toBeTruthy();
+      expect(queryElement(element, ".edit-mini-widget .test-edit-component")).toBeTruthy();
 
-      query(".cancel-button")?.click();
+      getElement(element, ".cancel-button", HTMLElement).click();
       await fixture.whenStable();
-      expect(query(".edit-mini-widget")).toBeNull();
-      expect(query(".test-body")).toBeTruthy();
+      expect(queryElement(element, ".edit-mini-widget")).toBeNull();
+      expect(queryElement(element, ".test-body")).toBeTruthy();
     });
 
     it("Should edit the mini widget with the Enter key", async () => {
       await createHost({ city: "Lyon" });
-      const readMiniWidget = query(".read-mini-widget");
-      expect(readMiniWidget?.tagName).toEqual("BUTTON");
-      expect(readMiniWidget?.getAttribute("type")).toEqual("button");
+      const readMiniWidget = queryElement(element, ".read-mini-widget");
+      expect(readMiniWidget?.tagName).toBe("BUTTON");
+      expect(readMiniWidget?.getAttribute("type")).toBe("button");
       readMiniWidget?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
       await fixture.whenStable();
-      expect(query(".edit-mini-widget .test-edit-component")).toBeTruthy();
-      expect(query(".cancel-button")?.getAttribute("aria-label")).toEqual("Annuler");
-      expect(query(".validate-button")?.getAttribute("aria-label")).toEqual("Valider");
-      expect(query(".delete-button")?.getAttribute("aria-label")).toEqual("Supprimer le widget");
+      expect(queryElement(element, ".edit-mini-widget .test-edit-component")).toBeTruthy();
+      expect(queryElement(element, ".cancel-button")?.getAttribute("aria-label")).toBe("Annuler");
+      expect(queryElement(element, ".validate-button")?.getAttribute("aria-label")).toBe("Valider");
+      expect(queryElement(element, ".delete-button")?.getAttribute("aria-label")).toBe(
+        "Supprimer le widget"
+      );
     });
 
     it("Should not edit the mini widget on a single click", async () => {
       await createHost({ city: "Lyon" });
-      query<HTMLButtonElement>(".read-mini-widget")?.click();
+      getElement(element, ".read-mini-widget", HTMLButtonElement).click();
       await fixture.whenStable();
-      expect(query(".edit-mini-widget")).toBeNull();
-      expect(query(".test-body")).toBeTruthy();
+      expect(queryElement(element, ".edit-mini-widget")).toBeNull();
+      expect(queryElement(element, ".test-body")).toBeTruthy();
     });
 
     it("Should edit the mini widget with the Space key, without scrolling the page", async () => {
       await createHost({ city: "Lyon" });
       const spaceEvent = new KeyboardEvent("keydown", { key: " ", cancelable: true });
-      query(".read-mini-widget")?.dispatchEvent(spaceEvent);
+      queryElement(element, ".read-mini-widget")?.dispatchEvent(spaceEvent);
       await fixture.whenStable();
       expect(spaceEvent.defaultPrevented).toBe(true);
-      expect(query(".edit-mini-widget .test-edit-component")).toBeTruthy();
+      expect(queryElement(element, ".edit-mini-widget .test-edit-component")).toBeTruthy();
     });
 
     it("Should not display the cancel button while the mini widget is loading", async () => {
       await createHost({ city: "Lyon" }, false);
       await doubleClickBody();
-      expect(query(".edit-mini-widget")).toBeTruthy();
-      expect(query(".cancel-button")).toBeNull();
+      expect(queryElement(element, ".edit-mini-widget")).toBeTruthy();
+      expect(queryElement(element, ".cancel-button")).toBeNull();
     });
 
     it("Should go back to read mode when the deletion is cancelled", async () => {
       await createHost({ city: "Lyon" });
       await doubleClickBody();
       await clickDeleteButton();
-      expect(query(".delete-mini-widget")).toBeTruthy();
-      expect(query(".test-body")).toBeNull();
-      query(".delete-mini-widget .cancel-button")?.click();
+      expect(queryElement(element, ".delete-mini-widget")).toBeTruthy();
+      expect(queryElement(element, ".test-body")).toBeNull();
+      getElement(element, ".delete-mini-widget .cancel-button", HTMLElement).click();
       await fixture.whenStable();
-      expect(query(".delete-mini-widget")).toBeNull();
-      expect(query(".test-body")).toBeTruthy();
+      expect(queryElement(element, ".delete-mini-widget")).toBeNull();
+      expect(queryElement(element, ".test-body")).toBeTruthy();
     });
   });
 
@@ -268,14 +275,14 @@ describe("MiniWidget", () => {
     it("Should not edit the mini widget on double click", async () => {
       await createHost({ city: "Lyon" }, true, MiniWidgetWithoutEditionHost);
       await doubleClickBody();
-      expect(query(".edit-mini-widget")).toBeNull();
-      expect(query(".test-body")).toBeTruthy();
+      expect(queryElement(element, ".edit-mini-widget")).toBeNull();
+      expect(queryElement(element, ".test-body")).toBeTruthy();
     });
 
     it("Should only display the actions of a mini widget without data", async () => {
       await createHost(undefined, true, MiniWidgetWithoutEditionHost);
-      expect(query(".edit-mini-widget .validate-button")).toBeTruthy();
-      expect(query(".edit-mini-widget input")).toBeNull();
+      expect(queryElement(element, ".edit-mini-widget .validate-button")).toBeTruthy();
+      expect(queryElement(element, ".edit-mini-widget input")).toBeNull();
     });
   });
 });

@@ -5,6 +5,7 @@
       [attr.aria-label]="labels.backToSessions"
       [matTooltip]="labels.backToSessions"
       mat-icon-button
+      type="button"
     >
       <mat-icon>arrow_back</mat-icon>
     </button>
@@ -16,6 +17,7 @@
         (click)="periodSelected.emit(period.value)"
         [class.selected]="period.value === selectedPeriod()"
         class="workout-period tile"
+        type="button"
       >
         {{ period.label }}
       </button>

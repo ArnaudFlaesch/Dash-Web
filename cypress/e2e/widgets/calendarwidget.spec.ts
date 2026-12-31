@@ -28,7 +28,7 @@ xdescribe("Calendar Widget tests", () => {
       .as("getCalendarDataRequest")
       .get("#add-calendar-url")
       .click();
-    cy.get("input").type(`${icalFrenchHolidays}`);
+    cy.get("input").type(icalFrenchHolidays);
     cy.get(".validate-button").click();
     cy.wait("@getCalendarDataRequest").then((request: Interception) => {
       expect(request.response?.statusCode).to.equal(200);
@@ -38,7 +38,7 @@ xdescribe("Calendar Widget tests", () => {
         cy.get(".cal-future:nth(13)").find(".cal-day-badge").should("have.text", 1);
         cy.get(".edit-button").click();
         cy.get("#add-calendar-url").click();
-        cy.get("input").eq(1).type(`${icalUsaHolidays}`);
+        cy.get("input").eq(1).type(icalUsaHolidays);
         cy.get(".validate-button").click();
         cy.wait(["@getCalendarDataRequest", "@getCalendarDataRequest"]).then(
           (request: Interception[]) => {

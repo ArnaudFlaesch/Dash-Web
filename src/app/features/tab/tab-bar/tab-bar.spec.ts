@@ -2,6 +2,7 @@ import { CdkDragDrop, CdkDropList } from "@angular/cdk/drag-drop";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { Tab } from "@features/tab/tab";
+import { getElement } from "@testing/dom";
 import { TabBar } from "./tab-bar";
 
 describe("TabBar", () => {
@@ -19,10 +20,6 @@ describe("TabBar", () => {
     await fixture.whenStable();
   });
 
-  function getElement<T extends HTMLElement>(selector: string): T {
-    return (fixture.nativeElement as HTMLElement).querySelector<T>(selector)!;
-  }
-
   function getTabs(): HTMLElement[] {
     return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll("dash-tab-label"));
   }
@@ -38,29 +35,31 @@ describe("TabBar", () => {
   async function renameSecondTab(label: string): Promise<void> {
     getTabs()[1].querySelector(".tab-label")?.dispatchEvent(new MouseEvent("dblclick"));
     await fixture.whenStable();
-    const input = getElement<HTMLInputElement>("#tab-name-input");
+    const input = getElement(fixture, "#tab-name-input", HTMLInputElement);
     input.value = label;
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
-    getElement(".save-tab-button").click();
+    getElement(fixture, ".save-tab-button", HTMLElement).click();
   }
 
   describe("Template", () => {
     it("Should display the tabs and the selected one", () => {
-      expect(getTabs().map((tab) => tab.textContent?.trim())).toEqual(["Flux RSS", "Météo"]);
+      expect(getTabs().map((tab) => tab.textContent.trim())).toEqual(["Flux RSS", "Météo"]);
       expect(getTabs()[0].classList).toContain("selected-item");
       expect(getTabs()[1].classList).not.toContain("selected-item");
-      expect(getTabs()[0].getAttribute("aria-current")).toEqual("page");
+      expect(getTabs()[0].getAttribute("aria-current")).toBe("page");
       expect(getTabs()[1].getAttribute("aria-current")).toBeNull();
-      expect(getElement("#tab-list-container").getAttribute("aria-label")).toEqual("Onglets");
-      expect(getElement("#add-new-tab-button").getAttribute("aria-label")).toEqual(
-        "Ajouter un nouvel onglet"
-      );
+      expect(
+        getElement(fixture, "#tab-list-container", HTMLElement).getAttribute("aria-label")
+      ).toBe("Onglets");
+      expect(
+        getElement(fixture, "#add-new-tab-button", HTMLElement).getAttribute("aria-label")
+      ).toBe("Ajouter un nouvel onglet");
     });
 
     it("Should sort the tabs horizontally", () => {
       const dropList = fixture.debugElement.query(By.css("#tab-list")).injector.get(CdkDropList);
-      expect(dropList.orientation).toEqual("horizontal");
+      expect(dropList.orientation).toBe("horizontal");
     });
 
     it("Should only make the tabs draggable in edit mode", async () => {
@@ -90,8 +89,8 @@ describe("TabBar", () => {
     it("Should ask to add a tab", () => {
       let newTabRequests = 0;
       fixture.componentInstance.newTabRequested.subscribe(() => newTabRequests++);
-      getElement<HTMLButtonElement>("#add-new-tab-button").click();
-      expect(newTabRequests).toEqual(1);
+      getElement(fixture, "#add-new-tab-button", HTMLButtonElement).click();
+      expect(newTabRequests).toBe(1);
     });
 
     it("Should send the renamed tab, without selecting it", async () => {
@@ -111,7 +110,7 @@ describe("TabBar", () => {
       fixture.componentInstance.tabSelected.subscribe((tabId) => selectedTabIds.push(tabId));
       getTabs()[1].querySelector(".tab-label")?.dispatchEvent(new MouseEvent("dblclick"));
       await fixture.whenStable();
-      getElement(".delete-tab-button").click();
+      getElement(fixture, ".delete-tab-button", HTMLElement).click();
       expect(deletedTabIds).toEqual([2]);
       expect(selectedTabIds).toEqual([]);
     });

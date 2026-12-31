@@ -22,7 +22,7 @@ export class MiniWidgetApi {
     return this.http.patch<MiniWidgetConfig>(`${this.baseUrl}/${id}`, { data });
   }
 
-  public deleteMiniWidget(widgetId: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${widgetId}`);
+  public deleteMiniWidget(widgetId: number): Observable<null> {
+    return this.http.delete<null>(`${this.baseUrl}/${widgetId}`);
   }
 }

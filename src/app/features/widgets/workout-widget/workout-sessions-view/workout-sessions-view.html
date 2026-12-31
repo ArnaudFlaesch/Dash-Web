@@ -2,7 +2,7 @@
   <section class="workout-section column gap-sm">
     <div class="row items-center justify-between">
       <h3 class="workout-section-title muted-text">{{ labels.sessions }}</h3>
-      <button (click)="statisticsRequested.emit()" mat-stroked-button>
+      <button (click)="statisticsRequested.emit()" mat-stroked-button type="button">
         <mat-icon>insights</mat-icon>
         {{ labels.statistics }}
       </button>
@@ -25,6 +25,7 @@
         <button
           (click)="workoutSessionSelected.emit(workoutSession)"
           class="workout-session tile row items-center gap-xs"
+          type="button"
         >
           <mat-icon class="accent-text">event</mat-icon>
           {{ workoutSession.workoutDate | dateFormat: "short" }}
@@ -47,6 +48,7 @@
         [disabled]="workoutDateForm().invalid()"
         id="create-workout-session-button"
         mat-flat-button
+        type="button"
       >
         <mat-icon>add</mat-icon>
         {{ labels.create }}
@@ -106,6 +108,7 @@
         [disabled]="workoutNameForm().invalid()"
         id="add-workout-type-button"
         mat-flat-button
+        type="button"
       >
         <mat-icon>add</mat-icon>
         {{ labels.add }}

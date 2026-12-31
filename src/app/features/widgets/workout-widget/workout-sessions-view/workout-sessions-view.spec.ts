@@ -6,6 +6,7 @@ import { MatDatepickerInputHarness } from "@angular/material/datepicker/testing"
 import { By } from "@angular/platform-browser";
 import { fr } from "date-fns/locale";
 import { vi } from "vitest";
+import { getElement, queryElement } from "@testing/dom";
 import { WorkoutSessionsView } from "./workout-sessions-view";
 
 describe("WorkoutSessionsView", () => {
@@ -30,12 +31,8 @@ describe("WorkoutSessionsView", () => {
     await fixture.whenStable();
   });
 
-  function query<T extends HTMLElement = HTMLElement>(selector: string): T | null {
-    return element.querySelector<T>(selector);
-  }
-
   async function typeWorkoutTypeName(name: string): Promise<void> {
-    const input = query<HTMLInputElement>("#add-workout-input")!;
+    const input = getElement(element, "#add-workout-input", HTMLInputElement);
     input.value = name;
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
@@ -59,18 +56,26 @@ describe("WorkoutSessionsView", () => {
     await fixture.whenStable();
 
     expect(element.querySelectorAll(".workout-session")).toHaveLength(1);
-    expect(query(".workout-session")?.textContent).toContain("20/10/2026");
-    expect(query("#workout-stats-by-week-container")?.textContent).toContain("Cette semaine");
-    expect(query("#workout-stats-by-week-container .workout-stat")?.textContent).toContain("Abdos");
-    expect(query("#workout-stats-by-week-container .workout-stat-reps")?.textContent).toContain(
-      "50"
+    expect(queryElement(element, ".workout-session")?.textContent).toContain("20/10/2026");
+    expect(queryElement(element, "#workout-stats-by-week-container")?.textContent).toContain(
+      "Cette semaine"
     );
-    expect(query("#workout-stats-by-month-container")?.textContent).toContain("Ce mois-ci");
-    expect(query("#workout-stats-by-month-container .workout-stat-reps")?.textContent).toContain(
-      "120"
+    expect(
+      queryElement(element, "#workout-stats-by-week-container .workout-stat")?.textContent
+    ).toContain("Abdos");
+    expect(
+      queryElement(element, "#workout-stats-by-week-container .workout-stat-reps")?.textContent
+    ).toContain("50");
+    expect(queryElement(element, "#workout-stats-by-month-container")?.textContent).toContain(
+      "Ce mois-ci"
     );
-    expect(query("#workout-types-grid .workout-type-name")?.textContent).toContain("Abdos");
-    expect(query(".workout-empty-message")).toBeNull();
+    expect(
+      queryElement(element, "#workout-stats-by-month-container .workout-stat-reps")?.textContent
+    ).toContain("120");
+    expect(queryElement(element, "#workout-types-grid .workout-type-name")?.textContent).toContain(
+      "Abdos"
+    );
+    expect(queryElement(element, ".workout-empty-message")).toBeNull();
   });
 
   it("should display the empty states", () => {
@@ -78,10 +83,12 @@ describe("WorkoutSessionsView", () => {
     expect(emptyMessages).toHaveLength(2);
     expect(emptyMessages[0].textContent).toContain("Aucune session ce mois-ci.");
     expect(emptyMessages[1].textContent).toContain("Aucun type d'exercice.");
-    expect(query(".workout-stats-cards")).toBeNull();
+    expect(queryElement(element, ".workout-stats-cards")).toBeNull();
     // The forms are empty, so they cannot be submitted
-    expect(query<HTMLButtonElement>("#create-workout-session-button")?.disabled).toBe(true);
-    expect(query<HTMLButtonElement>("#add-workout-type-button")?.disabled).toBe(true);
+    expect(getElement(element, "#create-workout-session-button", HTMLButtonElement).disabled).toBe(
+      true
+    );
+    expect(getElement(element, "#add-workout-type-button", HTMLButtonElement).disabled).toBe(true);
   });
 
   it("should display only the statistics of the month", async () => {
@@ -90,10 +97,10 @@ describe("WorkoutSessionsView", () => {
     ]);
     await fixture.whenStable();
 
-    expect(query("#workout-stats-by-week-container")).toBeNull();
-    expect(query("#workout-stats-by-month-container .workout-stat-reps")?.textContent).toContain(
-      "30"
-    );
+    expect(queryElement(element, "#workout-stats-by-week-container")).toBeNull();
+    expect(
+      queryElement(element, "#workout-stats-by-month-container .workout-stat-reps")?.textContent
+    ).toContain("30");
   });
 
   it("should request the statistics view and the edition of a session", async () => {
@@ -105,9 +112,9 @@ describe("WorkoutSessionsView", () => {
     component.workoutSessionSelected.subscribe(sessionSpy);
 
     Array.from(element.querySelectorAll("button"))
-      .find((button) => button.textContent?.includes("Statistiques"))
+      .find((button) => button.textContent.includes("Statistiques"))
       ?.click();
-    query(".workout-session")?.click();
+    getElement(element, ".workout-session", HTMLElement).click();
 
     expect(statisticsSpy).toHaveBeenCalledTimes(1);
     expect(sessionSpy).toHaveBeenCalledWith(workoutSession);
@@ -116,25 +123,25 @@ describe("WorkoutSessionsView", () => {
   it("should request the addition of the typed workout type, then empty the input", async () => {
     const addSpy = vi.fn();
     component.workoutTypeAdditionRequested.subscribe(addSpy);
-    const input = query<HTMLInputElement>("#add-workout-input");
-    const addButton = query<HTMLButtonElement>("#add-workout-type-button");
-    expect(input?.closest("mat-form-field")?.querySelector("mat-label")?.textContent).toContain(
+    const input = getElement(element, "#add-workout-input", HTMLInputElement);
+    const addButton = getElement(element, "#add-workout-type-button", HTMLButtonElement);
+    expect(input.closest("mat-form-field")?.querySelector("mat-label")?.textContent).toContain(
       "Ajouter un type d'exercice"
     );
-    expect(addButton?.textContent).toContain("Ajouter");
-    expect(input?.placeholder).toEqual("Pompes, tractions…");
+    expect(addButton.textContent).toContain("Ajouter");
+    expect(input.placeholder).toBe("Pompes, tractions…");
 
     await typeWorkoutTypeName("Pompes");
-    expect(component.workoutName()).toEqual("Pompes");
-    expect(addButton?.disabled).toBe(false);
-    addButton?.click();
+    expect(component.workoutName()).toBe("Pompes");
+    expect(addButton.disabled).toBe(false);
+    addButton.click();
     expect(addSpy).toHaveBeenCalledWith("Pompes");
 
     // Emptied by the parent once the workout type is added
     fixture.componentRef.setInput("workoutName", "");
     await fixture.whenStable();
-    expect(input?.value).toEqual("");
-    expect(addButton?.disabled).toBe(true);
+    expect(input.value).toBe("");
+    expect(addButton.disabled).toBe(true);
   });
 
   it("should request the creation of a session at the picked date", async () => {
@@ -143,11 +150,11 @@ describe("WorkoutSessionsView", () => {
     const workoutDateInput = await getDatepickerInput("#workout-date-picker-field");
     await workoutDateInput.setValue("01/09/2022");
     await workoutDateInput.blur();
-    const createButton = query<HTMLButtonElement>("#create-workout-session-button");
-    expect(createButton?.disabled).toBe(false);
-    expect(createButton?.textContent).toContain("Créer");
+    const createButton = getElement(element, "#create-workout-session-button", HTMLButtonElement);
+    expect(createButton.disabled).toBe(false);
+    expect(createButton.textContent).toContain("Créer");
 
-    createButton?.click();
+    createButton.click();
     expect(createSpy).toHaveBeenCalledWith(new Date(2022, 8, 1));
   });
 
@@ -157,8 +164,10 @@ describe("WorkoutSessionsView", () => {
     component.workoutTypeAdditionRequested.subscribe(addSpy);
     component.workoutSessionCreationRequested.subscribe(createSpy);
     await typeWorkoutTypeName("   ");
-    expect(query<HTMLButtonElement>("#add-workout-type-button")?.disabled).toBe(true);
-    expect(query<HTMLButtonElement>("#create-workout-session-button")?.disabled).toBe(true);
+    expect(getElement(element, "#add-workout-type-button", HTMLButtonElement).disabled).toBe(true);
+    expect(getElement(element, "#create-workout-session-button", HTMLButtonElement).disabled).toBe(
+      true
+    );
 
     // Even if the (disabled) buttons are triggered
     fixture.debugElement
@@ -174,7 +183,7 @@ describe("WorkoutSessionsView", () => {
 
   it("should select the month picked in the datepicker", async () => {
     const monthInput = await getDatepickerInput(".workout-month-field");
-    expect(query(".workout-month-field mat-label")?.textContent).toContain("Mois");
+    expect(queryElement(element, ".workout-month-field mat-label")?.textContent).toContain("Mois");
     await monthInput.openCalendar();
     const calendar = await monthInput.getCalendar();
     await calendar.selectCell({ text: "2022" });
@@ -182,12 +191,12 @@ describe("WorkoutSessionsView", () => {
     // The calendar is closed once the month is picked, so the click is not awaited by a harness
     const novemberCell = Array.from(
       document.querySelectorAll<HTMLElement>(".mat-calendar-body-cell")
-    ).find((cell) => cell.textContent?.trim().toLowerCase().startsWith("nov"));
+    ).find((cell) => cell.textContent.trim().toLowerCase().startsWith("nov"));
     novemberCell?.click();
     await fixture.whenStable();
 
     expect(component.selectedMonth()).toEqual(new Date(2022, 10, 1));
     expect(await monthInput.isCalendarOpen()).toBe(false);
-    expect(await monthInput.getValue()).toEqual("01/11/2022");
+    expect(await monthInput.getValue()).toBe("01/11/2022");
   });
 });

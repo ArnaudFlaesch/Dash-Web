@@ -43,8 +43,8 @@ describe("ConfigService", () => {
     expect(clickSpy).toHaveBeenCalledOnce();
     // The link clicked to download the file
     const link = clickSpy.mock.contexts[0] as HTMLAnchorElement;
-    expect(link.download).toEqual("dashboardConfig.json");
-    expect(link.href).toEqual("blob:config");
+    expect(link.download).toBe("dashboardConfig.json");
+    expect(link.href).toBe("blob:config");
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:config");
     expect(document.querySelector("a[download]")).toBeNull();
   });

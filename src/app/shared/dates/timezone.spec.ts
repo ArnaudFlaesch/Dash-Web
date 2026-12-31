@@ -24,8 +24,8 @@ describe("Date utils", () => {
   it("Should keep the wall-clock time when converting to UTC", () => {
     const date = new Date(2022, 8, 9, 0, 0);
     const utcDate = toUtcWallClock(date);
-    expect(utcDate.getUTCHours()).toEqual(0);
-    expect(utcDate.getUTCDate()).toEqual(9);
+    expect(utcDate.getUTCHours()).toBe(0);
+    expect(utcDate.getUTCDate()).toBe(9);
     expect(date).toEqual(new Date(2022, 8, 9, 0, 0));
   });
 
@@ -38,33 +38,33 @@ describe("Date utils", () => {
   describe("getOffsetFromLocalTimezone", () => {
     it("Should not shift when the place and the browser have the same offset", () => {
       mockBrowserUtcOffset(3600);
-      expect(getOffsetFromLocalTimezone(3600)).toEqual(0);
+      expect(getOffsetFromLocalTimezone(3600)).toBe(0);
     });
 
     it("Should shift from a UTC browser", () => {
       mockBrowserUtcOffset(0);
-      expect(getOffsetFromLocalTimezone(7200)).toEqual(7200);
-      expect(getOffsetFromLocalTimezone(-18000)).toEqual(-18000);
+      expect(getOffsetFromLocalTimezone(7200)).toBe(7200);
+      expect(getOffsetFromLocalTimezone(-18000)).toBe(-18000);
     });
 
     it("Should shift when the place and the browser have offsets of opposite signs", () => {
       mockBrowserUtcOffset(3600);
-      expect(getOffsetFromLocalTimezone(-18000)).toEqual(-21600);
-      expect(getOffsetFromLocalTimezone(0)).toEqual(-3600);
+      expect(getOffsetFromLocalTimezone(-18000)).toBe(-21600);
+      expect(getOffsetFromLocalTimezone(0)).toBe(-3600);
     });
 
     it("Should shift when the place and the browser have different offsets of the same sign", () => {
       mockBrowserUtcOffset(3600);
-      expect(getOffsetFromLocalTimezone(7200)).toEqual(3600);
+      expect(getOffsetFromLocalTimezone(7200)).toBe(3600);
       mockBrowserUtcOffset(-18000);
-      expect(getOffsetFromLocalTimezone(-28800)).toEqual(-10800);
+      expect(getOffsetFromLocalTimezone(-28800)).toBe(-10800);
     });
 
     it("Should shift when the place and the browser have opposite offsets of the same magnitude", () => {
       mockBrowserUtcOffset(3600);
-      expect(getOffsetFromLocalTimezone(-3600)).toEqual(-7200);
+      expect(getOffsetFromLocalTimezone(-3600)).toBe(-7200);
       mockBrowserUtcOffset(-3600);
-      expect(getOffsetFromLocalTimezone(3600)).toEqual(7200);
+      expect(getOffsetFromLocalTimezone(3600)).toBe(7200);
     });
   });
 
@@ -101,12 +101,12 @@ describe("Date utils", () => {
 
     it("Should display a winter date with the wall-clock time of the place, in winter", () => {
       vi.useFakeTimers({ toFake: ["Date"], now: new Date(Date.UTC(2022, 0, 15)) });
-      expect(dateInTimezone(winterSunrise, 3600).toLocaleTimeString("fr")).toEqual("07:23:08");
+      expect(dateInTimezone(winterSunrise, 3600).toLocaleTimeString("fr")).toBe("07:23:08");
     });
 
     it("Should display a winter date with the wall-clock time of the place, in summer", () => {
       vi.useFakeTimers({ toFake: ["Date"], now: new Date(Date.UTC(2022, 6, 15)) });
-      expect(dateInTimezone(winterSunrise, 3600).toLocaleTimeString("fr")).toEqual("07:23:08");
+      expect(dateInTimezone(winterSunrise, 3600).toLocaleTimeString("fr")).toBe("07:23:08");
     });
   });
 });

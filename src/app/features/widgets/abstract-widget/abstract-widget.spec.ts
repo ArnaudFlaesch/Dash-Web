@@ -22,18 +22,19 @@ import { WIDGET_PERSISTENCE, WidgetPersistence } from "./widget-persistence";
     @if (isModeDelete()) {
       <span class="delete-mode"></span>
     }
-    <button class="to-edit-mode" (click)="toEditMode()">Edit</button>
-    <button class="to-read-mode" (click)="toReadMode()">Read</button>
-    <button class="to-delete-mode" (click)="toDeleteMode()">Delete</button>
-    <button class="cancel-edition" (click)="cancelEdition()">Cancel</button>
-    <button class="refresh" (click)="refreshWidget()">Refresh</button>
-    <button class="validate" (click)="onValidation()">Validate</button>
-    <button class="delete-widget" (click)="deleteWidget()">Delete widget</button>
+    <button class="to-edit-mode" (click)="toEditMode()" type="button">Edit</button>
+    <button class="to-read-mode" (click)="toReadMode()" type="button">Read</button>
+    <button class="to-delete-mode" (click)="toDeleteMode()" type="button">Delete</button>
+    <button class="cancel-edition" (click)="cancelEdition()" type="button">Cancel</button>
+    <button class="refresh" (click)="refreshWidget()" type="button">Refresh</button>
+    <button class="validate" (click)="onValidation()" type="button">Validate</button>
+    <button class="delete-widget" (click)="deleteWidget()" type="button">Delete widget</button>
   `
 })
 class TestWidget extends AbstractWidget {}
 
 @Component({
+  selector: "dash-host",
   template: `
     <dash-test-widget
       [widgetData]="widgetData()"
@@ -82,7 +83,7 @@ describe("AbstractWidget", () => {
 
   async function render(): Promise<void> {
     await fixture.whenStable();
-    widget = fixture.debugElement.children[0].componentInstance;
+    widget = fixture.debugElement.children[0].componentInstance as TestWidget;
   }
 
   async function click(selector: string): Promise<void> {
@@ -99,7 +100,7 @@ describe("AbstractWidget", () => {
   it("Should start in edit mode without data and without refresh when the form is invalid", async () => {
     await render();
     expectMode(WidgetMode.EDIT);
-    expect(host.refreshCount).toEqual(0);
+    expect(host.refreshCount).toBe(0);
   });
 
   it("Should start in read mode and refresh a widget with valid data", async () => {
@@ -107,18 +108,18 @@ describe("AbstractWidget", () => {
     host.isFormValid.set(true);
     await render();
     expectMode(WidgetMode.READ);
-    expect(host.refreshCount).toEqual(1);
+    expect(host.refreshCount).toBe(1);
   });
 
   it("Should only refresh a widget with a valid form", async () => {
     await render();
     await click(".refresh");
-    expect(host.refreshCount).toEqual(0);
+    expect(host.refreshCount).toBe(0);
 
     host.isFormValid.set(true);
     await fixture.whenStable();
     await click(".refresh");
-    expect(host.refreshCount).toEqual(1);
+    expect(host.refreshCount).toBe(1);
   });
 
   it("Should switch between the read, edit and delete modes", async () => {
@@ -160,7 +161,7 @@ describe("AbstractWidget", () => {
     await click(".validate");
     expect(updateWidgetData).toHaveBeenCalledWith(3, { city: "Paris" });
     expectMode(WidgetMode.READ);
-    expect(host.refreshCount).toEqual(1);
+    expect(host.refreshCount).toBe(1);
   });
 
   it("Should stay in edit mode and display an error when the data can't be saved", async () => {
@@ -181,7 +182,7 @@ describe("AbstractWidget", () => {
     );
     expectMode(WidgetMode.EDIT);
     expect(widget.isWidgetDataSaved()).toBe(false);
-    expect(host.refreshCount).toEqual(0);
+    expect(host.refreshCount).toBe(0);
   });
 
   it("Should delete the widget", async () => {
@@ -213,6 +214,6 @@ describe("AbstractWidget", () => {
     await render();
     await click(".to-edit-mode");
     await click(".cancel-edition");
-    expect(host.cancelCount).toEqual(1);
+    expect(host.cancelCount).toBe(1);
   });
 });

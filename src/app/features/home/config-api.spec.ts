@@ -26,8 +26,8 @@ describe("ConfigApi", () => {
     configApi.exportConfig().subscribe((blob) => (exportedConfig = blob));
 
     const request = httpTestingController.expectOne(`${environment.backend_url}/dash-config`);
-    expect(request.request.method).toEqual("GET");
-    expect(request.request.responseType).toEqual("blob");
+    expect(request.request.method).toBe("GET");
+    expect(request.request.responseType).toBe("blob");
     request.flush(config);
     expect(exportedConfig).toEqual(config);
   });
@@ -38,7 +38,7 @@ describe("ConfigApi", () => {
     configApi.importConfig(file).subscribe({ complete: () => (completed = true) });
 
     const request = httpTestingController.expectOne(`${environment.backend_url}/dash-config`);
-    expect(request.request.method).toEqual("POST");
+    expect(request.request.method).toBe("POST");
     expect((request.request.body as FormData).get("file")).toEqual(file);
     request.flush(null, { status: 204, statusText: "No Content" });
     expect(completed).toBe(true);

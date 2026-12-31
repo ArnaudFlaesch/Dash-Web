@@ -15,7 +15,9 @@ function injectMiniWidgetPersistence(): WidgetPersistence {
   const service = inject(MiniWidgetService);
   return {
     updateWidgetData: (widgetId, data) => api.updateWidgetData(widgetId, data),
-    deleteWidget: (widgetId) => service.notifyMiniWidgetDeleted(widgetId)
+    deleteWidget: (widgetId) => {
+      service.notifyMiniWidgetDeleted(widgetId);
+    }
   };
 }
 
