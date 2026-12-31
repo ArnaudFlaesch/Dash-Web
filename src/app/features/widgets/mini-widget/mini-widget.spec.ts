@@ -3,8 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from "@angular/common
 import { Component, signal, Type } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { vi } from "vitest";
-import { environment } from "@environments/environment";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
+import { environment } from "@environments/environment";
 import { MiniWidgetService } from "@widgets/mini-widget-service";
 import { WIDGET_ID } from "@widgets/widget-tokens";
 import { MiniWidget } from "./mini-widget";

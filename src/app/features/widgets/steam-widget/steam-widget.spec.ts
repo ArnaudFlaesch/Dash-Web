@@ -1,16 +1,16 @@
-import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
-
+import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { vi } from "vitest";
-import { Page } from "@shared/pagination/page";
-import { environment } from "@environments/environment";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
+import { environment } from "@environments/environment";
+import { Page } from "@shared/pagination/page";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { GameDetails } from "@widgets/steam-widget/game-details/game-details";
+import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { GameInfoResponse, PlayerDataResponse } from "./steam";
 import { SteamWidget } from "./steam-widget";
-import { GameDetails } from "./game-details/game-details";
-import { provideHttpClient } from "@angular/common/http";
 
 describe("SteamWidget", () => {
   const steamUserId = "1337";
@@ -76,7 +76,7 @@ describe("SteamWidget", () => {
 
   /** Lets the resources receive the flushed responses, then load the requests depending on them. */
   async function flushResources(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     TestBed.tick();
   }
 
@@ -407,13 +407,17 @@ describe("SteamWidget", () => {
     expect(element.querySelector(".totalachievements")?.textContent).toEqual("Succès : 3");
   });
 
-  it("should load the achievements of the refreshed player and of the opened game", async () => {
+  it("should only load the achievements of the opened game", async () => {
     await createLoadedWidget(games);
 
     await togglePanel(1);
     httpTestingController.expectOne(`${ownedGamesUrl}/340/achievements`).flush({});
     await fixture.whenStable();
     httpTestingController.expectNone(achievementsUrl);
+
+    const [closedGame, openedGame] = getGameDetails();
+    expect(openedGame.querySelector(".no-achievements")).not.toBeNull();
+    expect(closedGame.querySelector(".no-achievements")).toBeNull();
   });
 
   it("should display a message for a game without achievements or without player stats", async () => {
@@ -488,5 +492,19 @@ describe("SteamWidget", () => {
     httpTestingController.expectOne(achievementsUrl).flush({ playerstats: {} });
     await fixture.whenStable();
     expect(getFirstGameDetails().achievements()).toEqual([]);
+  });
+
+  it("Should keep the edited configuration when the edition of a never saved widget is cancelled", async () => {
+    await createWidget();
+    await fixture.whenStable();
+    const input = element.querySelector<HTMLInputElement>("#steam-user-id-input")!;
+    input.value = "42";
+    input.dispatchEvent(new Event("input"));
+    await fixture.whenStable();
+
+    // A never saved widget has no cancel button, the edition can only be cancelled by the widget
+    fixture.debugElement.query(By.css("dash-widget")).triggerEventHandler("editionCancelled");
+    await fixture.whenStable();
+    expect(element.querySelector<HTMLInputElement>("#steam-user-id-input")!.value).toEqual("42");
   });
 });

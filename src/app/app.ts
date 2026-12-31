@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
-import { ThemeService } from "./core/theme/theme-service";
+import { ThemeService } from "@core/theme/theme-service";
 
 /** The redirection to the login page of a user without a valid token is done by the authGuard */
 @Component({

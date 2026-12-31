@@ -4,32 +4,32 @@
     <div class="forecast-selector">
       @for (date of forecastDays(); track date.getTime()) {
         <button
-          [color]="isSelectedDay(date) ? 'primary' : ''"
-          mat-raised-button
           (click)="selectDayForecast(date)"
+          [color]="isSelectedDay(date) ? 'primary' : ''"
           class="select-forecast"
+          mat-raised-button
         >
           {{ formatDate(date) | initialUppercase }}
         </button>
       }
 
       <button
-        [color]="isForecastModeWeek() ? 'primary' : ''"
-        mat-raised-button
-        id="toggle-week-forecast"
         (click)="selectWeekForecast()"
+        [color]="isForecastModeWeek() ? 'primary' : ''"
+        id="toggle-week-forecast"
+        mat-raised-button
       >
         {{ labels.week }}
       </button>
     </div>
     <div class="toggle-forecast">
-      <mat-slide-toggle color="primary" [formField]="displayAllForecastForm">
+      <mat-slide-toggle [formField]="displayAllForecastForm" color="primary">
         {{ labels.displayFullForecast }}
       </mat-slide-toggle>
     </div>
     <dash-weather-forecast
-      [forecast]="forecastToDisplay()"
       [forecastMode]="forecastMode()"
+      [forecast]="forecastToDisplay()"
       [timezone]="cityData().timezone"
     />
   </div>

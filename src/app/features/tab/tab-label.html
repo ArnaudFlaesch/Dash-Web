@@ -2,41 +2,41 @@
   <!-- Renaming or deleting the tab must not select it, so these events don't reach the tab -->
   <div class="tab-input row items-center gap-xs">
     <input
-      id="tab-name-input"
-      class="tab-name-input"
-      [attr.aria-label]="labels.tabName"
-      (keydown.enter)="$event.stopPropagation(); saveTabName()"
       (click)="$event.stopPropagation()"
       (dblclick)="saveTabName()"
+      (keydown.enter)="$event.stopPropagation(); saveTabName()"
+      [attr.aria-label]="labels.tabName"
       [formField]="tabLabelForm"
+      class="tab-name-input"
+      id="tab-name-input"
     />
     <mat-icon
-      class="save-tab-button accent-text"
-      role="button"
-      [attr.aria-label]="labels.saveName"
-      [title]="labels.save"
+      (click)="$event.stopPropagation(); saveTabName()"
       (keydown.enter)="$event.stopPropagation(); saveTabName()"
       (keydown.space)="$event.preventDefault(); $event.stopPropagation(); saveTabName()"
-      (click)="$event.stopPropagation(); saveTabName()"
+      [attr.aria-label]="labels.saveName"
+      [title]="labels.save"
+      class="save-tab-button accent-text"
+      role="button"
       tabindex="0"
     >
       check
     </mat-icon>
     <mat-icon
-      class="delete-tab-button"
-      role="button"
-      [attr.aria-label]="labels.deleteTab"
-      [title]="labels.deleteTab"
+      (click)="$event.stopPropagation(); deleteTabFromDash()"
       (keydown.enter)="$event.stopPropagation(); deleteTabFromDash()"
       (keydown.space)="$event.preventDefault(); $event.stopPropagation(); deleteTabFromDash()"
-      (click)="$event.stopPropagation(); deleteTabFromDash()"
+      [attr.aria-label]="labels.deleteTab"
+      [title]="labels.deleteTab"
+      class="delete-tab-button"
+      role="button"
       tabindex="0"
     >
       delete
     </mat-icon>
   </div>
 } @else {
-  <div class="tab-label" (dblclick)="toggleEditMode()">
+  <div (dblclick)="toggleEditMode()" class="tab-label">
     {{ tabLabel() }}
   </div>
 }

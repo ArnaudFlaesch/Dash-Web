@@ -2,10 +2,10 @@ import { HttpClient } from "@angular/common/http";
 import { inject, Service } from "@angular/core";
 import { Observable } from "rxjs";
 import { environment } from "@environments/environment";
-import { Tab } from "@features/tab/tab";
+import { Tab } from "./tab";
 
 @Service()
-export class TabService {
+export class TabApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.backend_url}/tabs`;
 

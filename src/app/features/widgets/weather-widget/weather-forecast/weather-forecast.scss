@@ -2,7 +2,6 @@
 
 // Horizontally scrollable list of forecast cards
 .forecast-row {
-  gap: $space-sm;
   overflow-x: auto;
   padding-bottom: $space-xs;
   scroll-snap-type: x proximity;
@@ -17,9 +16,6 @@
   scroll-snap-align: start;
 
   .forecast {
-    align-items: center;
-    justify-content: space-between;
-
     &-time {
       margin: auto 0;
       white-space: nowrap;

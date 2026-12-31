@@ -1,6 +1,6 @@
 @use "mixins" as *;
 
-// The colors of the tiles come from the `tile` class
+// The colors and the color transitions of the tiles come from the `tile` class
 #widget-types-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
@@ -9,13 +9,9 @@
 }
 
 .widget-type-tile {
-  justify-content: center;
   padding: $space-md $space-sm;
-  border-radius: $border-radius-lg;
+  border-radius: $radius-lg;
   font-weight: 500;
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
 
   mat-icon {
     @include icon-size(2rem);

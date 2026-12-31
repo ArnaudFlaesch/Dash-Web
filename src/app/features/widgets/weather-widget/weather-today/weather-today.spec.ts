@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { WeatherToday } from "./weather-today";
 import { DecimalPipe } from "@angular/common";
 import { LOCALE_ID } from "@angular/core";
-import { weatherData } from "../weather-widget-fixtures";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { weatherData } from "@widgets/weather-widget/weather-widget-fixtures";
+import { WeatherToday } from "./weather-today";
 
 describe("WeatherToday", () => {
   let fixture: ComponentFixture<WeatherToday>;

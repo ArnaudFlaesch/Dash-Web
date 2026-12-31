@@ -1,14 +1,7 @@
 @use "mixins" as *;
 
-// The sun times go below the current weather when the widget is narrow
-.weather-today-container {
-  flex-wrap: wrap;
-  gap: $space-sm;
-}
-
 .weather-container {
   flex: 1 0 auto;
-  gap: $space-xs;
 
   img {
     width: 4rem;
@@ -17,7 +10,7 @@
 
   .temperature {
     white-space: nowrap;
-    font-family: $font-display;
+    font-family: $font-family-display;
     font-size: 1.5rem;
     font-weight: 500;
   }
@@ -25,7 +18,6 @@
 
 .time-data-container {
   flex: 0 0 auto;
-  gap: $space-xs;
   margin: auto 0;
 
   .sunrise-time {

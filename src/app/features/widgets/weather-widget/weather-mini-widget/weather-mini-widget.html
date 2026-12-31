@@ -1,35 +1,35 @@
 <dash-mini-widget
-  [isFormValid]="isFormValid()"
-  [widgetData]="widgetData()"
-  [isWidgetLoaded]="isWidgetLoaded()"
-  (refreshWidgetAction)="refreshWidget()"
   (editionCancelled)="restoreSavedConfig()"
+  (refreshWidgetAction)="refreshWidget()"
+  [isFormValid]="isFormValid()"
+  [isWidgetLoaded]="isWidgetLoaded()"
+  [widgetData]="widgetData()"
 >
   <ng-template #editComponent>
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>{{ labels.city }}</mat-label>
-      <input id="city-name-input" matInput [formField]="configForm.city" [placeholder]="labels.enterCityName" />
+      <input [formField]="configForm.city" [placeholder]="labels.enterCityName" id="city-name-input" matInput />
     </mat-form-field>
   </ng-template>
 
   <ng-template #body>
     @if (weather(); as weather) {
-      <div class="mini-widget-weather-container row">
+      <div class="mini-widget-weather-container row items-center">
         <img
-          class="current-weather-icon"
-          [ngSrc]="getIconFromWeatherApi(weather.weather[0].icon)"
-          width="100"
-          height="100"
-          [matTooltip]="weather.weather[0].description | initialUppercase"
-          matTooltipTouchGestures="off"
           [alt]="weather.weather[0].description"
+          [matTooltip]="weather.weather[0].description | initialUppercase"
+          [ngSrc]="getIconFromWeatherApi(weather.weather[0].icon)"
+          class="current-weather-icon"
+          height="100"
+          matTooltipTouchGestures="off"
+          width="100"
         />
         <div class="weather-data-container column justify-center">
           <div class="city-name">{{ config().city }}</div>
-          <div class="temperature-container muted-text row">
+          <div class="temperature-container muted-text row items-center">
             <mat-icon [matTooltip]="labels.currentTemperature" matTooltipTouchGestures="off"
-              >device_thermostat</mat-icon
-            >
+              >device_thermostat
+            </mat-icon>
             <div>{{ weather.main.temp | number: "1.0-1" }} {{ labels.celsius }}</div>
           </div>
         </div>

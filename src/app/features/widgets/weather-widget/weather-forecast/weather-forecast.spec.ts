@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ForecastMode } from "@widgets/weather-widget/weather";
+import { forecastData } from "@widgets/weather-widget/weather-widget-fixtures";
 import { WeatherForecast } from "./weather-forecast";
-import { ForecastMode } from "../weather";
-import { forecastData } from "../weather-widget-fixtures";
 
 // The test forecasts are on 06/03/2022 at 18:00 and 21:00 UTC, 07/03/2022 at 09:00 UTC and 09/03/2022 at 16:00 UTC
 describe("WeatherForecast", () => {

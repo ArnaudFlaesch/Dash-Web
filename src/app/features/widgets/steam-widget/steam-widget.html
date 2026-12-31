@@ -1,14 +1,14 @@
 <dash-widget
-  [widgetData]="widgetData()"
-  [isFormValid]="isFormValid()"
-  (refreshWidgetAction)="refreshWidget()"
   (editionCancelled)="restoreSavedConfig()"
+  (refreshWidgetAction)="refreshWidget()"
+  [isFormValid]="isFormValid()"
   [isWidgetLoaded]="true"
+  [widgetData]="widgetData()"
 >
   <ng-template #headerIcon>
     @if (playerData(); as playerData) {
       <a [href]="playerData.profileurl" class="steam-header">
-        <img [ngSrc]="playerData.avatar" width="32" height="32" [alt]="playerData.personaname" />
+        <img [alt]="playerData.personaname" [ngSrc]="playerData.avatar" height="32" width="32" />
       </a>
     }
   </ng-template>
@@ -25,29 +25,29 @@
     <mat-form-field appearance="outline">
       <mat-label id="steam-user-id-label">{{ labels.steamUser }}</mat-label>
       <input
-        matInput
-        id="steam-user-id-input"
         [formField]="configForm.steamUserId"
         [placeholder]="labels.enterSteamUserId"
+        id="steam-user-id-input"
+        matInput
       />
     </mat-form-field>
   </ng-template>
 
   <ng-template #body>
     <dash-steam-widget-view
-      class="steam-widget-view column"
-      [searchQuery]="searchQuery()"
-      [isGamesListDisplayed]="isGamesListDisplayed()"
-      [isGamesLoading]="isOwnedGamesLoading()"
-      [games]="ownedGamesDisplay()"
-      [gameCount]="gameCount()"
-      [pageNumber]="pageNumber()"
-      [achievementsByAppId]="achievementsByAppId()"
-      [loadingAchievementsAppIds]="loadingAchievementsAppIds()"
+      (achievementsRequested)="loadAchievements($event)"
+      (pageChanged)="onPageChanged($event)"
       (searchChanged)="onSearchChanged($event)"
       (searchReset)="resetSearch()"
-      (pageChanged)="onPageChanged($event)"
-      (achievementsRequested)="loadAchievements($event)"
+      [achievementsByAppId]="achievementsByAppId()"
+      [gameCount]="gameCount()"
+      [games]="ownedGamesDisplay()"
+      [isGamesListDisplayed]="isGamesListDisplayed()"
+      [isGamesLoading]="isOwnedGamesLoading()"
+      [loadingAchievementsAppIds]="loadingAchievementsAppIds()"
+      [pageNumber]="pageNumber()"
+      [searchQuery]="searchQuery()"
+      class="steam-widget-view column"
     />
   </ng-template>
 </dash-widget>

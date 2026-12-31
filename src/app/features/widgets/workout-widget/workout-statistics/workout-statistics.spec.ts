@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { BaseChartDirective, provideCharts, withDefaultRegisterables } from "ng2-charts";
-import { WorkoutType } from "../workout";
+import { WorkoutType } from "@widgets/workout-widget/workout";
 import { WorkoutStatistics } from "./workout-statistics";
 
 describe("WorkoutStatistics", () => {

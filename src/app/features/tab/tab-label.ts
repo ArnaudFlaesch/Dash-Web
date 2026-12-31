@@ -1,8 +1,8 @@
 import { Component, input, linkedSignal, output } from "@angular/core";
 import { form, FormField } from "@angular/forms/signals";
 import { MatIcon } from "@angular/material/icon";
-import { Tab } from "@features/tab/tab";
 import { requiredText } from "@shared/forms/form-validators";
+import { Tab } from "./tab";
 
 @Component({
   selector: "dash-tab-label",
@@ -11,22 +11,20 @@ import { requiredText } from "@shared/forms/form-validators";
   imports: [MatIcon, FormField]
 })
 export class TabLabel {
+  public readonly tab = input.required<Tab>();
+  public readonly tabDeleted = output<number>();
+  /** The new name of the tab, without its surrounding spaces. */
+  public readonly tabRenamed = output<string>();
+  // The edition is closed once the renamed tab is received, so it stays open when the renaming fails
+  public readonly editMode = linkedSignal({ source: this.tab, computation: () => false });
+  public readonly tabLabel = linkedSignal(() => this.tab().label);
+  public readonly tabLabelForm = form(this.tabLabel, (path) => requiredText(path));
   protected readonly labels = {
     tabName: "Nom de l'onglet",
     saveName: "Enregistrer le nom",
     save: "Enregistrer",
     deleteTab: "Supprimer l'onglet"
   };
-
-  public readonly tab = input.required<Tab>();
-  public readonly tabDeleted = output<number>();
-  /** The new name of the tab, without its surrounding spaces. */
-  public readonly tabRenamed = output<string>();
-
-  // The edition is closed once the renamed tab is received, so it stays open when the renaming fails
-  public readonly editMode = linkedSignal({ source: this.tab, computation: () => false });
-  public readonly tabLabel = linkedSignal(() => this.tab().label);
-  public readonly tabLabelForm = form(this.tabLabel, (path) => requiredText(path));
 
   public deleteTabFromDash(): void {
     this.tabDeleted.emit(this.tab().id);

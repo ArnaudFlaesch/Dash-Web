@@ -19,16 +19,16 @@ import TileWMS from "ol/source/TileWMS";
 import View from "ol/View";
 import {
   AIRPARIF_WEBSITE_URL,
-  AirparifIndice,
-  ForecastMode,
   AirparifCouleur,
   AirparifForecast,
-  IndiceDetails,
-  Pollutant,
+  AirparifIndice,
+  ForecastMode,
   getIndiceClass,
-  getIndiceLabel
-} from "../airparif";
-import { SidebarControl } from "../sidebar-control";
+  getIndiceLabel,
+  IndiceDetails,
+  Pollutant
+} from "@widgets/airparif-widget/airparif";
+import { SidebarControl } from "@widgets/airparif-widget/sidebar-control";
 
 @Component({
   selector: "dash-airparif-map",
@@ -37,6 +37,28 @@ import { SidebarControl } from "../sidebar-control";
   imports: [MatIcon, MatProgressBar, DatePipe]
 })
 export class AirparifMap implements AfterViewInit, OnDestroy {
+  public readonly airParifCouleursIndices = input.required<AirparifCouleur[]>();
+  public readonly airParifForecast = input.required<AirparifForecast[]>();
+  public readonly airParifApiKey = input<string>();
+  public readonly isLoading = input(false);
+  public readonly globalIndiceDetails = computed(() => {
+    const forecast = this.forecastToDisplay();
+    return forecast ? this.getIndiceDetails(forecast.indice) : undefined;
+  });
+  public map: Map | undefined;
+  public readonly airParifWebsiteUrl = AIRPARIF_WEBSITE_URL;
+  protected readonly labels = {
+    airQuality: "Qualité de l'air",
+    close: "Fermer",
+    today: "Aujourd'hui",
+    tomorrow: "Demain",
+    globalIndice: "Indice global",
+    pollutantDetails: "Détail par polluant",
+    mapLegend: "Légende de la carte",
+    source: "Source : Airparif",
+    noForecast: "Aucune prévision disponible",
+    noForecastHint: "Vérifiez la clé d'API et le code commune dans la configuration du widget."
+  };
   private readonly POLLUTANTS: Pollutant[] = [
     { key: "no2", formula: "NO₂", name: "Dioxyde d'azote" },
     { key: "o3", formula: "O₃", name: "Ozone" },
@@ -44,7 +66,15 @@ export class AirparifMap implements AfterViewInit, OnDestroy {
     { key: "pm25", formula: "PM₂.₅", name: "Particules fines < 2,5 µm" },
     { key: "so2", formula: "SO₂", name: "Dioxyde de soufre" }
   ];
-
+  public readonly pollutants = computed(() => {
+    const forecast = this.forecastToDisplay();
+    return forecast
+      ? this.POLLUTANTS.map((pollutant) => ({
+          ...pollutant,
+          indice: forecast[pollutant.key]
+        }))
+      : [];
+  });
   // Keyed by the keys of the enum, sent by the API
   private readonly INDICE_DETAILS: Record<keyof typeof AirparifIndice, IndiceDetails> = {
     BON: {
@@ -72,62 +102,21 @@ export class AirparifMap implements AfterViewInit, OnDestroy {
       advice: "Évitez toute activité physique en extérieur."
     }
   };
-
   private readonly SIDEBAR_PANE_ID = "home";
-
   private readonly AIRPARIF_WMS_URL = "https://magellan.airparif.asso.fr/geoserver/siteweb/wms";
-
-  protected readonly labels = {
-    airQuality: "Qualité de l'air",
-    close: "Fermer",
-    today: "Aujourd'hui",
-    tomorrow: "Demain",
-    globalIndice: "Indice global",
-    pollutantDetails: "Détail par polluant",
-    mapLegend: "Légende de la carte",
-    source: "Source : Airparif",
-    noForecast: "Aucune prévision disponible",
-    noForecastHint: "Vérifiez la clé d'API et le code commune dans la configuration du widget."
-  };
-
   private readonly mapContainer = viewChild<ElementRef<HTMLElement>>("map");
   private readonly sidebarContainer = viewChild<ElementRef<HTMLElement>>("sidebar");
-  public readonly airParifCouleursIndices = input.required<AirparifCouleur[]>();
-  public readonly airParifForecast = input.required<AirparifForecast[]>();
-  public readonly airParifApiKey = input<string>();
-  public readonly isLoading = input(false);
-
   private readonly forecastMode = signal(ForecastMode.TODAY);
   // Forecast of the selected day, also when the forecasts are refreshed
   public readonly forecastToDisplay = computed<AirparifForecast | undefined>(
     () => this.airParifForecast()[this.forecastMode() === ForecastMode.TODAY ? 0 : 1]
   );
-
-  public readonly pollutants = computed(() => {
-    const forecast = this.forecastToDisplay();
-    return forecast
-      ? this.POLLUTANTS.map((pollutant) => ({
-          ...pollutant,
-          indice: forecast[pollutant.key]
-        }))
-      : [];
-  });
-
-  public readonly globalIndiceDetails = computed(() => {
-    const forecast = this.forecastToDisplay();
-    return forecast ? this.getIndiceDetails(forecast.indice) : undefined;
-  });
-
   public readonly isForecastModeToday = computed(() => this.forecastMode() === ForecastMode.TODAY);
   public readonly isForecastModeTomorrow = computed(
     () => this.forecastMode() === ForecastMode.TOMORROW
   );
-
-  public map: Map | undefined;
   private sidebarControl: SidebarControl | undefined;
   private forecastLayers: Record<ForecastMode, TileLayer<TileWMS>> | undefined;
-
-  public readonly airParifWebsiteUrl = AIRPARIF_WEBSITE_URL;
 
   public ngAfterViewInit(): void {
     this.initMap();

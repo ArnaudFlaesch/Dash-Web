@@ -36,6 +36,16 @@ import { InitialUppercasePipe } from "@shared/text/initial-uppercase-pipe";
   ]
 })
 export class CalendarWidgetView {
+  public readonly events = input.required<CalendarEvent[]>();
+  public readonly eventSelected = output<CalendarEvent>();
+  public readonly viewDate = signal(new Date());
+  public readonly view = signal(CalendarView.Month);
+  public readonly activeDayIsOpen = signal(true);
+  public readonly isCalendarViewMonth = computed(() => this.view() === CalendarView.Month);
+  public readonly isCalendarViewWeek = computed(() => this.view() === CalendarView.Week);
+  public readonly isCalendarViewDay = computed(() => this.view() === CalendarView.Day);
+  public readonly calendarView = CalendarView;
+  public readonly weekStartsOn = 1;
   protected readonly labels = {
     previous: "Précédent",
     today: "Aujourd'hui",
@@ -44,20 +54,6 @@ export class CalendarWidgetView {
     month: "Mois",
     week: "Semaine"
   };
-
-  public readonly events = input.required<CalendarEvent[]>();
-  public readonly eventSelected = output<CalendarEvent>();
-
-  public readonly viewDate = signal(new Date());
-  public readonly view = signal(CalendarView.Month);
-  public readonly activeDayIsOpen = signal(true);
-
-  public readonly isCalendarViewMonth = computed(() => this.view() === CalendarView.Month);
-  public readonly isCalendarViewWeek = computed(() => this.view() === CalendarView.Week);
-  public readonly isCalendarViewDay = computed(() => this.view() === CalendarView.Day);
-
-  public readonly calendarView = CalendarView;
-  public readonly weekStartsOn = 1;
 
   public displayTodaysDate(): string {
     return format(new Date(), "eee dd", { locale: fr });

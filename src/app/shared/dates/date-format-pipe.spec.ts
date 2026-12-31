@@ -1,5 +1,5 @@
-import { DateFormatPipe } from "./date-format-pipe";
 import { describe, expect, it, vi } from "vitest";
+import { DateFormatPipe } from "./date-format-pipe";
 
 describe("DateFormatPipe", () => {
   const component = new DateFormatPipe();

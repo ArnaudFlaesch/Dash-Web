@@ -1,8 +1,8 @@
 import { TestBed } from "@angular/core/testing";
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from "@angular/router";
 import { vi } from "vitest";
-import { AuthService } from "./auth-service";
 import { authGuard } from "./auth-guard";
+import { AuthService } from "./auth-service";
 
 describe("authGuard", () => {
   function runGuard(): ReturnType<typeof authGuard> {

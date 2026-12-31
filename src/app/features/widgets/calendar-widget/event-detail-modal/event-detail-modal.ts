@@ -1,4 +1,5 @@
 import { Component, inject } from "@angular/core";
+import { MatButton } from "@angular/material/button";
 import {
   MAT_DIALOG_DATA,
   MatDialogActions,
@@ -8,7 +9,6 @@ import {
 } from "@angular/material/dialog";
 import { CalendarEvent } from "angular-calendar";
 import { DateFormatPipe } from "@shared/dates/date-format-pipe";
-import { MatButton } from "@angular/material/button";
 
 @Component({
   selector: "dash-event-detail-modal",
@@ -23,11 +23,10 @@ import { MatButton } from "@angular/material/button";
   ]
 })
 export class EventDetailModal {
+  public readonly eventDetail = inject<CalendarEvent>(MAT_DIALOG_DATA);
   protected readonly labels = {
     start: "Début",
     end: "Fin",
     ok: "Ok"
   };
-
-  public readonly eventDetail = inject<CalendarEvent>(MAT_DIALOG_DATA);
 }

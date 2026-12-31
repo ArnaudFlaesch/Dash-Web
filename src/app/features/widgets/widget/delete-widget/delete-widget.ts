@@ -9,12 +9,11 @@ import { MatIcon } from "@angular/material/icon";
   imports: [MatButton, MatIcon]
 })
 export class DeleteWidget {
+  public readonly validateWidgetDeletion = output();
+  public readonly cancelWidgetDeletion = output();
   protected readonly labels = {
     confirmDeletion: "Êtes-vous sûr de vouloir supprimer ce widget ?",
     cancel: "Annuler",
     delete: "Supprimer"
   };
-
-  public readonly validateWidgetDeletion = output();
-  public readonly cancelWidgetDeletion = output();
 }

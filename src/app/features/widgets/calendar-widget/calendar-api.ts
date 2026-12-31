@@ -5,7 +5,7 @@ import { environment } from "@environments/environment";
 import { CalendarData } from "./calendar-data";
 
 @Service()
-export class CalendarWidgetService {
+export class CalendarApi {
   private readonly http = inject(HttpClient);
 
   public getCalendarEvents(calendarUrl: string): Observable<CalendarData[]> {

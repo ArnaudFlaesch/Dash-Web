@@ -7,8 +7,8 @@ import { ChartConfiguration, ChartData, ChartTypeRegistry } from "chart.js";
 import { format, startOfMonth } from "date-fns";
 import { fr } from "date-fns/locale";
 import { BaseChartDirective } from "ng2-charts";
-import { ActivitiesOfMonth, Activity, parseStartDateLocal } from "../strava";
-import { StravaActivities } from "../strava-activities/strava-activities";
+import { ActivitiesOfMonth, Activity, parseStartDateLocal } from "@widgets/strava-widget/strava";
+import { StravaActivities } from "@widgets/strava-widget/strava-activities/strava-activities";
 
 @Component({
   selector: "dash-strava-widget-view",
@@ -17,6 +17,35 @@ import { StravaActivities } from "../strava-activities/strava-activities";
   imports: [BaseChartDirective, MatIcon, MatTooltip, MatButton, DecimalPipe, StravaActivities]
 })
 export class StravaWidgetView {
+  public readonly isUserLoggedIn = input.required<boolean>();
+  /** Page of activities, the most recent first. */
+  public readonly activities = input.required<Activity[]>();
+  public readonly pageNumber = input.required<number>();
+  /** Number of activities of a full page. */
+  public readonly paginationActivities = input.required<number>();
+  public readonly loginRequested = output();
+  public readonly moreRecentActivitiesRequested = output();
+  public readonly olderActivitiesRequested = output();
+  /** Totals of the displayed activities, distance in kilometers and elevation in meters. */
+  public readonly activitiesSummary = computed(() => ({
+    count: this.activities().length,
+    distance: this.getTotalDistanceInKilometers(this.activities()),
+    elevation: this.activities().reduce(
+      (elevation, activity) => elevation + activity.totalElevationGain,
+      0
+    )
+  }));
+  public readonly chartOptions: ChartConfiguration["options"] = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } } },
+    elements: { bar: { borderRadius: 6 } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { beginAtZero: true },
+      activities: { position: "right", beginAtZero: true, grid: { display: false } }
+    }
+  };
   protected readonly labels = {
     activities: "Activités",
     kilometers: "km",
@@ -32,17 +61,6 @@ export class StravaWidgetView {
     connectStravaAccount: "Connectez votre compte Strava pour suivre vos activités.",
     loginToStrava: "Se connecter à Strava"
   };
-
-  public readonly isUserLoggedIn = input.required<boolean>();
-  /** Page of activities, the most recent first. */
-  public readonly activities = input.required<Activity[]>();
-  public readonly pageNumber = input.required<number>();
-  /** Number of activities of a full page. */
-  public readonly paginationActivities = input.required<number>();
-  public readonly loginRequested = output();
-  public readonly moreRecentActivitiesRequested = output();
-  public readonly olderActivitiesRequested = output();
-
   /** Activities grouped by the month where they took place, the oldest month first. */
   private readonly activitiesByMonth = computed<ActivitiesOfMonth[]>(() => {
     const activitiesByMonth = new Map<number, ActivitiesOfMonth>();
@@ -56,7 +74,6 @@ export class StravaWidgetView {
     }
     return [...activitiesByMonth.values()];
   });
-
   public readonly activitiesChartData = computed<
     ChartData<keyof ChartTypeRegistry, number[], string>
   >(() => {
@@ -85,28 +102,6 @@ export class StravaWidgetView {
       ]
     };
   });
-
-  /** Totals of the displayed activities, distance in kilometers and elevation in meters. */
-  public readonly activitiesSummary = computed(() => ({
-    count: this.activities().length,
-    distance: this.getTotalDistanceInKilometers(this.activities()),
-    elevation: this.activities().reduce(
-      (elevation, activity) => elevation + activity.totalElevationGain,
-      0
-    )
-  }));
-
-  public readonly chartOptions: ChartConfiguration["options"] = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } } },
-    elements: { bar: { borderRadius: 6 } },
-    scales: {
-      x: { grid: { display: false } },
-      y: { beginAtZero: true },
-      activities: { position: "right", beginAtZero: true, grid: { display: false } }
-    }
-  };
 
   /** Oldest activities first. */
   private byOldestActivity(activityA: Activity, activityB: Activity): number {

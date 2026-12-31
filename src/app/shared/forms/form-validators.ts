@@ -1,4 +1,4 @@
-import { pattern, PathKind, required, SchemaPath, SchemaPathRules } from "@angular/forms/signals";
+import { PathKind, pattern, required, SchemaPath, SchemaPathRules } from "@angular/forms/signals";
 
 /** The text field must contain at least one non-whitespace character. */
 export function requiredText<TPathKind extends PathKind = PathKind.Root>(

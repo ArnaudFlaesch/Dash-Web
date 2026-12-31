@@ -17,7 +17,7 @@ import {
 } from "./workout-payload";
 
 @Service()
-export class WorkoutWidgetService {
+export class WorkoutApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.backend_url}/workout`;
   private readonly dateFormat = "yyyy-MM-dd";

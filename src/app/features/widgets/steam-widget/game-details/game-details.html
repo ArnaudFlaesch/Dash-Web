@@ -1,12 +1,12 @@
 <mat-expansion-panel
-  class="game-panel flat-panel highlight-expanded"
-  [title]="gameInfo().name"
   (opened)="achievementsRequested.emit()"
+  [title]="gameInfo().name"
+  class="game-panel flat-panel highlight-expanded"
 >
   <mat-expansion-panel-header>
     <mat-panel-title>
       <div class="game-info row items-center gap-sm">
-        <img [ngSrc]="gameInfo().gameImgSrc" width="32" height="32" [alt]="labels.gameIcon" />
+        <img [alt]="labels.gameIcon" [ngSrc]="gameInfo().gameImgSrc" height="32" width="32" />
         <p class="ellipsis">{{ gameInfo().name }}</p>
       </div>
     </mat-panel-title>
@@ -15,7 +15,7 @@
     <div class="game-data-container column gap-sm">
       @if (achievementList().length) {
         <a [href]="gameInfo().playerAchievementUrl" class="achievements-progress row items-center gap-sm">
-          <mat-progress-bar mode="determinate" [value]="completionStatus()" />
+          <mat-progress-bar [value]="completionStatus()" mode="determinate" />
           <span class="progress-value accent-text">{{ completionStatus() }}{{ labels.percent }}</span>
         </a>
 
@@ -24,14 +24,14 @@
             <div class="totalachievements">{{ labels.achievements }} {{ achievementList().length }}</div>
             <div class="completed-achievements">{{ labels.completedAchievements }} {{ completedCount() }}</div>
           </a>
-          <a mat-stroked-button [href]="gameInfo().appIdLink" class="community-hub-link">
+          <a [href]="gameInfo().appIdLink" class="community-hub-link" mat-stroked-button>
             <mat-icon>forum</mat-icon>
             {{ labels.communityHub }}
           </a>
         </div>
       } @else if (isLoading()) {
         <div class="centered">
-          <mat-progress-spinner mode="indeterminate" diameter="28" />
+          <mat-progress-spinner diameter="28" mode="indeterminate" />
         </div>
       } @else {
         <div class="no-achievements muted-text row items-center gap-sm">

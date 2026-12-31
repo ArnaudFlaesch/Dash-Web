@@ -2,9 +2,9 @@ import { DecimalPipe, NgOptimizedImage } from "@angular/common";
 import { Component, input } from "@angular/core";
 import { MatIcon } from "@angular/material/icon";
 import { MatTooltip } from "@angular/material/tooltip";
-import { InitialUppercasePipe } from "@shared/text/initial-uppercase-pipe";
 import { dateInTimezone } from "@shared/dates/timezone";
-import { ForecastMode, Forecast, getWeatherIconUrl } from "../weather";
+import { InitialUppercasePipe } from "@shared/text/initial-uppercase-pipe";
+import { Forecast, ForecastMode, getWeatherIconUrl } from "@widgets/weather-widget/weather";
 
 @Component({
   selector: "dash-weather-forecast",
@@ -13,6 +13,9 @@ import { ForecastMode, Forecast, getWeatherIconUrl } from "../weather";
   imports: [NgOptimizedImage, MatTooltip, MatIcon, InitialUppercasePipe, DecimalPipe]
 })
 export class WeatherForecast {
+  public readonly forecast = input.required<Forecast[]>();
+  public readonly timezone = input(0);
+  public readonly forecastMode = input<ForecastMode>(ForecastMode.DAY);
   protected readonly labels = {
     maxTemperature: "Température maximale",
     celsius: "°C",
@@ -20,10 +23,6 @@ export class WeatherForecast {
     humidity: "Humidité",
     percent: "%"
   };
-
-  public readonly forecast = input.required<Forecast[]>();
-  public readonly timezone = input(0);
-  public readonly forecastMode = input<ForecastMode>(ForecastMode.DAY);
 
   public getIconFromWeatherApi(icon: string): string {
     return getWeatherIconUrl(icon);

@@ -1,31 +1,21 @@
-import { HttpErrorResponse } from "@angular/common/http";
 import { Component, computed, inject, signal, viewChild } from "@angular/core";
-import { rxResource } from "@angular/core/rxjs-interop";
+import { form, FormField, pattern } from "@angular/forms/signals";
 import { MatFormField, MatHint, MatLabel } from "@angular/material/form-field";
 import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
 import { MatTooltip } from "@angular/material/tooltip";
-import { catchError, forkJoin, of } from "rxjs";
-import { Widget } from "@widgets/widget/widget";
-import { injectWidgetData } from "@widgets/widget-tokens";
-import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { AirparifMap } from "./airparif-map/airparif-map";
-import { AirparifWidgetService } from "./airparif-widget-service";
-import {
-  AIRPARIF_WEBSITE_URL,
-  AirparifIndice,
-  AirparifCouleur,
-  AirparifForecast,
-  getIndiceClass,
-  getIndiceLabel
-} from "./airparif";
-import { form, FormField, pattern } from "@angular/forms/signals";
 import { requiredText } from "@shared/forms/form-validators";
+import { AirparifMap } from "@widgets/airparif-widget/airparif-map/airparif-map";
+import { injectWidgetData } from "@widgets/widget-tokens";
+import { Widget } from "@widgets/widget/widget";
+import { AIRPARIF_WEBSITE_URL, AirparifIndice, getIndiceClass, getIndiceLabel } from "./airparif";
+import { AirparifService } from "./airparif-service";
 
 @Component({
   selector: "dash-airparif-widget",
   templateUrl: "./airparif-widget.html",
   styleUrl: "./airparif-widget.scss",
+  providers: [AirparifService],
   imports: [
     Widget,
     MatIcon,
@@ -39,22 +29,6 @@ import { requiredText } from "@shared/forms/form-validators";
   ]
 })
 export class AirparifWidget {
-  protected readonly labels = {
-    title: "Airparif",
-    seeAirQualityDetails: "Voir le détail de la qualité de l'air",
-    apiKey: "Clé d'API",
-    apiKeyPlaceholder: "Saisissez la clé d'API Airparif",
-    communeCode: "Code commune",
-    communeCodePlaceholder: "Saisissez le code commune",
-    communeCodeHint: "Code INSEE à 5 chiffres, par exemple 75112 pour Paris 12e"
-  };
-
-  private readonly ERROR_MESSAGES = {
-    gettingAirparifForecast: "Erreur lors de la récupération des prévisions d'Airparif."
-  };
-
-  private readonly airParifMap = viewChild(AirparifMap);
-
   public readonly config = signal({
     airParifApiKey: injectWidgetData("airParifApiKey", ""),
     communeInseeCode: injectWidgetData("communeInseeCode", "")
@@ -66,43 +40,30 @@ export class AirparifWidget {
     pattern(path.communeInseeCode, /^\s*\d[\dAB]\d{3}\s*$/i);
   });
   public readonly isWidgetLoaded = signal(true);
-  // A new object on each refresh, so that the resource reloads even if the commune is unchanged
-  private readonly refreshedCommune = signal<{ communeInseeCode: string } | undefined>(undefined);
-
-  /** Forecast of the commune saved on the last refresh, with the colors of the indices. */
-  public readonly airParifResource = rxResource({
-    params: () => this.refreshedCommune(),
-    stream: ({ params: { communeInseeCode } }) =>
-      forkJoin([
-        this.airParifWidgetService.getCommunePrevision(communeInseeCode),
-        this.airParifWidgetService.getColors()
-      ]).pipe(
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingAirparifForecast);
-          return of<[AirparifForecast[], AirparifCouleur[]]>([[], []]);
-        })
-      ),
-    defaultValue: [[], []] as [AirparifForecast[], AirparifCouleur[]]
-  });
-
-  public readonly airParifForecast = computed(() => this.airParifResource.value()[0]);
-  public readonly airParifCouleursIndices = computed(() => this.airParifResource.value()[1]);
   public readonly isFormValid = computed(() => this.configForm().valid());
   public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
   public readonly airParifWebsiteUrl = AIRPARIF_WEBSITE_URL;
-
-  private readonly errorHandlerService = inject(ErrorHandlerService);
-  private readonly airParifWidgetService = inject(AirparifWidgetService);
+  protected readonly labels = {
+    title: "Airparif",
+    seeAirQualityDetails: "Voir le détail de la qualité de l'air",
+    apiKey: "Clé d'API",
+    apiKeyPlaceholder: "Saisissez la clé d'API Airparif",
+    communeCode: "Code commune",
+    communeCodePlaceholder: "Saisissez le code commune",
+    communeCodeHint: "Code INSEE à 5 chiffres, par exemple 75112 pour Paris 12e"
+  };
+  private readonly airParifMap = viewChild(AirparifMap);
+  private readonly airparifService = inject(AirparifService);
+  public readonly airParifForecast = this.airparifService.forecast;
+  public readonly airParifCouleursIndices = this.airparifService.couleursIndices;
+  public readonly isForecastLoading = this.airparifService.isLoading;
   // Configuration of the last refresh, restored when the edition is cancelled
   private savedConfig = this.config();
 
   public refreshWidget(): void {
     if (this.isFormValid()) {
       this.savedConfig = this.config();
-      // The pattern allows surrounding spaces and lowercase Corsican codes (2a / 2b)
-      this.refreshedCommune.set({
-        communeInseeCode: this.config().communeInseeCode.trim().toUpperCase()
-      });
+      this.airparifService.refresh(this.config().communeInseeCode);
     }
   }
 

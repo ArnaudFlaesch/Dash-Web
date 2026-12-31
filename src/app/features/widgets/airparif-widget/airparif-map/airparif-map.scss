@@ -3,7 +3,7 @@
 .map-frame {
   position: relative;
   overflow: hidden;
-  border-radius: $border-radius-lg;
+  border-radius: $radius-lg;
 }
 
 #map-loading {
@@ -29,7 +29,7 @@ $indice-dot-size: 10px;
   width: min(#{$sidebar-width}, calc(100% - #{$sidebar-margin * 2}));
   overflow: hidden;
   z-index: 1000;
-  border-radius: $border-radius-lg;
+  border-radius: $radius-lg;
 
   @include motion-safe {
     transition:
@@ -72,7 +72,6 @@ $indice-dot-size: 10px;
         @include centered;
 
         height: 100%;
-        color: inherit;
       }
     }
   }
@@ -85,19 +84,10 @@ $indice-dot-size: 10px;
   position: relative;
   width: $sidebar-tab-icon-size;
   height: $sidebar-tab-icon-size;
-  border-radius: $border-radius-lg;
+  border-radius: $radius-lg;
   transition:
     background-color 150ms,
     color 150ms;
-
-  @include motion-safe {
-    transition:
-      width 300ms ease,
-      height 300ms ease,
-      background-color 150ms,
-      color 150ms,
-      transform 150ms ease;
-  }
 
   mat-icon {
     @include icon-size(20px);
@@ -114,6 +104,13 @@ $indice-dot-size: 10px;
   }
 
   @include motion-safe {
+    transition:
+      width 300ms ease,
+      height 300ms ease,
+      background-color 150ms,
+      color 150ms,
+      transform 150ms ease;
+
     .sidebar:not(.collapsed) a:hover > & {
       transform: scale(1.08);
     }
@@ -124,13 +121,18 @@ $indice-dot-size: 10px;
   }
 }
 
+// Dots giving the color of an indice
+#sidebar-tab-indice,
+.indice-dot {
+  width: $indice-dot-size;
+  height: $indice-dot-size;
+  border-radius: $radius-pill;
+}
+
 #sidebar-tab-indice {
   position: absolute;
   top: -2px;
   right: -2px;
-  width: $indice-dot-size;
-  height: $indice-dot-size;
-  border-radius: $border-radius-pill;
 
   @include motion-safe {
     transition:
@@ -156,7 +158,6 @@ $indice-dot-size: 10px;
 
 .sidebar-pane {
   display: none;
-  box-sizing: border-box;
   padding: 0 $space-md $space-md;
 
   &.active {
@@ -178,12 +179,19 @@ $indice-dot-size: 10px;
 }
 
 #sidebar-date {
-  display: inline-block;
   font-size: 0.8rem;
 
   &::first-letter {
     text-transform: uppercase;
   }
+}
+
+// Buttons without the default border and background of the browser
+.sidebar-close,
+.forecast-select-button {
+  border: none;
+  background: none;
+  cursor: pointer;
 }
 
 .sidebar-close {
@@ -192,29 +200,23 @@ $indice-dot-size: 10px;
   width: 32px;
   height: 32px;
   padding: 0;
-  border: none;
-  border-radius: $border-radius-pill;
-  background: none;
+  border-radius: $radius-pill;
   color: inherit;
-  cursor: pointer;
   transition: background-color 150ms;
 }
 
 #forecast-select-buttons {
   padding: 3px;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
 }
 
 .forecast-select-button {
   flex: 1;
   padding: 6px $space-sm;
-  border: none;
-  border-radius: $border-radius-pill;
-  background: none;
+  border-radius: $radius-pill;
   font: inherit;
   font-size: 0.85rem;
   font-weight: 500;
-  cursor: pointer;
   transition:
     background-color 150ms,
     color 150ms;
@@ -222,7 +224,7 @@ $indice-dot-size: 10px;
 
 #global-indice {
   padding: $space-md;
-  border-radius: $border-radius-lg;
+  border-radius: $radius-lg;
   transition: background-color 300ms;
 }
 
@@ -232,7 +234,7 @@ $indice-dot-size: 10px;
   flex-shrink: 0;
   width: 48px;
   height: 48px;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   transition: background-color 300ms;
 
   mat-icon {
@@ -245,7 +247,7 @@ $indice-dot-size: 10px;
 }
 
 #global-indice-value {
-  font-family: $font-display;
+  font-family: $font-family-display;
   font-size: 1.4rem;
   font-weight: 600;
   line-height: 1.2;
@@ -269,16 +271,12 @@ $indice-dot-size: 10px;
 
 .airparif-indice {
   padding: $space-sm 0;
-
-  &:last-child {
-    border-bottom: none;
-  }
 }
 
 .pollutant-formula {
   min-width: 3.25rem;
   padding: 2px $space-xs;
-  border-radius: $border-radius;
+  border-radius: $radius-sm;
   font-size: 0.8rem;
   font-weight: 600;
   text-align: center;
@@ -291,7 +289,7 @@ $indice-dot-size: 10px;
 .indice-badge {
   flex-shrink: 0;
   padding: 2px $space-sm;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
@@ -299,9 +297,6 @@ $indice-dot-size: 10px;
 
 .indice-dot {
   flex-shrink: 0;
-  width: $indice-dot-size;
-  height: $indice-dot-size;
-  border-radius: $border-radius-pill;
 }
 
 #indices-legend {
@@ -312,7 +307,7 @@ $indice-dot-size: 10px;
 
 .indice-label {
   padding: 2px $space-xs;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   font-size: 0.8rem;
 
   &.active {
@@ -323,7 +318,6 @@ $indice-dot-size: 10px;
 #airparif-source {
   align-self: flex-end;
   font-size: 0.75rem;
-  text-decoration: none;
 
   mat-icon {
     @include icon-size(14px);

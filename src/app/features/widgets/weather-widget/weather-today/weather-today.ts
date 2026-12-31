@@ -2,9 +2,9 @@ import { DecimalPipe, NgOptimizedImage } from "@angular/common";
 import { Component, computed, input } from "@angular/core";
 import { MatIcon } from "@angular/material/icon";
 import { MatTooltip } from "@angular/material/tooltip";
-import { InitialUppercasePipe } from "@shared/text/initial-uppercase-pipe";
 import { dateInTimezone } from "@shared/dates/timezone";
-import { WeatherApiResponse, getWeatherIconUrl } from "../weather";
+import { InitialUppercasePipe } from "@shared/text/initial-uppercase-pipe";
+import { getWeatherIconUrl, WeatherApiResponse } from "@widgets/weather-widget/weather";
 
 @Component({
   selector: "dash-weather-today",
@@ -13,6 +13,10 @@ import { WeatherApiResponse, getWeatherIconUrl } from "../weather";
   imports: [NgOptimizedImage, MatTooltip, MatIcon, InitialUppercasePipe, DecimalPipe]
 })
 export class WeatherToday {
+  public readonly weather = input.required<WeatherApiResponse>();
+  public readonly sunriseTime = computed(() => this.formatTime(this.weather().sys.sunrise));
+  public readonly sunsetTime = computed(() => this.formatTime(this.weather().sys.sunset));
+  public readonly lastUpdateTime = computed(() => this.formatTime(this.weather().dt));
   protected readonly labels = {
     currentTemperature: "Température actuelle",
     celsius: "°C",
@@ -20,12 +24,6 @@ export class WeatherToday {
     sunset: "Coucher du soleil",
     lastUpdate: "Dernière mise à jour à"
   };
-
-  public readonly weather = input.required<WeatherApiResponse>();
-
-  public readonly sunriseTime = computed(() => this.formatTime(this.weather().sys.sunrise));
-  public readonly sunsetTime = computed(() => this.formatTime(this.weather().sys.sunset));
-  public readonly lastUpdateTime = computed(() => this.formatTime(this.weather().dt));
 
   public getIconFromWeatherApi(icon: string): string {
     return getWeatherIconUrl(icon);

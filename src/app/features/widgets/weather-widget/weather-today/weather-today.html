@@ -1,13 +1,14 @@
 @if (weather().weather; as currentWeather) {
-  <div class="weather-today-container row justify-between">
-    <div class="weather-container row items-center">
+  <!-- The sun times go below the current weather when the widget is narrow -->
+  <div class="weather-today-container row wrap justify-between gap-sm">
+    <div class="weather-container row items-center gap-xs">
       <img
-        class="current-weather-icon"
-        [ngSrc]="getIconFromWeatherApi(currentWeather[0].icon)"
-        width="100"
-        height="100"
-        [matTooltip]="currentWeather[0].description | initialUppercase"
         [alt]="currentWeather[0].description"
+        [matTooltip]="currentWeather[0].description | initialUppercase"
+        [ngSrc]="getIconFromWeatherApi(currentWeather[0].icon)"
+        class="current-weather-icon"
+        height="100"
+        width="100"
       />
 
       <div class="current-temperature-container column">
@@ -19,7 +20,7 @@
       </div>
     </div>
 
-    <div class="time-data-container muted-text column">
+    <div class="time-data-container muted-text column gap-xs">
       <div class="day-data-container row gap-md">
         <div class="time-container row items-center gap-sm">
           <mat-icon [matTooltip]="labels.sunrise" class="sunrise-time">wb_sunny</mat-icon>

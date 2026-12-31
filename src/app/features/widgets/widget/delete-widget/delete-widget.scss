@@ -2,7 +2,6 @@
 
 .delete-widget-container {
   height: 26rem;
-  gap: $space-md;
   margin: 0 $space-md;
   text-align: center;
 
@@ -19,8 +18,6 @@
   }
 
   .delete-widget-actions {
-    justify-content: center;
-    gap: $space-sm;
     width: 100%;
   }
 }

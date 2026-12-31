@@ -2,17 +2,17 @@
   @if (activities().length) {
     <div class="strava-content column gap-sm">
       <div class="strava-summary">
-        <div class="strava-summary-item inset">
+        <div class="strava-summary-item inset column items-center">
           <span class="strava-summary-value">{{ activitiesSummary().count }}</span>
           <span class="strava-summary-label overline muted-text">{{ labels.activities }}</span>
         </div>
-        <div class="strava-summary-item inset">
+        <div class="strava-summary-item inset column items-center">
           <span class="strava-summary-value"
             >{{ activitiesSummary().distance | number: "1.0-0" }} {{ labels.kilometers }}</span
           >
           <span class="strava-summary-label overline muted-text">{{ labels.distance }}</span>
         </div>
-        <div class="strava-summary-item inset">
+        <div class="strava-summary-item inset column items-center">
           <span class="strava-summary-value"
             >{{ activitiesSummary().elevation | number: "1.0-0" }} {{ labels.meters }}</span
           >
@@ -20,31 +20,31 @@
         </div>
       </div>
 
-      <div id="strava-statistics" class="strava-chart chart-container">
-        <canvas baseChart [data]="activitiesChartData()" [options]="chartOptions" [type]="'bar'"></canvas>
+      <div class="strava-chart chart-container" id="strava-statistics">
+        <canvas [data]="activitiesChartData()" [options]="chartOptions" [type]="'bar'" baseChart></canvas>
       </div>
 
       <div id="strava-activities-container">
         <dash-strava-activities [activities]="activities()" />
       </div>
 
-      <div id="activities-pagination-container" class="row items-center justify-between">
+      <div class="row items-center justify-between" id="activities-pagination-container">
         <button
-          mat-button
+          (click)="moreRecentActivitiesRequested.emit()"
           [disabled]="pageNumber() <= 1"
           [matTooltip]="labels.moreRecentActivities"
-          (click)="moreRecentActivitiesRequested.emit()"
+          mat-button
         >
           <mat-icon>chevron_left</mat-icon>
           {{ labels.moreRecent }}
         </button>
         <span class="strava-page-number muted-text">{{ labels.page }} {{ pageNumber() }}</span>
         <button
-          mat-button
-          class="older-activities-button"
+          (click)="olderActivitiesRequested.emit()"
           [disabled]="activities().length < paginationActivities()"
           [matTooltip]="labels.olderActivities"
-          (click)="olderActivitiesRequested.emit()"
+          class="older-activities-button"
+          mat-button
         >
           {{ labels.older }}
           <mat-icon>chevron_right</mat-icon>
@@ -52,13 +52,13 @@
       </div>
     </div>
   } @else {
-    <div class="strava-empty muted-text column items-center gap-sm">
+    <div class="strava-empty muted-text column items-center justify-center gap-sm">
       <mat-icon>directions_run</mat-icon>
       <span>{{ labels.noActivity }}</span>
     </div>
   }
 } @else {
-  <div class="strava-login column items-center gap-md">
+  <div class="strava-login column items-center justify-center gap-md">
     <span class="strava-login-icon centered">
       <mat-icon>directions_run</mat-icon>
     </span>

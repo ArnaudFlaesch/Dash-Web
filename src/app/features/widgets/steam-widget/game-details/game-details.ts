@@ -1,16 +1,16 @@
 import { NgOptimizedImage } from "@angular/common";
 import { Component, computed, input, output } from "@angular/core";
+import { MatButton } from "@angular/material/button";
 import {
   MatExpansionPanel,
   MatExpansionPanelContent,
   MatExpansionPanelHeader,
   MatExpansionPanelTitle
 } from "@angular/material/expansion";
-import { MatButton } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
 import { MatProgressBar } from "@angular/material/progress-bar";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
-import { Achievement, GameInfoDisplay } from "../steam";
+import { Achievement, GameInfoDisplay } from "@widgets/steam-widget/steam";
 
 @Component({
   selector: "dash-game-details",
@@ -29,6 +29,14 @@ import { Achievement, GameInfoDisplay } from "../steam";
   ]
 })
 export class GameDetails {
+  public readonly gameInfo = input.required<GameInfoDisplay>();
+  /** Achievements of the player for this game, undefined until they are loaded. */
+  public readonly achievements = input<Achievement[] | undefined>(undefined);
+  /** True while the achievements are loading. */
+  public readonly isLoading = input(false);
+  /** Emitted when the panel is opened, so that the achievements of the game are loaded. */
+  public readonly achievementsRequested = output();
+  public readonly achievementList = computed(() => this.achievements() ?? []);
   protected readonly labels = {
     gameIcon: "game icon",
     percent: "%",
@@ -37,17 +45,6 @@ export class GameDetails {
     communityHub: "Community hub",
     noAchievements: "Aucun succès pour ce jeu."
   };
-
-  public readonly gameInfo = input.required<GameInfoDisplay>();
-  /** Achievements of the player for this game, undefined until they are loaded. */
-  public readonly achievements = input<Achievement[] | undefined>(undefined);
-  /** True while the achievements are loading. */
-  public readonly isLoading = input(false);
-
-  /** Emitted when the panel is opened, so that the achievements of the game are loaded. */
-  public readonly achievementsRequested = output();
-
-  public readonly achievementList = computed(() => this.achievements() ?? []);
   private readonly completedAchievements = computed(() =>
     this.achievementList().filter((achievement) => achievement.achieved === 1)
   );

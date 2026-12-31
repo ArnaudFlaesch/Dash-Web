@@ -1,6 +1,11 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { vi } from "vitest";
-import { WorkoutExercise, WorkoutRepsChange, WorkoutSession, WorkoutType } from "../workout";
+import {
+  WorkoutExercise,
+  WorkoutRepsChange,
+  WorkoutSession,
+  WorkoutType
+} from "@widgets/workout-widget/workout";
 import { WorkoutSessionEdit } from "./workout-session-edit";
 
 describe("WorkoutSessionEdit", () => {

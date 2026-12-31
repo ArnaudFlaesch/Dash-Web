@@ -1,6 +1,6 @@
 @if (lastIncidentDate(); as lastIncidentDate) {
   @if (isWidgetViewCurrentStreak()) {
-    <div id="incident-widget-body-header" class="row justify-between">
+    <div class="row justify-between" id="incident-widget-body-header">
       <div>{{ labels.lastIncidentOn }} {{ lastIncidentDate | dateFormat: "short" }}</div>
       @if (streaks().length > 0) {
         <button (click)="goToPastStreaksView()" mat-raised-button>{{ labels.pastStreaks }}</button>
@@ -9,12 +9,12 @@
 
     <div id="incident-widget-body">
       <div id="number-of-days-since-last-incident">{{ daysSinceLastIncident() }} {{ labels.days }}</div>
-      <button mat-raised-button id="end-current-streak-button" (click)="streakEndRequested.emit()">
+      <button (click)="streakEndRequested.emit()" id="end-current-streak-button" mat-raised-button>
         {{ labels.end }}
       </button>
     </div>
   } @else {
-    <button id="go-to-current-streak-button" (click)="goToCurrentStreakView()" mat-raised-button>
+    <button (click)="goToCurrentStreakView()" id="go-to-current-streak-button" mat-raised-button>
       {{ labels.currentStreak }}
     </button>
 
@@ -25,5 +25,5 @@
     </div>
   }
 } @else {
-  <button mat-raised-button (click)="newStreakRequested.emit()">{{ labels.start }}</button>
+  <button (click)="newStreakRequested.emit()" mat-raised-button>{{ labels.start }}</button>
 }

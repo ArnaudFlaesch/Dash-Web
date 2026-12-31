@@ -2,8 +2,6 @@
 
 // Navigation and view switch buttons, kept compact so that they fit on one line when possible
 #calendar-actions-container {
-  flex-wrap: wrap;
-  gap: $space-sm;
   margin: $space-xs;
 
   button {

@@ -1,8 +1,8 @@
 import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideDateFnsAdapter } from "@angular/material-date-fns-adapter";
 import { MAT_DATE_LOCALE } from "@angular/material/core";
 import { MatDatepickerInputHarness } from "@angular/material/datepicker/testing";
-import { provideDateFnsAdapter } from "@angular/material-date-fns-adapter";
 import { By } from "@angular/platform-browser";
 import { fr } from "date-fns/locale";
 import { vi } from "vitest";

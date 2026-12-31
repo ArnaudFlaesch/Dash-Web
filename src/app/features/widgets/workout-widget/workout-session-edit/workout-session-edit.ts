@@ -4,7 +4,12 @@ import { MatIcon } from "@angular/material/icon";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { MatTooltip } from "@angular/material/tooltip";
 import { DateFormatPipe } from "@shared/dates/date-format-pipe";
-import { WorkoutExercise, WorkoutRepsChange, WorkoutSession, WorkoutType } from "../workout";
+import {
+  WorkoutExercise,
+  WorkoutRepsChange,
+  WorkoutSession,
+  WorkoutType
+} from "@widgets/workout-widget/workout";
 
 @Component({
   selector: "dash-workout-session-edit",
@@ -13,6 +18,18 @@ import { WorkoutExercise, WorkoutRepsChange, WorkoutSession, WorkoutType } from 
   imports: [MatIconButton, MatIcon, MatProgressSpinner, MatTooltip, DateFormatPipe]
 })
 export class WorkoutSessionEdit {
+  public readonly workoutTypes = input.required<WorkoutType[]>();
+  public readonly workoutSession = input.required<WorkoutSession>();
+  public readonly workoutExercises = input.required<WorkoutExercise[]>();
+  /** Whether the exercises of the session have been loaded. */
+  public readonly isLoaded = input.required<boolean>();
+  /** Whether an update of the reps is being sent, which disables the buttons. */
+  public readonly isUpdating = input.required<boolean>();
+  /** New number of reps of an exercise of the session. */
+  public readonly numberOfRepsChanged = output<WorkoutRepsChange>();
+  public readonly sessionEditMode = signal(false);
+  // Kept short so that the title stays on one line, without surrounding spaces
+  public readonly sessionDate = computed(() => this.workoutSession().workoutDate);
   protected readonly labels = {
     sessionOf: "Session du",
     finish: "Terminer",
@@ -21,22 +38,6 @@ export class WorkoutSessionEdit {
     addRep: "Ajouter une répétition :",
     noWorkoutType: "Ajoutez des types d'exercices pour compter vos répétitions."
   };
-
-  public readonly workoutTypes = input.required<WorkoutType[]>();
-  public readonly workoutSession = input.required<WorkoutSession>();
-  public readonly workoutExercises = input.required<WorkoutExercise[]>();
-  /** Whether the exercises of the session have been loaded. */
-  public readonly isLoaded = input.required<boolean>();
-  /** Whether an update of the reps is being sent, which disables the buttons. */
-  public readonly isUpdating = input.required<boolean>();
-
-  /** New number of reps of an exercise of the session. */
-  public readonly numberOfRepsChanged = output<WorkoutRepsChange>();
-
-  public readonly sessionEditMode = signal(false);
-
-  // Kept short so that the title stays on one line, without surrounding spaces
-  public readonly sessionDate = computed(() => this.workoutSession().workoutDate);
 
   public decrementExerciseNumberOfReps(workoutTypeId: number): void {
     // The number of reps cannot be negative

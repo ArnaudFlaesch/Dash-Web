@@ -1,12 +1,12 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { By } from "@angular/platform-browser";
-import { MatDialogRef } from "@angular/material/dialog";
-import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { ImportConfigModal } from "./import-config-modal";
-import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { provideHttpClient } from "@angular/common/http";
+import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { MatDialogRef } from "@angular/material/dialog";
+import { By } from "@angular/platform-browser";
 import { vi } from "vitest";
+import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { ImportConfigModal } from "./import-config-modal";
 
 describe("ImportConfigModal", () => {
   let component: ImportConfigModal;
@@ -77,7 +77,7 @@ describe("ImportConfigModal", () => {
     const request = httpTestingController.expectOne(importUrl);
     expect((request.request.body as FormData).get("file")).toEqual(file);
     request.flush(null, { status: 204, statusText: "No Content" });
-    expect(closeSpy).toHaveBeenCalled();
+    await vi.waitFor(() => expect(closeSpy).toHaveBeenCalled());
   });
 
   it("Should disable the upload button when the file selection is cleared", async () => {

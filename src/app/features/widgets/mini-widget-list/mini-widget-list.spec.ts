@@ -1,17 +1,18 @@
+import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { MatDialog } from "@angular/material/dialog";
 import { of } from "rxjs";
 import { Mock, vi } from "vitest";
-import { environment } from "@environments/environment";
-import { MiniWidgetType } from "@widgets/mini-widget-type";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { MiniWidgetList } from "./mini-widget-list";
-import { provideHttpClient } from "@angular/common/http";
-import { WidgetTypePickerModal } from "@widgets/widget-type-picker-modal/widget-type-picker-modal";
-import { MINI_WIDGET_TYPE_OPTIONS } from "@widgets/widget-type-picker-modal/widget-type-options";
-import { weatherData } from "@widgets/weather-widget/weather-widget-fixtures";
+import { environment } from "@environments/environment";
+import { nextMacrotask } from "@shared/testing/next-macrotask";
 import { MiniWidgetConfig } from "@widgets/mini-widget-config";
+import { MiniWidgetType } from "@widgets/mini-widget-type";
+import { weatherData } from "@widgets/weather-widget/weather-widget-fixtures";
+import { MINI_WIDGET_TYPE_OPTIONS } from "@widgets/widget-type-picker-modal/widget-type-options";
+import { WidgetTypePickerModal } from "@widgets/widget-type-picker-modal/widget-type-picker-modal";
+import { MiniWidgetList } from "./mini-widget-list";
 
 describe("MiniWidgetList", () => {
   const miniWidgetPath = environment.backend_url + "/mini-widgets";
@@ -23,11 +24,11 @@ describe("MiniWidgetList", () => {
   let element: HTMLElement;
   let httpTestingController: HttpTestingController;
   let openSpy: Mock;
-  let dialogResult: string | undefined;
+  let dialogResult: MiniWidgetType | undefined;
   let handleErrorSpy: Mock;
 
   beforeEach(() => {
-    dialogResult = "WEATHER";
+    dialogResult = MiniWidgetType.WEATHER;
     openSpy = vi.fn(() => ({ afterClosed: () => of(dialogResult) }));
     TestBed.configureTestingModule({
       providers: [
@@ -50,7 +51,7 @@ describe("MiniWidgetList", () => {
 
   /** Lets the resources receive the flushed responses, then load the requests depending on them. */
   async function flushResources(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
+    await nextMacrotask();
     // Not whenStable: the pending request of a weather mini widget would keep the fixture unstable
     TestBed.tick();
   }

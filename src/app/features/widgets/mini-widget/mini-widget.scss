@@ -19,13 +19,10 @@
 // Not a scroll container, so that swiping on a mini widget scrolls the list of mini widgets
 .read-mini-widget-body-container {
   padding: $space-xs;
-  cursor: default;
 }
 
 // Room is kept above the field for its floating label
 .edit-mini-widget {
-  align-items: center;
-  gap: $space-xs;
   padding: $space-sm $space-xs $space-xs $space-sm;
 }
 

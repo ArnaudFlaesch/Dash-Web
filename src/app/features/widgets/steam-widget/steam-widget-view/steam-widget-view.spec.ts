@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { vi } from "vitest";
-import { Achievement, GameInfoDisplay } from "../steam";
-import { GameDetails } from "../game-details/game-details";
+import { GameDetails } from "@widgets/steam-widget/game-details/game-details";
+import { Achievement, GameInfoDisplay } from "@widgets/steam-widget/steam";
 import { SteamWidgetView } from "./steam-widget-view";
 
 describe("SteamWidgetView", () => {

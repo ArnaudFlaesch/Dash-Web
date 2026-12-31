@@ -17,20 +17,15 @@
     padding: $space-lg $space-md;
   }
 
-  #logo-container {
-    display: inline-block;
-  }
-
   #dash-logo {
     display: flex;
     height: 4rem;
     width: 4rem;
-    margin: 0 auto;
   }
 
   #login-page-title {
     margin: $space-sm 0 0;
-    font-family: $font-display;
+    font-family: $font-family-display;
     font-size: 2rem;
     font-weight: 700;
     line-height: 1.2;

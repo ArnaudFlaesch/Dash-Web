@@ -1,4 +1,5 @@
-import { vi } from "vitest";
+import { CdkDragDrop, CdkDropList } from "@angular/cdk/drag-drop";
+import { provideHttpClient } from "@angular/common/http";
 import {
   HttpTestingController,
   provideHttpClientTesting,
@@ -6,14 +7,13 @@ import {
 } from "@angular/common/http/testing";
 import { Injector } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { provideRouter } from "@angular/router";
-import { WidgetList } from "./widget-list";
-import { WidgetType } from "@widgets/widget-type";
-import { provideHttpClient } from "@angular/common/http";
-import { CdkDragDrop, CdkDropList } from "@angular/cdk/drag-drop";
 import { By } from "@angular/platform-browser";
+import { provideRouter } from "@angular/router";
+import { vi } from "vitest";
 import { WidgetConfig } from "@widgets/widget-config";
 import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
+import { WidgetType } from "@widgets/widget-type";
+import { WidgetList } from "./widget-list";
 
 describe("WidgetList", () => {
   let fixture: ComponentFixture<WidgetList>;

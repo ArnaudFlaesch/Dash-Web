@@ -1,6 +1,5 @@
-import { Activity } from "../strava";
-
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { Activity } from "@widgets/strava-widget/strava";
 import { StravaActivities } from "./strava-activities";
 
 describe("StravaActivities", () => {

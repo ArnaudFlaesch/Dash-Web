@@ -51,10 +51,8 @@
   gap: $space-xs;
 
   .activity-stat {
-    display: flex;
-    flex-direction: column;
     padding: $space-xs $space-sm;
-    border-radius: $border-radius;
+    border-radius: $radius-sm;
 
     &-value {
       font-weight: 600;
@@ -65,7 +63,6 @@
 
 .activity-link {
   justify-content: flex-end;
-  gap: $space-xs;
   margin-top: $space-sm;
   font-size: 0.85rem;
   font-weight: 500;

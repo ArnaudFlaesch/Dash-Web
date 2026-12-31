@@ -1,14 +1,14 @@
 import { Component, computed, input, linkedSignal, signal } from "@angular/core";
-import { FormField, form } from "@angular/forms/signals";
+import { form, FormField } from "@angular/forms/signals";
 import { MatButton } from "@angular/material/button";
 import { MatSlideToggle } from "@angular/material/slide-toggle";
 import { format, isSameDay, startOfDay } from "date-fns";
 import { fr } from "date-fns/locale";
-import { InitialUppercasePipe } from "@shared/text/initial-uppercase-pipe";
 import { dateInTimezone } from "@shared/dates/timezone";
-import { ForecastMode, City, Forecast, WeatherApiResponse } from "../weather";
-import { WeatherForecast } from "../weather-forecast/weather-forecast";
-import { WeatherToday } from "../weather-today/weather-today";
+import { InitialUppercasePipe } from "@shared/text/initial-uppercase-pipe";
+import { City, Forecast, ForecastMode, WeatherApiResponse } from "@widgets/weather-widget/weather";
+import { WeatherForecast } from "@widgets/weather-widget/weather-forecast/weather-forecast";
+import { WeatherToday } from "@widgets/weather-widget/weather-today/weather-today";
 
 @Component({
   selector: "dash-weather-widget-view",
@@ -24,17 +24,9 @@ import { WeatherToday } from "../weather-today/weather-today";
   styleUrl: "./weather-widget-view.scss"
 })
 export class WeatherWidgetView {
-  protected readonly labels = {
-    week: "Semaine",
-    displayFullForecast: "Afficher les prévisions complètes"
-  };
-
   public readonly weather = input.required<WeatherApiResponse>();
   public readonly forecastResponse = input.required<Forecast[]>();
   public readonly cityData = input.required<City>();
-
-  private readonly displayAllForecast = signal(false);
-  public readonly displayAllForecastForm = form(this.displayAllForecast);
   /** Days of the forecasts, in the local time of the city. */
   public readonly forecastDays = computed<Date[]>(() =>
     [
@@ -46,14 +38,18 @@ export class WeatherWidgetView {
     ].map((day) => new Date(day))
   );
   public readonly forecastMode = signal(ForecastMode.DAY);
-  private readonly selectedDayForecast = linkedSignal<Date>(
-    () => this.forecastDays()[0] ?? new Date()
-  );
-
   public readonly isForecastModeWeek = computed(() => this.forecastMode() === ForecastMode.WEEK);
-
   public readonly forecastToDisplay = computed<Forecast[]>(() =>
     this.isForecastModeWeek() ? this.getWeekForecast() : this.getDayForecast()
+  );
+  protected readonly labels = {
+    week: "Semaine",
+    displayFullForecast: "Afficher les prévisions complètes"
+  };
+  private readonly displayAllForecast = signal(false);
+  public readonly displayAllForecastForm = form(this.displayAllForecast);
+  private readonly selectedDayForecast = linkedSignal<Date>(
+    () => this.forecastDays()[0] ?? new Date()
   );
 
   public formatDate(date: Date): string {

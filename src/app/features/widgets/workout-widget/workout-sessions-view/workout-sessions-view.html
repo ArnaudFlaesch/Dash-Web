@@ -2,27 +2,30 @@
   <section class="workout-section column gap-sm">
     <div class="row items-center justify-between">
       <h3 class="workout-section-title muted-text">{{ labels.sessions }}</h3>
-      <button mat-stroked-button (click)="statisticsRequested.emit()">
+      <button (click)="statisticsRequested.emit()" mat-stroked-button>
         <mat-icon>insights</mat-icon>
         {{ labels.statistics }}
       </button>
     </div>
 
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="workout-month-field">
+    <mat-form-field appearance="outline" class="workout-month-field" subscriptSizing="dynamic">
       <mat-label>{{ labels.month }}</mat-label>
-      <input matInput [matDatepicker]="picker" [formField]="selectedMonthForm" />
-      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <input [formField]="selectedMonthForm" [matDatepicker]="picker" matInput />
+      <mat-datepicker-toggle [for]="picker" matIconSuffix />
       <mat-datepicker
         #picker
-        startView="multi-year"
         (monthSelected)="setMonthAndYear($event, picker)"
         [startAt]="selectedMonth()"
+        startView="multi-year"
       />
     </mat-form-field>
 
-    <div id="workout-sessions-grid">
+    <div class="row wrap gap-xs" id="workout-sessions-grid">
       @for (workoutSession of workoutSessions(); track workoutSession.id) {
-        <button class="workout-session tile" (click)="workoutSessionSelected.emit(workoutSession)">
+        <button
+          (click)="workoutSessionSelected.emit(workoutSession)"
+          class="workout-session tile row items-center gap-xs"
+        >
           <mat-icon class="accent-text">event</mat-icon>
           {{ workoutSession.workoutDate | dateFormat: "short" }}
         </button>
@@ -32,18 +35,18 @@
     </div>
 
     <div class="workout-inline-form row items-center gap-sm">
-      <mat-form-field id="workout-date-picker-field" appearance="outline" subscriptSizing="dynamic">
+      <mat-form-field appearance="outline" id="workout-date-picker-field" subscriptSizing="dynamic">
         <mat-label>{{ labels.newSession }}</mat-label>
-        <input [formField]="workoutDateForm" matInput [matDatepicker]="workoutDatePicker" />
+        <input [formField]="workoutDateForm" [matDatepicker]="workoutDatePicker" matInput />
         <mat-hint>{{ dateFormat }}</mat-hint>
-        <mat-datepicker-toggle matSuffix [for]="workoutDatePicker" />
+        <mat-datepicker-toggle [for]="workoutDatePicker" matSuffix />
         <mat-datepicker #workoutDatePicker />
       </mat-form-field>
       <button
-        mat-flat-button
-        id="create-workout-session-button"
-        [disabled]="workoutDateForm().invalid()"
         (click)="createWorkoutSession()"
+        [disabled]="workoutDateForm().invalid()"
+        id="create-workout-session-button"
+        mat-flat-button
       >
         <mat-icon>add</mat-icon>
         {{ labels.create }}
@@ -54,7 +57,7 @@
   @if (workoutStatsByWeek().length || workoutStatsByMonth().length) {
     <section class="workout-stats-cards">
       @if (workoutStatsByWeek().length) {
-        <div id="workout-stats-by-week-container" class="workout-stats-card inset">
+        <div class="workout-stats-card inset" id="workout-stats-by-week-container">
           <div class="workout-stats-header muted-text">{{ labels.thisWeek }}</div>
           @for (workoutStat of workoutStatsByWeek(); track workoutStat.workoutTypeName) {
             <div class="workout-stat row justify-between">
@@ -65,7 +68,7 @@
         </div>
       }
       @if (workoutStatsByMonth().length) {
-        <div id="workout-stats-by-month-container" class="workout-stats-card inset">
+        <div class="workout-stats-card inset" id="workout-stats-by-month-container">
           <div class="workout-stats-header muted-text">{{ labels.thisMonth }}</div>
           @for (workoutStat of workoutStatsByMonth(); track workoutStat.workoutTypeName) {
             <div class="workout-stat row justify-between">
@@ -80,7 +83,7 @@
 
   <section class="workout-section column gap-sm">
     <h3 class="workout-section-title muted-text">{{ labels.workoutTypes }}</h3>
-    <div id="workout-types-grid" class="row gap-xs">
+    <div class="row wrap gap-xs" id="workout-types-grid">
       @for (workoutType of workoutTypes(); track workoutType.id) {
         <span class="workout-type-name accent-soft">{{ workoutType.name }}</span>
       } @empty {
@@ -89,20 +92,20 @@
     </div>
     <div class="workout-inline-form row items-center gap-sm">
       <!-- Floating label, so that the examples of the placeholder are visible -->
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" floatLabel="always">
+      <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
         <mat-label>{{ labels.addWorkoutType }}</mat-label>
         <input
-          matInput
-          id="add-workout-input"
           [formField]="workoutNameForm"
           [placeholder]="labels.workoutTypePlaceholder"
+          id="add-workout-input"
+          matInput
         />
       </mat-form-field>
       <button
-        mat-flat-button
-        id="add-workout-type-button"
-        [disabled]="workoutNameForm().invalid()"
         (click)="addWorkoutType()"
+        [disabled]="workoutNameForm().invalid()"
+        id="add-workout-type-button"
+        mat-flat-button
       >
         <mat-icon>add</mat-icon>
         {{ labels.add }}

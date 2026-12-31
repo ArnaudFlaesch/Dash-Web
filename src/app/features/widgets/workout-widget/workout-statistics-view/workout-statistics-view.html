@@ -1,25 +1,25 @@
 <div class="workout-view column gap-sm">
   <div class="row items-center gap-xs">
     <button
-      mat-icon-button
-      [matTooltip]="labels.backToSessions"
-      [attr.aria-label]="labels.backToSessions"
       (click)="backRequested.emit()"
+      [attr.aria-label]="labels.backToSessions"
+      [matTooltip]="labels.backToSessions"
+      mat-icon-button
     >
       <mat-icon>arrow_back</mat-icon>
     </button>
     <h3 class="workout-section-title muted-text">{{ labels.statistics }}</h3>
   </div>
-  <div class="workout-periods row gap-xs">
+  <div class="workout-periods row wrap gap-xs">
     @for (period of periods; track period.value) {
       <button
-        class="workout-period tile"
-        [class.selected]="period.value === selectedPeriod()"
         (click)="periodSelected.emit(period.value)"
+        [class.selected]="period.value === selectedPeriod()"
+        class="workout-period tile"
       >
         {{ period.label }}
       </button>
     }
   </div>
-  <dash-workout-statistics [workoutTypes]="workoutTypes()" [workoutStatsByMonth]="workoutStatsByMonth()" />
+  <dash-workout-statistics [workoutStatsByMonth]="workoutStatsByMonth()" [workoutTypes]="workoutTypes()" />
 </div>

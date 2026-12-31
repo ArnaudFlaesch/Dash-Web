@@ -2,9 +2,9 @@ import { TestBed } from "@angular/core/testing";
 import { MAT_DIALOG_DATA, MatDialogRef } from "@angular/material/dialog";
 import { vi } from "vitest";
 import { WidgetType } from "@widgets/widget-type";
-import { WidgetTypePickerData } from "@widgets/widget-type-picker-modal/widget-type-picker-data";
+import { WIDGET_TYPE_OPTIONS } from "./widget-type-options";
+import { WidgetTypePickerData } from "./widget-type-picker-data";
 import { WidgetTypePickerModal } from "./widget-type-picker-modal";
-import { WIDGET_TYPE_OPTIONS } from "@widgets/widget-type-picker-modal/widget-type-options";
 
 describe("WidgetTypePickerModal", () => {
   let closeSpy: ReturnType<typeof vi.fn>;
@@ -33,10 +33,11 @@ describe("WidgetTypePickerModal", () => {
   });
 
   it("Should offer every type of widget", () => {
-    const widgetTypeKeys = Object.keys(WidgetType).filter((key) => Number.isNaN(Number(key)));
-    expect(WIDGET_TYPE_OPTIONS.map((option) => option.type).toSorted()).toEqual(
-      widgetTypeKeys.toSorted()
-    );
+    const widgetTypes = Object.values(WidgetType).filter((type) => typeof type === "number");
+    expect(WIDGET_TYPE_OPTIONS.map((option) => option.type)).toEqual(widgetTypes);
+    // The name of each type is the id of its tile, used by the E2E tests
+    const widgetTypeNames = Object.keys(WidgetType).filter((key) => Number.isNaN(Number(key)));
+    expect(WIDGET_TYPE_OPTIONS.map((option) => option.id)).toEqual(widgetTypeNames);
   });
 
   it("Should display the icon and the label of each widget type", async () => {
@@ -47,7 +48,7 @@ describe("WidgetTypePickerModal", () => {
         ".widget-type-tile"
       )
     );
-    expect(tiles.map((tile) => tile.id)).toEqual(WIDGET_TYPE_OPTIONS.map((option) => option.type));
+    expect(tiles.map((tile) => tile.id)).toEqual(WIDGET_TYPE_OPTIONS.map((option) => option.id));
     expect(tiles.map((tile) => tile.querySelector("mat-icon")?.textContent?.trim())).toEqual(
       WIDGET_TYPE_OPTIONS.map((option) => option.icon)
     );
@@ -60,7 +61,7 @@ describe("WidgetTypePickerModal", () => {
     const fixture = TestBed.createComponent(WidgetTypePickerModal);
     await fixture.whenStable();
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>("#RSS")?.click();
-    expect(closeSpy).toHaveBeenCalledWith("RSS");
+    expect(closeSpy).toHaveBeenCalledWith(WidgetType.RSS);
   });
 
   it("Should close the modal without selecting a widget type", async () => {

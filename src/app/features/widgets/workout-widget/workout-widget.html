@@ -1,8 +1,8 @@
 <dash-widget
-  [widgetData]="{}"
+  (refreshWidgetAction)="refreshWidget()"
   [isFormValid]="true"
   [isWidgetLoaded]="isWidgetLoaded()"
-  (refreshWidgetAction)="refreshWidget()"
+  [widgetData]="{}"
 >
   <ng-template #headerIcon>
     <mat-icon>fitness_center</mat-icon>
@@ -16,41 +16,42 @@
     @switch (widgetView()) {
       @case (WorkoutWidgetView.WORKOUT_SESSIONS_LIST_VIEW) {
         <dash-workout-sessions-view
-          [workoutTypes]="workoutTypes()"
-          [workoutSessions]="workoutSessions()"
-          [workoutStatsByWeek]="workoutStatsByWeek()"
-          [workoutStatsByMonth]="workoutStatsByMonth()"
-          [(selectedMonth)]="selectedMonth"
-          [(workoutName)]="workoutName"
+          (selectedMonthChange)="selectMonth($event)"
           (statisticsRequested)="goToStatisticsView()"
-          (workoutSessionSelected)="editWorkoutSession($event)"
           (workoutSessionCreationRequested)="createWorkoutSession($event)"
+          (workoutSessionSelected)="editWorkoutSession($event)"
           (workoutTypeAdditionRequested)="addWorkoutType($event)"
+          [(workoutName)]="workoutName"
+          [selectedMonth]="selectedMonth()"
+          [workoutSessions]="workoutSessions()"
+          [workoutStatsByMonth]="workoutStatsByMonth()"
+          [workoutStatsByWeek]="workoutStatsByWeek()"
+          [workoutTypes]="workoutTypes()"
         />
       }
       @case (WorkoutWidgetView.WORKOUT_STATISTICS_VIEW) {
         <dash-workout-statistics-view
-          [workoutTypes]="workoutTypes()"
-          [workoutStatsByMonth]="workoutStatsOfMonths()"
-          [selectedPeriod]="selectedWorkoutStatistics()"
-          (periodSelected)="selectWorkoutStatistics($event)"
           (backRequested)="backToWorkoutSessionsList()"
+          (periodSelected)="selectWorkoutStatistics($event)"
+          [selectedPeriod]="selectedWorkoutStatistics()"
+          [workoutStatsByMonth]="workoutStatsOfMonths()"
+          [workoutTypes]="workoutTypes()"
         />
       }
       @case (WorkoutWidgetView.EDIT_WORKOUT_SESSION_VIEW) {
         @if (currentWorkoutSessionToEdit(); as currentWorkoutSessionToEdit) {
           <div class="workout-view column gap-sm">
-            <button mat-button class="workout-back-button" (click)="backToWorkoutSessionsList()">
+            <button (click)="backToWorkoutSessionsList()" class="workout-back-button" mat-button>
               <mat-icon>arrow_back</mat-icon>
               {{ labels.sessions }}
             </button>
             <dash-workout-session-edit
-              [workoutTypes]="workoutTypes()"
-              [workoutSession]="currentWorkoutSessionToEdit"
-              [workoutExercises]="workoutExercises()"
+              (numberOfRepsChanged)="updateNumberOfReps(currentWorkoutSessionToEdit.id, $event)"
               [isLoaded]="workoutExercisesLoaded()"
               [isUpdating]="isUpdatingWorkoutExercise()"
-              (numberOfRepsChanged)="updateNumberOfReps(currentWorkoutSessionToEdit.id, $event)"
+              [workoutExercises]="workoutExercises()"
+              [workoutSession]="currentWorkoutSessionToEdit"
+              [workoutTypes]="workoutTypes()"
             />
           </div>
         }

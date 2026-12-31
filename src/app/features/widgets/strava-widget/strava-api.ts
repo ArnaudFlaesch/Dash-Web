@@ -5,7 +5,7 @@ import { environment } from "@environments/environment";
 import { Activity, Athlete, TokenData } from "./strava";
 
 @Service()
-export class StravaWidgetService {
+export class StravaApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.backend_url}/strava`;
 

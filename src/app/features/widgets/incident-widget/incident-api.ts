@@ -5,7 +5,7 @@ import { environment } from "@environments/environment";
 import { Incident, IncidentStreak } from "./incident";
 
 @Service()
-export class IncidentWidgetService {
+export class IncidentApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.backend_url;
 

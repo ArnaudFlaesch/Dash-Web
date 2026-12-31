@@ -1,26 +1,22 @@
-import { HttpErrorResponse } from "@angular/common/http";
-import { Component, computed, inject, signal } from "@angular/core";
-import { rxResource } from "@angular/core/rxjs-interop";
 import { DecimalPipe, NgOptimizedImage } from "@angular/common";
-import { MatIcon } from "@angular/material/icon";
-import { MatTooltip } from "@angular/material/tooltip";
-import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
-import { InitialUppercasePipe } from "@shared/text/initial-uppercase-pipe";
-import { WeatherApiResponse, getWeatherIconUrl } from "../weather";
-import { WeatherWidgetService } from "../weather-widget-service";
+import { Component, computed, inject, signal } from "@angular/core";
 import { form, FormField } from "@angular/forms/signals";
-import { requiredText } from "@shared/forms/form-validators";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
+import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
+import { MatTooltip } from "@angular/material/tooltip";
+import { requiredText } from "@shared/forms/form-validators";
+import { InitialUppercasePipe } from "@shared/text/initial-uppercase-pipe";
 import { MiniWidget } from "@widgets/mini-widget/mini-widget";
+import { getWeatherIconUrl } from "@widgets/weather-widget/weather";
 import { injectWidgetData } from "@widgets/widget-tokens";
-import { catchError, of } from "rxjs";
-import { isResourceLoaded } from "@shared/resources/resource-status";
+import { WeatherMiniService } from "./weather-mini-service";
 
 @Component({
   selector: "dash-weather-mini-widget",
   templateUrl: "./weather-mini-widget.html",
   styleUrl: "./weather-mini-widget.scss",
+  providers: [WeatherMiniService],
   imports: [
     NgOptimizedImage,
     MiniWidget,
@@ -35,42 +31,19 @@ import { isResourceLoaded } from "@shared/resources/resource-status";
   ]
 })
 export class WeatherMiniWidget {
+  public readonly config = signal({ city: injectWidgetData("city", "") });
+  public readonly configForm = form(this.config, (path) => requiredText(path.city));
+  public readonly isFormValid = computed(() => this.configForm().valid());
+  public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
   protected readonly labels = {
     city: "Ville",
     enterCityName: "Saisissez le nom de la ville",
     currentTemperature: "Température actuelle",
     celsius: "°C"
   };
-  private readonly ERROR_MESSAGES = {
-    gettingWeatherData: "Erreur lors de la récupération des données météorologiques."
-  };
-
-  public readonly config = signal({ city: injectWidgetData("city", "") });
-  public readonly configForm = form(this.config, (path) => requiredText(path.city));
-  // A new object on each refresh, so that the resource reloads even if the city is unchanged
-  private readonly refreshedCity = signal<{ city: string } | undefined>(undefined);
-
-  /** Weather of the city saved on the last refresh, reloaded on each refresh. */
-  private readonly weatherResource = rxResource({
-    params: () => this.refreshedCity(),
-    stream: ({ params: { city } }) =>
-      this.weatherWidgetService.fetchWeatherData(city).pipe(
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingWeatherData);
-          return of(null);
-        })
-      ),
-    defaultValue: null as WeatherApiResponse | null
-  });
-
-  public readonly weather = this.weatherResource.value;
-  public readonly isFormValid = computed(() => this.configForm().valid());
-  public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
-  // Also loaded after an error, so that the spinner is not displayed forever
-  public readonly isWidgetLoaded = computed(() => isResourceLoaded(this.weatherResource.status()));
-
-  private readonly weatherWidgetService = inject(WeatherWidgetService);
-  private readonly errorHandlerService = inject(ErrorHandlerService);
+  private readonly weatherMiniService = inject(WeatherMiniService);
+  public readonly weather = this.weatherMiniService.weather;
+  public readonly isWidgetLoaded = this.weatherMiniService.isLoaded;
 
   public getIconFromWeatherApi(icon: string): string {
     return getWeatherIconUrl(icon);
@@ -78,15 +51,15 @@ export class WeatherMiniWidget {
 
   /** Restores the configuration of the last refresh when the edition is cancelled. */
   public restoreSavedConfig(): void {
-    const refreshed = this.refreshedCity();
-    if (refreshed) {
-      this.config.set({ city: refreshed.city });
+    const city = this.weatherMiniService.city();
+    if (city !== undefined) {
+      this.config.set({ city });
     }
   }
 
   public refreshWidget(): void {
     if (this.isFormValid()) {
-      this.refreshedCity.set({ city: this.config().city });
+      this.weatherMiniService.refresh(this.config().city);
     }
   }
 }

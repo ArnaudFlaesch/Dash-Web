@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { startOfYesterday } from "date-fns";
 import { vi } from "vitest";
-import { IncidentStreak } from "../incident";
+import { IncidentStreak } from "@widgets/incident-widget/incident";
 import { IncidentWidgetView } from "./incident-widget-view";
 
 describe("IncidentWidgetView", () => {

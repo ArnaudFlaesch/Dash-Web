@@ -32,6 +32,8 @@ import { requiredText } from "@shared/forms/form-validators";
   ]
 })
 export class Login {
+  public readonly isLoading = signal(false);
+  public readonly isPasswordVisible = signal(false);
   protected readonly labels = {
     logoAlt: "dash logo",
     title: "Dash",
@@ -46,10 +48,6 @@ export class Login {
     or: "ou",
     tryDemo: "Essayer la démo"
   };
-
-  public readonly isLoading = signal(false);
-  public readonly isPasswordVisible = signal(false);
-
   private readonly credentials = signal({ username: "", password: "" });
   public readonly loginForm = form(this.credentials, (path) => {
     requiredText(path.username);

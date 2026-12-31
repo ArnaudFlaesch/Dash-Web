@@ -1,4 +1,4 @@
-import { MiniWidgetType } from "@widgets/mini-widget-type";
+import { MiniWidgetType } from "./mini-widget-type";
 
 export interface MiniWidgetConfig {
   id: number;

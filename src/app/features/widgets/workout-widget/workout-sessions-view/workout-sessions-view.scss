@@ -15,18 +15,9 @@
   width: 12rem;
 }
 
-#workout-sessions-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-xs;
-}
-
 .workout-session {
-  display: inline-flex;
-  align-items: center;
-  gap: $space-xs;
   padding: $space-xs 0.75rem $space-xs $space-sm;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 
@@ -78,13 +69,9 @@
   }
 }
 
-#workout-types-grid {
-  flex-wrap: wrap;
-}
-
 .workout-type-name {
   padding: 0.2rem 0.75rem;
-  border-radius: $border-radius-pill;
+  border-radius: $radius-pill;
   font-size: 0.85rem;
   font-weight: 500;
 }

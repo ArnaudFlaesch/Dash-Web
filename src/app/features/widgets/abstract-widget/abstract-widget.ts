@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   computed,
   contentChild,
@@ -9,11 +10,10 @@ import {
   signal,
   TemplateRef
 } from "@angular/core";
-import { WidgetMode } from "@widgets/abstract-widget/widget-mode";
-import { HttpErrorResponse } from "@angular/common/http";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { WIDGET_ID } from "@widgets/widget-tokens";
-import { WIDGET_PERSISTENCE } from "@widgets/abstract-widget/widget-persistence";
+import { WidgetMode } from "./widget-mode";
+import { WIDGET_PERSISTENCE } from "./widget-persistence";
 
 /** Common behaviour (read / edit / delete modes) shared by widgets and mini widgets. */
 @Directive()
@@ -26,14 +26,12 @@ export abstract class AbstractWidget implements OnInit {
   public readonly refreshWidgetAction = output();
   /** Emitted when the edition is cancelled, so that the widget restores its saved configuration. */
   public readonly editionCancelled = output();
-
+  /** True once the widget has a saved configuration: only then can its edition be cancelled. */
+  public readonly isWidgetDataSaved = signal(false);
   private readonly mode = signal(WidgetMode.EDIT);
   public readonly isModeRead = computed(() => this.mode() === WidgetMode.READ);
   public readonly isModeEdit = computed(() => this.mode() === WidgetMode.EDIT);
   public readonly isModeDelete = computed(() => this.mode() === WidgetMode.DELETE);
-  /** True once the widget has a saved configuration: only then can its edition be cancelled. */
-  public readonly isWidgetDataSaved = signal(false);
-
   private readonly ERROR_UPDATING_WIDGET_DATA =
     "Erreur lors de la mise à jour de la configuration du widget.";
 
