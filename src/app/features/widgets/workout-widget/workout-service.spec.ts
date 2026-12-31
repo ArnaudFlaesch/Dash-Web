@@ -14,7 +14,7 @@ import { WorkoutSession, WorkoutStatisticsPeriod, WorkoutType } from "./workout"
 import { WorkoutService } from "./workout-service";
 
 describe("WorkoutService", () => {
-  const workoutUrl = `${environment.backend_url}/workout`;
+  const workoutUrl = `${environment.backendUrl}/workout`;
   const workoutTypes: WorkoutType[] = [{ id: 1, name: "Pull-ups", userId: 1 }];
   const workoutSession: WorkoutSession = { id: 1, workoutDate: "2024-01-01", userId: 1 };
 

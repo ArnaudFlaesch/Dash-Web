@@ -10,7 +10,7 @@ describe("WidgetApi", () => {
   let widgetApi: WidgetApi;
   let httpTestingController: HttpTestingController;
 
-  const widgetUrl = `${environment.backend_url}/widgets`;
+  const widgetUrl = `${environment.backendUrl}/widgets`;
   const widget: WidgetConfig = {
     id: 1,
     type: WidgetType.RSS,

@@ -51,7 +51,7 @@ class MiniWidgetWithoutEditionHost extends MiniWidgetHost {}
 
 describe("MiniWidget", () => {
   const miniWidgetId = 8;
-  const updateUrl = `${environment.backend_url}/mini-widgets/${miniWidgetId}`;
+  const updateUrl = `${environment.backendUrl}/mini-widgets/${miniWidgetId}`;
   let fixture: ComponentFixture<MiniWidgetHost>;
   let host: MiniWidgetHost;
   let element: HTMLElement;

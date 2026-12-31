@@ -14,7 +14,7 @@ describe("Login", () => {
   let fixture: ComponentFixture<Login>;
   let httpTestingController: HttpTestingController;
 
-  const loginUrl = environment.backend_url + "/auth/login";
+  const loginUrl = environment.backendUrl + "/auth/login";
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

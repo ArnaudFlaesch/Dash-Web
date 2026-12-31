@@ -12,8 +12,8 @@ import { WidgetType } from "@widgets/widget-type";
 import { HomeService } from "./home-service";
 
 describe("HomeService", () => {
-  const tabsUrl = `${environment.backend_url}/tabs`;
-  const widgetsUrl = `${environment.backend_url}/widgets`;
+  const tabsUrl = `${environment.backendUrl}/tabs`;
+  const widgetsUrl = `${environment.backendUrl}/widgets`;
   const serverError = { status: 500, statusText: "Server error" };
 
   const tabs: Tab[] = [

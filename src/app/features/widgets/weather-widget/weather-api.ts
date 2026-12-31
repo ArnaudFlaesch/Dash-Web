@@ -7,7 +7,7 @@ import { ForecastApiResponse, WeatherApiResponse } from "./weather";
 @Service()
 export class WeatherApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/weather`;
+  private readonly baseUrl = `${environment.backendUrl}/weather`;
 
   public fetchWeatherData(city: string): Observable<WeatherApiResponse> {
     return this.http.get<WeatherApiResponse>(`${this.baseUrl}/current`, { params: { city } });

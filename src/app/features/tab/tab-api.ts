@@ -7,7 +7,7 @@ import { Tab } from "./tab";
 @Service()
 export class TabApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/tabs`;
+  private readonly baseUrl = `${environment.backendUrl}/tabs`;
 
   public getTabs(): Observable<Tab[]> {
     return this.http.get<Tab[]>(this.baseUrl);

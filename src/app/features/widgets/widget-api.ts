@@ -8,7 +8,7 @@ import { WidgetType } from "./widget-type";
 @Service()
 export class WidgetApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/widgets`;
+  private readonly baseUrl = `${environment.backendUrl}/widgets`;
 
   public getWidgets(tabId: number): Observable<WidgetConfig[]> {
     return this.http.get<WidgetConfig[]>(this.baseUrl, { params: { tabId } });

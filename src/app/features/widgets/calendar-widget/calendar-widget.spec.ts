@@ -22,7 +22,7 @@ import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { CalendarData } from "./calendar-data";
 import { CalendarWidget } from "./calendar-widget";
 
-const calendarPath = environment.backend_url + "/calendar/events";
+const calendarPath = environment.backendUrl + "/calendar/events";
 const ERROR_PARSING_EVENTS = "Erreur lors de la récupération des évènements.";
 
 describe("CalendarWidget", () => {
@@ -167,7 +167,7 @@ describe("CalendarWidget", () => {
       await fixture.whenStable();
 
       getElement(element, ".validate-button", HTMLElement).click();
-      const saveRequest = httpTestingController.expectOne(environment.backend_url + "/widgets/1");
+      const saveRequest = httpTestingController.expectOne(environment.backendUrl + "/widgets/1");
       expect(saveRequest.request.body).toEqual({ data: { calendarUrls: [calendarUrl] } });
       saveRequest.flush({});
       // Not whenStable: the pending request of the events would keep the fixture unstable

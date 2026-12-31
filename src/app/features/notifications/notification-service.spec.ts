@@ -10,7 +10,7 @@ import { AppNotification, NotificationType } from "./app-notification";
 import { NotificationService } from "./notification-service";
 
 describe("NotificationService", () => {
-  const notificationsUrl = `${environment.backend_url}/notifications`;
+  const notificationsUrl = `${environment.backendUrl}/notifications`;
   const notifications: AppNotification[] = [
     {
       id: 1,

@@ -143,7 +143,7 @@ describe("Home", () => {
 
   async function flushWidgets(tabId: number, widgetsOfTab: WidgetConfig[]): Promise<void> {
     httpTestingController
-      .expectOne({ method: "GET", url: `${environment.backend_url}/widgets?tabId=${tabId}` })
+      .expectOne({ method: "GET", url: `${environment.backendUrl}/widgets?tabId=${tabId}` })
       .flush(widgetsOfTab);
     await render();
   }
@@ -155,7 +155,7 @@ describe("Home", () => {
   ): Promise<void> {
     createComponent();
     httpTestingController
-      .expectOne({ method: "GET", url: `${environment.backend_url}/tabs` })
+      .expectOne({ method: "GET", url: `${environment.backendUrl}/tabs` })
       .flush(tabsToLoad);
     await render();
     if (tabsToLoad.length > 0) {
@@ -176,7 +176,7 @@ describe("Home", () => {
   async function deleteTab(tab: Tab): Promise<void> {
     getTabLabelElement(tab).triggerEventHandler("tabDeleted", tab.id);
     httpTestingController
-      .expectOne(`${environment.backend_url}/tabs/${tab.id}`)
+      .expectOne(`${environment.backendUrl}/tabs/${tab.id}`)
       .flush(null, { status: 200, statusText: "OK" });
     await render();
   }
@@ -206,7 +206,7 @@ describe("Home", () => {
       expect(queryElement(fixture, "#dashboard-loading-spinner")).not.toBeNull();
       expect(queryElement(fixture, "#home-header-container")).toBeNull();
       httpTestingController
-        .expectOne({ method: "GET", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "GET", url: `${environment.backendUrl}/tabs` })
         .flush([]);
       await render();
       expect(queryElement(fixture, "#dashboard-loading-spinner")).toBeNull();
@@ -244,7 +244,7 @@ describe("Home", () => {
       await TestBed.inject(Router).navigateByUrl("/home?tabId=2");
       createComponent();
       httpTestingController
-        .expectOne({ method: "GET", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "GET", url: `${environment.backendUrl}/tabs` })
         .flush(tabs);
       await render();
       await flushWidgets(2, []);
@@ -261,7 +261,7 @@ describe("Home", () => {
       const handleErrorSpy = vi.spyOn(TestBed.inject(ErrorHandlerService), "handleError");
       createComponent();
       httpTestingController
-        .expectOne({ method: "GET", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "GET", url: `${environment.backendUrl}/tabs` })
         .flush(null, serverError);
       await render();
       expect(handleErrorSpy).toHaveBeenCalledWith(
@@ -277,11 +277,11 @@ describe("Home", () => {
       const handleErrorSpy = vi.spyOn(TestBed.inject(ErrorHandlerService), "handleError");
       createComponent();
       httpTestingController
-        .expectOne({ method: "GET", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "GET", url: `${environment.backendUrl}/tabs` })
         .flush(tabs);
       await render();
       httpTestingController
-        .expectOne({ method: "GET", url: `${environment.backend_url}/widgets?tabId=1` })
+        .expectOne({ method: "GET", url: `${environment.backendUrl}/widgets?tabId=1` })
         .flush(null, serverError);
       await render();
       expect(handleErrorSpy).toHaveBeenCalledWith(
@@ -317,7 +317,7 @@ describe("Home", () => {
       TestBed.tick();
       httpTestingController.expectNone({
         method: "GET",
-        url: `${environment.backend_url}/widgets?tabId=1`
+        url: `${environment.backendUrl}/widgets?tabId=1`
       });
       expect(TestBed.inject(Location).path()).not.toContain("tabId");
       expect(getWidgetList().widgetList()).toEqual(widgets);
@@ -337,7 +337,7 @@ describe("Home", () => {
       expect(createTabButton.textContent).toContain("Créer un onglet");
       createTabButton.click();
       httpTestingController
-        .expectOne({ method: "POST", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "POST", url: `${environment.backendUrl}/tabs` })
         .flush({ id: 3, label: "Nouvel onglet", tabOrder: 1 });
       TestBed.tick();
       await flushWidgets(3, []);
@@ -351,7 +351,7 @@ describe("Home", () => {
       getElement(fixture, "#add-new-tab-button", HTMLButtonElement).click();
       const request = httpTestingController.expectOne({
         method: "POST",
-        url: `${environment.backend_url}/tabs`
+        url: `${environment.backendUrl}/tabs`
       });
       expect(request.request.body).toEqual({ label: "Nouvel onglet" });
       request.flush({ id: 3, label: "Nouvel onglet", tabOrder: 3 });
@@ -368,7 +368,7 @@ describe("Home", () => {
 
       TestBed.inject(WidgetService).notifyWidgetDeleted(widgets[1].id);
       httpTestingController
-        .expectOne(`${environment.backend_url}/widgets/${widgets[1].id}`)
+        .expectOne(`${environment.backendUrl}/widgets/${widgets[1].id}`)
         .flush(null, { status: 200, statusText: "OK" });
       await render();
       expect(getWidgetList().widgetList()).toEqual([widgets[0]]);
@@ -422,7 +422,7 @@ describe("Home", () => {
       dropFirstTabAfterSecond();
       const request = httpTestingController.expectOne({
         method: "PATCH",
-        url: `${environment.backend_url}/tabs`
+        url: `${environment.backendUrl}/tabs`
       });
       expect(request.request.body).toEqual([
         { ...tabs[1], tabOrder: 0 },
@@ -439,7 +439,7 @@ describe("Home", () => {
         previousIndex: 1,
         currentIndex: 1
       } as CdkDragDrop<Tab[]>);
-      httpTestingController.expectNone({ method: "PATCH", url: `${environment.backend_url}/tabs` });
+      httpTestingController.expectNone({ method: "PATCH", url: `${environment.backendUrl}/tabs` });
     });
 
     it("Should keep the renamed tab in the list of tabs, without changing the selected tab", async () => {
@@ -454,7 +454,7 @@ describe("Home", () => {
       getElement(fixture, ".save-tab-button", HTMLElement).click();
       const request = httpTestingController.expectOne({
         method: "PUT",
-        url: `${environment.backend_url}/tabs/${tabs[1].id}`
+        url: `${environment.backendUrl}/tabs/${tabs[1].id}`
       });
       expect(request.request.body).toEqual({ label: "Journaux", tabOrder: tabs[1].tabOrder });
       request.flush({ ...tabs[1], label: "Journaux" });
@@ -478,7 +478,7 @@ describe("Home", () => {
       getElement(fixture, ".save-tab-button", HTMLElement).click();
       const request = httpTestingController.expectOne({
         method: "PUT",
-        url: `${environment.backend_url}/tabs/${tabs[1].id}`
+        url: `${environment.backendUrl}/tabs/${tabs[1].id}`
       });
       // The name is sent without its surrounding spaces
       expect(request.request.body).toEqual({ label: "Journaux", tabOrder: tabs[1].tabOrder });
@@ -503,7 +503,7 @@ describe("Home", () => {
       await fixture.whenStable();
       input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
       httpTestingController
-        .expectOne({ method: "PUT", url: `${environment.backend_url}/tabs/${tabs[1].id}` })
+        .expectOne({ method: "PUT", url: `${environment.backendUrl}/tabs/${tabs[1].id}` })
         .flush({ ...tabs[1], label: "Journaux" });
       await fixture.whenStable();
 
@@ -517,7 +517,7 @@ describe("Home", () => {
       await fixture.whenStable();
       getElement(fixture, ".delete-tab-button", HTMLElement).click();
       httpTestingController
-        .expectOne(`${environment.backend_url}/tabs/${tabs[1].id}`)
+        .expectOne(`${environment.backendUrl}/tabs/${tabs[1].id}`)
         .flush(null, { status: 200, statusText: "OK" });
       await render();
 
@@ -535,14 +535,14 @@ describe("Home", () => {
       await fixture.whenStable();
       getElement(fixture, ".save-tab-button", HTMLElement).click();
       httpTestingController
-        .expectOne({ method: "PUT", url: `${environment.backend_url}/tabs/${tabs[0].id}` })
+        .expectOne({ method: "PUT", url: `${environment.backendUrl}/tabs/${tabs[0].id}` })
         .flush({ id: 1, label: "Journaux", tabOrder: 1 });
       await fixture.whenStable();
 
       dropFirstTabAfterSecond();
       const request = httpTestingController.expectOne({
         method: "PATCH",
-        url: `${environment.backend_url}/tabs`
+        url: `${environment.backendUrl}/tabs`
       });
       expect(request.request.body).toEqual([
         { id: 2, label: "Météo", tabOrder: 0 },
@@ -570,7 +570,7 @@ describe("Home", () => {
       addWidgetButton.click();
       const request = httpTestingController.expectOne({
         method: "POST",
-        url: `${environment.backend_url}/widgets`
+        url: `${environment.backendUrl}/widgets`
       });
       expect(request.request.body).toEqual({ type: WidgetType.WEATHER, tabId: tabs[0].id });
       request.flush({ id: 4, type: WidgetType.WEATHER, tabId: 1, widgetOrder: 1 });
@@ -590,7 +590,7 @@ describe("Home", () => {
       );
       const request = httpTestingController.expectOne({
         method: "POST",
-        url: `${environment.backend_url}/widgets`
+        url: `${environment.backendUrl}/widgets`
       });
       expect(request.request.body).toEqual({ type: WidgetType.RSS, tabId: tabs[0].id });
       request.flush({ id: 3, type: WidgetType.RSS, tabId: 1, widgetOrder: 3 });
@@ -603,7 +603,7 @@ describe("Home", () => {
       getElement(fixture, "#open-add-widget-modal", HTMLButtonElement).click();
       httpTestingController.expectNone({
         method: "POST",
-        url: `${environment.backend_url}/widgets`
+        url: `${environment.backendUrl}/widgets`
       });
       await fixture.whenStable();
       expect(getWidgetList().widgetList()).toHaveLength(2);
@@ -613,7 +613,7 @@ describe("Home", () => {
       await loadDashboard();
       TestBed.inject(WidgetService).notifyWidgetDeleted(widgets[0].id);
       httpTestingController
-        .expectOne(`${environment.backend_url}/widgets/${widgets[0].id}`)
+        .expectOne(`${environment.backendUrl}/widgets/${widgets[0].id}`)
         .flush(null);
       await fixture.whenStable();
       expect(
@@ -628,7 +628,7 @@ describe("Home", () => {
       getWidgetList().updateWidgetsOrderEvent.emit(widgets);
       const request = httpTestingController.expectOne({
         method: "PATCH",
-        url: `${environment.backend_url}/widgets`
+        url: `${environment.backendUrl}/widgets`
       });
       expect(request.request.body).toEqual(widgets);
       request.flush(widgets);
@@ -697,7 +697,7 @@ describe("Home", () => {
 
       getElement(fixture, "#add-new-tab-button", HTMLButtonElement).click();
       httpTestingController
-        .expectOne({ method: "POST", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "POST", url: `${environment.backendUrl}/tabs` })
         .flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.objectContaining({ status: 500 }),
@@ -706,7 +706,7 @@ describe("Home", () => {
 
       await clickInUserMenu("#download-config-button");
       httpTestingController
-        .expectOne(`${environment.backend_url}/dash-config`)
+        .expectOne(`${environment.backendUrl}/dash-config`)
         .flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -724,7 +724,7 @@ describe("Home", () => {
 
       TestBed.inject(WidgetService).notifyWidgetDeleted(1);
       httpTestingController
-        .expectOne(`${environment.backend_url}/widgets/1`)
+        .expectOne(`${environment.backendUrl}/widgets/1`)
         .flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -732,7 +732,7 @@ describe("Home", () => {
       );
 
       getTabLabelElement(tabs[0]).triggerEventHandler("tabDeleted", tabs[0].id);
-      httpTestingController.expectOne(`${environment.backend_url}/tabs/1`).flush(null, serverError);
+      httpTestingController.expectOne(`${environment.backendUrl}/tabs/1`).flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.anything(),
         "Erreur lors de la suppression d'un onglet."
@@ -740,7 +740,7 @@ describe("Home", () => {
 
       getWidgetList().updateWidgetsOrderEvent.emit(widgets);
       httpTestingController
-        .expectOne({ method: "PATCH", url: `${environment.backend_url}/widgets` })
+        .expectOne({ method: "PATCH", url: `${environment.backendUrl}/widgets` })
         .flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -749,7 +749,7 @@ describe("Home", () => {
 
       dropFirstTabAfterSecond();
       httpTestingController
-        .expectOne({ method: "PATCH", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "PATCH", url: `${environment.backendUrl}/tabs` })
         .flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -759,7 +759,7 @@ describe("Home", () => {
       dialogResult = WidgetType.RSS;
       getElement(fixture, "#open-add-widget-modal", HTMLButtonElement).click();
       httpTestingController
-        .expectOne({ method: "POST", url: `${environment.backend_url}/widgets` })
+        .expectOne({ method: "POST", url: `${environment.backendUrl}/widgets` })
         .flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -851,7 +851,7 @@ describe("Home", () => {
 
       await clickInUserMenu("#download-config-button");
       httpTestingController
-        .expectOne(`${environment.backend_url}/dash-config`)
+        .expectOne(`${environment.backendUrl}/dash-config`)
         .flush(new Blob(["{}"]));
 
       expect(createObjectURL).toHaveBeenCalled();

@@ -16,8 +16,8 @@ describe("Notifications", () => {
   let fixture: ComponentFixture<Notifications>;
   let httpTestingController: HttpTestingController;
 
-  const notificationsUrl = environment.backend_url + "/notifications";
-  const markAsReadUrl = environment.backend_url + "/notifications/read";
+  const notificationsUrl = environment.backendUrl + "/notifications";
+  const markAsReadUrl = environment.backendUrl + "/notifications/read";
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

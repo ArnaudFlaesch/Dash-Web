@@ -62,23 +62,23 @@ describe("WorkoutWidget", () => {
   }
 
   // Getting and adding the workout types share the same url
-  const workoutTypesUrl = { method: "GET", url: environment.backend_url + "/workout/types" };
-  const addWorkoutTypeUrl = { method: "POST", url: environment.backend_url + "/workout/types" };
-  const createWorkoutSessionUrl = environment.backend_url + "/workout/sessions";
+  const workoutTypesUrl = { method: "GET", url: environment.backendUrl + "/workout/types" };
+  const addWorkoutTypeUrl = { method: "POST", url: environment.backendUrl + "/workout/types" };
+  const createWorkoutSessionUrl = environment.backendUrl + "/workout/sessions";
 
   function workoutSessionsUrl(month: Date): string {
     return (
-      environment.backend_url +
+      environment.backendUrl +
       `/workout/sessions?${intervalParams(startOfMonth(month), endOfMonth(month))}`
     );
   }
 
   function statsByPeriodUrl(start: Date, end: Date): string {
-    return environment.backend_url + `/workout/stats/by-period?${intervalParams(start, end)}`;
+    return environment.backendUrl + `/workout/stats/by-period?${intervalParams(start, end)}`;
   }
 
   function statsByMonthUrl(start: Date, end: Date): string {
-    return environment.backend_url + `/workout/stats/by-month?${intervalParams(start, end)}`;
+    return environment.backendUrl + `/workout/stats/by-month?${intervalParams(start, end)}`;
   }
 
   const weekStatsUrl = (): string =>
@@ -368,7 +368,7 @@ describe("WorkoutWidget", () => {
 
       // The created session is edited
       httpTestingController
-        .expectOne(environment.backend_url + "/workout/sessions/9/exercises")
+        .expectOne(environment.backendUrl + "/workout/sessions/9/exercises")
         .flush([]);
       await fixture.whenStable();
       expect(
@@ -395,7 +395,7 @@ describe("WorkoutWidget", () => {
         .flush({ id: 9, workoutDate: format(today, "yyyy-MM-dd"), userId: 2 });
       TestBed.tick();
       httpTestingController
-        .expectOne(environment.backend_url + "/workout/sessions/9/exercises")
+        .expectOne(environment.backendUrl + "/workout/sessions/9/exercises")
         .flush([]);
       await fixture.whenStable();
 
@@ -436,7 +436,7 @@ describe("WorkoutWidget", () => {
       getElement(element, ".workout-session", HTMLElement).click();
       TestBed.tick();
       httpTestingController
-        .expectOne(environment.backend_url + "/workout/sessions/7/exercises")
+        .expectOne(environment.backendUrl + "/workout/sessions/7/exercises")
         .flush([{ workoutTypeId: 1, numberOfReps: 5 }]);
       await fixture.whenStable();
 
@@ -577,7 +577,7 @@ describe("WorkoutWidget", () => {
 
   describe("Workout exercises", () => {
     const workoutSession = { id: 7, workoutDate: "2026-10-20", userId: 2 };
-    const workoutExercisesUrl = environment.backend_url + "/workout/sessions/7/exercises";
+    const workoutExercisesUrl = environment.backendUrl + "/workout/sessions/7/exercises";
     const updateWorkoutExerciseUrl = `${workoutExercisesUrl}/1`;
 
     /** Opens the session of the list, without answering the request of its exercises. */

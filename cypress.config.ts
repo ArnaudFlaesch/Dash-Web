@@ -13,7 +13,7 @@ export default defineConfig({
     viewportHeight: VIEWPORT.height,
     screenshotOnRunFailure: false,
     expose: {
-      BACKEND_URL: "localhost:8080"
+      backendUrl: "http://localhost:8080"
     }
   }
 });

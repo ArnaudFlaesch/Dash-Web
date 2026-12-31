@@ -13,7 +13,7 @@ import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { WeatherMiniWidget } from "./weather-mini-widget";
 
 describe("WeatherMiniWidget", () => {
-  const weatherUrl = environment.backend_url + "/weather/current?city=";
+  const weatherUrl = environment.backendUrl + "/weather/current?city=";
   const ERROR_GETTING_WEATHER_DATA = "Erreur lors de la récupération des données météorologiques.";
   let fixture: ComponentFixture<WeatherMiniWidget>;
   let element: HTMLElement;
@@ -70,7 +70,7 @@ describe("WeatherMiniWidget", () => {
 
       getElement(element, ".validate-button", HTMLElement).click();
       const saveRequest = httpTestingController.expectOne(
-        environment.backend_url + "/mini-widgets/1"
+        environment.backendUrl + "/mini-widgets/1"
       );
       expect(saveRequest.request.body).toEqual({ data: { city: "Lyon" } });
       saveRequest.flush({});

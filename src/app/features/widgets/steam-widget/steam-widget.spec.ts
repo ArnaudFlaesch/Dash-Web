@@ -15,9 +15,9 @@ import { SteamWidget } from "./steam-widget";
 
 describe("SteamWidget", () => {
   const steamUserId = "1337";
-  const playerDataUrl = `${environment.backend_url}/steam/players/${steamUserId}`;
-  const ownedGamesUrl = `${environment.backend_url}/steam/players/${steamUserId}/games`;
-  const updateWidgetUrl = `${environment.backend_url}/widgets/1`;
+  const playerDataUrl = `${environment.backendUrl}/steam/players/${steamUserId}`;
+  const ownedGamesUrl = `${environment.backendUrl}/steam/players/${steamUserId}/games`;
+  const updateWidgetUrl = `${environment.backendUrl}/widgets/1`;
   const ERROR_GETTING_PLAYER_DATA = "Erreur lors de la récupération de vos informations Steam.";
   const ERROR_GETTING_OWNED_GAMES = "Erreur lors de la récupération de la liste des jeux.";
   const ERROR_GETTING_ACHIEVEMENTS = "Erreur lors de la récupération des succès.";
@@ -262,9 +262,9 @@ describe("SteamWidget", () => {
     getElement(element, ".validate-button", HTMLButtonElement).click();
     httpTestingController.expectOne(updateWidgetUrl).flush({});
     TestBed.tick();
-    httpTestingController.expectOne(`${environment.backend_url}/steam/players/42`).flush([player]);
+    httpTestingController.expectOne(`${environment.backendUrl}/steam/players/42`).flush([player]);
     httpTestingController
-      .expectOne(`${environment.backend_url}/steam/players/42/games`)
+      .expectOne(`${environment.backendUrl}/steam/players/42/games`)
       .flush(games);
     await renderResponses();
     expect(getPaginatorRange()).toMatch(/^1\D+25\D+30$/);

@@ -15,7 +15,7 @@ import { IncidentWidget } from "./incident-widget";
 
 describe("IncidentWidget", () => {
   const widgetId = 37;
-  const incidentUrl = `${environment.backend_url}/widgets/${widgetId}/incident`;
+  const incidentUrl = `${environment.backendUrl}/widgets/${widgetId}/incident`;
   // The configuration and the start of the first streak share the same url
   const incidentConfigUrl = { method: "GET", url: incidentUrl };
   const startStreakUrl = { method: "POST", url: incidentUrl };
@@ -23,7 +23,7 @@ describe("IncidentWidget", () => {
   const incidentConfig = { id: 4, lastIncidentDate: startOfYesterday().toISOString() };
   // Configuration of an incident which has never happened
   const configWithoutIncident = { id: incidentConfig.id } as Incident;
-  const streaksUrl = `${environment.backend_url}/incidents/${incidentConfig.id}/streaks`;
+  const streaksUrl = `${environment.backendUrl}/incidents/${incidentConfig.id}/streaks`;
   const streaks: IncidentStreak[] = [
     { streakStartDate: "2022-07-01T00:00:00Z", streakEndDate: "2022-07-11T00:00:00Z" },
     { streakStartDate: "2022-08-01T00:00:00Z", streakEndDate: "2022-08-04T00:00:00Z" },
@@ -114,7 +114,7 @@ describe("IncidentWidget", () => {
 
     validateButton?.click();
     const saveRequest = httpTestingController.expectOne(
-      `${environment.backend_url}/widgets/${widgetId}`
+      `${environment.backendUrl}/widgets/${widgetId}`
     );
     expect(saveRequest.request.body).toEqual({ data: { incidentName: "Chute" } });
     saveRequest.flush({});

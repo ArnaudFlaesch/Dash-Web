@@ -10,7 +10,7 @@ describe("MiniWidgetApi", () => {
   let miniWidgetApi: MiniWidgetApi;
   let httpTestingController: HttpTestingController;
 
-  const miniWidgetUrl = `${environment.backend_url}/mini-widgets`;
+  const miniWidgetUrl = `${environment.backendUrl}/mini-widgets`;
   const miniWidget: MiniWidgetConfig = {
     id: 1,
     type: MiniWidgetType.WEATHER,

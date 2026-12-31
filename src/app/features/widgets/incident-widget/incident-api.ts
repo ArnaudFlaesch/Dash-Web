@@ -7,7 +7,7 @@ import { Incident, IncidentStreak } from "./incident";
 @Service()
 export class IncidentApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = environment.backend_url;
+  private readonly baseUrl = environment.backendUrl;
 
   public getIncidentConfigForWidget(widgetId: number): Observable<Incident> {
     return this.http.get<Incident>(`${this.baseUrl}/widgets/${widgetId}/incident`);

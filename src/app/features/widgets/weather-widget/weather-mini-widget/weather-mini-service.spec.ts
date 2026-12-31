@@ -9,7 +9,7 @@ import { weatherData } from "@widgets/weather-widget/weather-widget-fixtures";
 import { WeatherMiniService } from "./weather-mini-service";
 
 describe("WeatherMiniService", () => {
-  const weatherUrl = `${environment.backend_url}/weather/current?city=Paris`;
+  const weatherUrl = `${environment.backendUrl}/weather/current?city=Paris`;
 
   let store: WeatherMiniService;
   let httpTestingController: HttpTestingController;

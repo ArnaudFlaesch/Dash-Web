@@ -10,7 +10,7 @@ describe("NotificationApi", () => {
   let notificationApi: NotificationApi;
   let httpTestingController: HttpTestingController;
 
-  const notificationsUrl = `${environment.backend_url}/notifications`;
+  const notificationsUrl = `${environment.backendUrl}/notifications`;
   const notification: AppNotification = {
     id: 1,
     message: "username: Connexion utilisateur",

@@ -40,7 +40,7 @@ describe("AuthService", () => {
     expect(authService.isUserAdmin()).toBe(false);
 
     authService.login("admin", "password").subscribe();
-    httpTestingController.expectOne(`${environment.backend_url}/auth/login`).flush(user);
+    httpTestingController.expectOne(`${environment.backendUrl}/auth/login`).flush(user);
 
     expect(JSON.parse(localStorage.getItem("user") ?? "{}")).toEqual(user);
     expect(authService.isUserAdmin()).toBe(true);
@@ -58,7 +58,7 @@ describe("AuthService", () => {
       .login("user", "password")
       .subscribe({ error: (error: unknown) => (loginError = error) });
     httpTestingController
-      .expectOne(`${environment.backend_url}/auth/login`)
+      .expectOne(`${environment.backendUrl}/auth/login`)
       .flush({ id: 1, username: "user", roles: [] });
     expect(localStorage.getItem("user")).toBeNull();
     expect(loginError).toBeInstanceOf(Error);

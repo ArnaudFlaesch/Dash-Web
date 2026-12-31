@@ -14,9 +14,9 @@ const stravaRefreshTokenKey = "strava_refresh_token";
 const stravaTokenExpirationDateKey = "strava_token_expires_at";
 
 describe("StravaService", () => {
-  const athleteUrl = `${environment.backend_url}/strava/athlete?token=TOKEN`;
+  const athleteUrl = `${environment.backendUrl}/strava/athlete?token=TOKEN`;
   const activitiesUrl = (pageNumber: number, token = "TOKEN"): string =>
-    `${environment.backend_url}/strava/athlete/activities?token=${token}&pageNumber=${pageNumber}&numberOfActivities=25`;
+    `${environment.backendUrl}/strava/athlete/activities?token=${token}&pageNumber=${pageNumber}&numberOfActivities=25`;
 
   const athlete = { id: 1, firstname: "Arnaud", lastname: "Flaesch" } as Athlete;
   const tokenData: TokenData = {
@@ -115,7 +115,7 @@ describe("StravaService", () => {
     storeToken(subDays(new Date(), 1));
     store.loadUserData();
     const request = httpTestingController.expectOne(
-      `${environment.backend_url}/strava/token/refresh`
+      `${environment.backendUrl}/strava/token/refresh`
     );
     expect(request.request.body).toEqual({ refreshToken: "REFRESH_TOKEN" });
     request.flush(tokenData);
@@ -131,13 +131,13 @@ describe("StravaService", () => {
   it("Should exchange the code for a token, then load the athlete", async () => {
     const connected = store.connectWithCode("API_CODE");
     expect(store.isLoaded()).toBe(false);
-    const request = httpTestingController.expectOne(`${environment.backend_url}/strava/token`);
+    const request = httpTestingController.expectOne(`${environment.backendUrl}/strava/token`);
     expect(request.request.body).toEqual({ apiCode: "API_CODE" });
     request.flush(tokenData);
     expect(await connected).toBe(true);
     expect(localStorage.getItem(stravaTokenKey)).toBe("NEW_TOKEN");
     httpTestingController
-      .expectOne(`${environment.backend_url}/strava/athlete?token=NEW_TOKEN`)
+      .expectOne(`${environment.backendUrl}/strava/athlete?token=NEW_TOKEN`)
       .flush(athlete);
     await settle();
     httpTestingController.expectOne(activitiesUrl(1, "NEW_TOKEN")).flush([]);
@@ -146,7 +146,7 @@ describe("StravaService", () => {
   it("Should resolve to false when the code can't be exchanged for a token", async () => {
     const connected = store.connectWithCode("API_CODE");
     httpTestingController
-      .expectOne(`${environment.backend_url}/strava/token`)
+      .expectOne(`${environment.backendUrl}/strava/token`)
       .flush(null, { status: 500, statusText: "Server error" });
     expect(await connected).toBe(false);
     expect(store.isLoaded()).toBe(true);

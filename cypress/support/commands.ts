@@ -33,7 +33,7 @@ function loginAs(username: string, password: string): Chainable<Cypress.Response
   return cy
     .request<unknown>({
       method: "POST",
-      url: `${Cypress.expose("BACKEND_URL")}/auth/login`,
+      url: `${Cypress.expose("backendUrl")}/auth/login`,
       body: { username, password }
     })
     .then(({ body }) => {

@@ -10,7 +10,7 @@ import { CalendarData } from "./calendar-data";
 import { CalendarService } from "./calendar-service";
 
 describe("CalendarService", () => {
-  const eventsUrl = `${environment.backend_url}/calendar/events`;
+  const eventsUrl = `${environment.backendUrl}/calendar/events`;
 
   let store: CalendarService;
   let httpTestingController: HttpTestingController;

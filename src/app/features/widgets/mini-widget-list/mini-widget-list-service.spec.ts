@@ -11,7 +11,7 @@ import { MiniWidgetType } from "@widgets/mini-widget-type";
 import { MiniWidgetListService } from "./mini-widget-list-service";
 
 describe("MiniWidgetListService", () => {
-  const miniWidgetsUrl = `${environment.backend_url}/mini-widgets`;
+  const miniWidgetsUrl = `${environment.backendUrl}/mini-widgets`;
   const miniWidgets = [
     { id: 1, type: MiniWidgetType.WEATHER, data: { city: "Paris" } },
     { id: 2, type: MiniWidgetType.WEATHER, data: { city: "Lyon" } }

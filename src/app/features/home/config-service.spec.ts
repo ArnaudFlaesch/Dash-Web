@@ -7,7 +7,7 @@ import { environment } from "@environments/environment";
 import { ConfigService } from "./config-service";
 
 describe("ConfigService", () => {
-  const configUrl = `${environment.backend_url}/dash-config`;
+  const configUrl = `${environment.backendUrl}/dash-config`;
   let store: ConfigService;
   let httpTestingController: HttpTestingController;
   let handleErrorSpy: Mock;

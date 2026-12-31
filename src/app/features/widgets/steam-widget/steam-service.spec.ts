@@ -9,7 +9,7 @@ import { GameInfoResponse, PlayerDataResponse } from "./steam";
 import { SteamService } from "./steam-service";
 
 describe("SteamService", () => {
-  const playersUrl = `${environment.backend_url}/steam/players`;
+  const playersUrl = `${environment.backendUrl}/steam/players`;
   const player: PlayerDataResponse = {
     personaname: "Nauno",
     profileurl: "https://steamcommunity.com/id/Nauno93/",

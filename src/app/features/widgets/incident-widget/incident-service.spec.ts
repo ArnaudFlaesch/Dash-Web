@@ -10,8 +10,8 @@ import { IncidentStreak } from "./incident";
 import { IncidentService } from "./incident-service";
 
 describe("IncidentService", () => {
-  const incidentUrl = `${environment.backend_url}/widgets/7/incident`;
-  const streaksUrl = `${environment.backend_url}/incidents/1/streaks`;
+  const incidentUrl = `${environment.backendUrl}/widgets/7/incident`;
+  const streaksUrl = `${environment.backendUrl}/incidents/1/streaks`;
   const incident = { id: 1, lastIncidentDate: "2024-01-10T00:00:00Z" };
   const streaks: IncidentStreak[] = [
     { streakStartDate: "2024-01-01T00:00:00Z", streakEndDate: "2024-01-02T00:00:00Z" },

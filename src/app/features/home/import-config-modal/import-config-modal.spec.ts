@@ -15,7 +15,7 @@ describe("ImportConfigModal", () => {
   let httpTestingController: HttpTestingController;
   let closeSpy: ReturnType<typeof vi.fn>;
 
-  const importUrl = `${environment.backend_url}/dash-config`;
+  const importUrl = `${environment.backendUrl}/dash-config`;
 
   beforeEach(async () => {
     closeSpy = vi.fn();

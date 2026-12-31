@@ -9,8 +9,8 @@ import { WeatherService } from "./weather-service";
 import { forecastData, weatherData } from "./weather-widget-fixtures";
 
 describe("WeatherService", () => {
-  const weatherUrl = `${environment.backend_url}/weather/current?city=Paris`;
-  const forecastUrl = `${environment.backend_url}/weather/forecast?city=Paris`;
+  const weatherUrl = `${environment.backendUrl}/weather/current?city=Paris`;
+  const forecastUrl = `${environment.backendUrl}/weather/forecast?city=Paris`;
 
   let store: WeatherService;
   let httpTestingController: HttpTestingController;

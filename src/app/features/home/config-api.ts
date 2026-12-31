@@ -6,7 +6,7 @@ import { environment } from "@environments/environment";
 @Service()
 export class ConfigApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/dash-config`;
+  private readonly baseUrl = `${environment.backendUrl}/dash-config`;
 
   public exportConfig(): Observable<Blob> {
     return this.http.get(this.baseUrl, { responseType: "blob" });

@@ -119,7 +119,7 @@ describe("Widget", () => {
       const initialRefreshCount = host.refreshCount;
       getElement(element, ".validate-button", HTMLElement).click();
       const request = httpTestingController.expectOne(
-        `${environment.backend_url}/widgets/${widgetId}`
+        `${environment.backendUrl}/widgets/${widgetId}`
       );
       expect(request.request.method).toBe("PATCH");
       expect(request.request.body).toEqual({ data: { city: "Lyon" } });
@@ -136,7 +136,7 @@ describe("Widget", () => {
         .mockImplementation(() => undefined);
       getElement(element, ".validate-button", HTMLElement).click();
       httpTestingController
-        .expectOne(`${environment.backend_url}/widgets/${widgetId}`)
+        .expectOne(`${environment.backendUrl}/widgets/${widgetId}`)
         .flush(null, { status: 500, statusText: "Server error" });
       await fixture.whenStable();
 

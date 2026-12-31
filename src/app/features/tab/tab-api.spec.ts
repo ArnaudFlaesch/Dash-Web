@@ -9,7 +9,7 @@ describe("TabApi", () => {
   let tabApi: TabApi;
   let httpTestingController: HttpTestingController;
 
-  const tabUrl = `${environment.backend_url}/tabs`;
+  const tabUrl = `${environment.backendUrl}/tabs`;
   const tab: Tab = { id: 1, label: "Flux RSS", tabOrder: 1 };
 
   beforeEach(() => {

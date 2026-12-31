@@ -11,7 +11,7 @@ import { AuthService } from "./auth-service";
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = inject(AuthService).getAccessToken();
-  if (!token || !req.url.startsWith(`${environment.backend_url}/`) || req.url.includes("/auth/")) {
+  if (!token || !req.url.startsWith(`${environment.backendUrl}/`) || req.url.includes("/auth/")) {
     return next(req);
   }
   return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));

@@ -15,7 +15,7 @@ import { WeatherWidget } from "./weather-widget";
 import { forecastData, weatherData } from "./weather-widget-fixtures";
 
 describe("WeatherWidget", () => {
-  const weatherPath = environment.backend_url + "/weather/";
+  const weatherPath = environment.backendUrl + "/weather/";
   const ERROR_GETTING_WEATHER_DATA = "Erreur lors de la récupération des données météorologiques.";
   let fixture: ComponentFixture<WeatherWidget>;
   let element: HTMLElement;
@@ -79,7 +79,7 @@ describe("WeatherWidget", () => {
       expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(false);
 
       getElement(element, ".validate-button", HTMLElement).click();
-      const saveRequest = httpTestingController.expectOne(environment.backend_url + "/widgets/1");
+      const saveRequest = httpTestingController.expectOne(environment.backendUrl + "/widgets/1");
       expect(saveRequest.request.body).toEqual({ data: { city: "Lyon" } });
       saveRequest.flush({});
       // Not whenStable: the pending weather requests would keep the fixture unstable

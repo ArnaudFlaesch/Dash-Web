@@ -8,7 +8,7 @@ import { MiniWidgetType } from "./mini-widget-type";
 @Service()
 export class MiniWidgetApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/mini-widgets`;
+  private readonly baseUrl = `${environment.backendUrl}/mini-widgets`;
 
   public getMiniWidgets(): Observable<MiniWidgetConfig[]> {
     return this.http.get<MiniWidgetConfig[]>(this.baseUrl);

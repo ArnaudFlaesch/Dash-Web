@@ -15,11 +15,11 @@ import { WidgetTypePickerModal } from "@widgets/widget-type-picker-modal/widget-
 import { MiniWidgetList } from "./mini-widget-list";
 
 describe("MiniWidgetList", () => {
-  const miniWidgetPath = environment.backend_url + "/mini-widgets";
+  const miniWidgetPath = environment.backendUrl + "/mini-widgets";
   // Getting and adding the mini widgets share the same url
   const getMiniWidgetsRequest = { method: "GET", url: miniWidgetPath };
   const addMiniWidgetRequest = { method: "POST", url: miniWidgetPath };
-  const weatherPath = environment.backend_url + "/weather/current?city=";
+  const weatherPath = environment.backendUrl + "/weather/current?city=";
   let fixture: ComponentFixture<MiniWidgetList>;
   let element: HTMLElement;
   let httpTestingController: HttpTestingController;
