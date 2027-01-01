@@ -1,19 +1,21 @@
-import { describe, expect, it, vi } from "vitest";
 import { DateFormatPipe } from "./date-format-pipe";
 
 describe("DateFormatPipe", () => {
-  const component = new DateFormatPipe();
-  vi.setSystemTime(new Date(2022, 2, 15, 0, 0, 0)); // 15/03/2022
+  const pipe = new DateFormatPipe();
+  const date = new Date(2022, 2, 15, 10, 30);
 
-  it("should format date", () => {
-    expect(component.transform(new Date())).toBe("15/03/2022 00:00:00");
-    expect(component.transform(new Date(), "short")).toBe("15/03/2022");
-    expect(component.transform(new Date().toString())).toBe("15/03/2022 00:00:00");
-    expect(component.transform(new Date().toString(), "short")).toBe("15/03/2022");
+  it("Should format a date, or its string, in the short french format", () => {
+    expect(pipe.transform(date, "short")).toBe("15/03/2022");
+    expect(pipe.transform(date.toString(), "short")).toBe("15/03/2022");
   });
 
-  it("should parse date-only strings as local dates", () => {
-    expect(component.transform("2026-10-20", "short")).toBe("20/10/2026");
-    expect(component.transform("2026-10-20")).toBe("20/10/2026 00:00:00");
+  it("Should format a date, or its string, in the full french format by default", () => {
+    expect(pipe.transform(date)).toBe("15/03/2022 10:30:00");
+    expect(pipe.transform(date.toString())).toBe("15/03/2022 10:30:00");
+  });
+
+  it("Should parse a date without time as a local date", () => {
+    expect(pipe.transform("2026-10-20", "short")).toBe("20/10/2026");
+    expect(pipe.transform("2026-10-20")).toBe("20/10/2026 00:00:00");
   });
 });
