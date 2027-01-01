@@ -1,20 +1,18 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { startOfYesterday } from "date-fns";
+import { formatISO, startOfYesterday } from "date-fns";
 import { vi } from "vitest";
 import { getElement } from "@testing/dom";
 import { IncidentStreak } from "@widgets/incident-widget/incident";
 import { IncidentWidgetView } from "./incident-widget-view";
 
 describe("IncidentWidgetView", () => {
+  const yesterday = formatISO(startOfYesterday(), { representation: "date" });
   // Most recent first, as given by the widget
   const streaks: IncidentStreak[] = [
-    { streakStartDate: "2022-08-01T00:00:00Z", streakEndDate: "2022-08-04T00:00:00Z" },
-    // Local dates, a month long
-    {
-      streakStartDate: new Date(2022, 6, 1, 0, 0, 0).toString(),
-      streakEndDate: new Date(2022, 7, 1, 0, 0, 0).toString()
-    },
-    { streakStartDate: "2022-07-01T00:00:00Z", streakEndDate: "2022-07-11T00:00:00Z" }
+    { streakStartDate: "2022-08-01", streakEndDate: "2022-08-04" },
+    // A month long
+    { streakStartDate: "2022-07-01", streakEndDate: "2022-08-01" },
+    { streakStartDate: "2022-07-01", streakEndDate: "2022-07-11" }
   ];
 
   let fixture: ComponentFixture<IncidentWidgetView>;
@@ -52,7 +50,7 @@ describe("IncidentWidgetView", () => {
   });
 
   it("should display the current streak, without past streaks", async () => {
-    await createView(startOfYesterday().toISOString());
+    await createView(yesterday);
 
     expect(element.querySelector("#incident-widget-body-header")?.textContent).toContain(
       "Dernier incident le"
@@ -64,7 +62,7 @@ describe("IncidentWidgetView", () => {
   });
 
   it("should request the end of the current streak", async () => {
-    await createView(startOfYesterday().toISOString());
+    await createView(yesterday);
     const streakEndRequestedSpy = vi.fn();
     fixture.componentInstance.streakEndRequested.subscribe(streakEndRequestedSpy);
 
@@ -73,7 +71,7 @@ describe("IncidentWidgetView", () => {
   });
 
   it("should switch between the current streak and the past streaks", async () => {
-    await createView(startOfYesterday().toISOString(), streaks);
+    await createView(yesterday, streaks);
 
     findButton("Séries précédentes")?.click();
     await fixture.whenStable();

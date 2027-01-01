@@ -46,9 +46,9 @@ export class IncidentService {
     stream: ({ params: incidentConfig }) =>
       this.incidentApi.getIncidentStreaks(incidentConfig.id).pipe(
         map((incidentStreaks) =>
-          incidentStreaks.toSorted(
-            (streakA, streakB) =>
-              Date.parse(streakB.streakEndDate) - Date.parse(streakA.streakEndDate)
+          incidentStreaks.toSorted((streakA, streakB) =>
+            // ISO dates sort alphabetically
+            streakB.streakEndDate.localeCompare(streakA.streakEndDate)
           )
         ),
         this.errorHandlerService.catchError(this.ERROR_MESSAGES.gettingIncidentStreaks, [])

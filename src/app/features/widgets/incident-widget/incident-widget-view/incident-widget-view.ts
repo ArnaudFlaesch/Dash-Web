@@ -1,6 +1,6 @@
 import { Component, computed, input, output, signal } from "@angular/core";
 import { MatButton } from "@angular/material/button";
-import { differenceInDays } from "date-fns";
+import { differenceInCalendarDays, parseISO } from "date-fns";
 import { DateFormatPipe } from "@shared/dates/date-format-pipe";
 import { IncidentStreak, IncidentView } from "@widgets/incident-widget/incident";
 
@@ -19,7 +19,7 @@ export class IncidentWidgetView {
   public readonly streakEndRequested = output();
   public readonly daysSinceLastIncident = computed(() => {
     const lastIncidentDate = this.lastIncidentDate();
-    return lastIncidentDate ? differenceInDays(new Date(), Date.parse(lastIncidentDate)) : 0;
+    return lastIncidentDate ? differenceInCalendarDays(new Date(), parseISO(lastIncidentDate)) : 0;
   });
   protected readonly labels = {
     lastIncidentOn: "Dernier incident le",
@@ -43,6 +43,6 @@ export class IncidentWidgetView {
   }
 
   public getNumberOfDaysFromStreak(streakStartDate: string, streakEndDate: string): number {
-    return differenceInDays(Date.parse(streakEndDate), Date.parse(streakStartDate));
+    return differenceInCalendarDays(parseISO(streakEndDate), parseISO(streakStartDate));
   }
 }

@@ -1,7 +1,7 @@
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { startOfYesterday } from "date-fns";
+import { formatISO, startOfYesterday } from "date-fns";
 import { type MockInstance, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
@@ -20,18 +20,18 @@ describe("IncidentWidget", () => {
   const incidentConfigUrl = { method: "GET", url: incidentUrl };
   const startStreakUrl = { method: "POST", url: incidentUrl };
   const endStreakUrl = `${incidentUrl}/streaks`;
-  const incidentConfig = { id: 4, lastIncidentDate: startOfYesterday().toISOString() };
+  const incidentConfig = {
+    id: 4,
+    lastIncidentDate: formatISO(startOfYesterday(), { representation: "date" })
+  };
   // Configuration of an incident which has never happened
   const configWithoutIncident = { id: incidentConfig.id } as Incident;
   const streaksUrl = `${environment.backendUrl}/incidents/${incidentConfig.id}/streaks`;
   const streaks: IncidentStreak[] = [
-    { streakStartDate: "2022-07-01T00:00:00Z", streakEndDate: "2022-07-11T00:00:00Z" },
-    { streakStartDate: "2022-08-01T00:00:00Z", streakEndDate: "2022-08-04T00:00:00Z" },
-    // Local dates, a month long
-    {
-      streakStartDate: new Date(2022, 6, 1, 0, 0, 0).toString(),
-      streakEndDate: new Date(2022, 7, 1, 0, 0, 0).toString()
-    }
+    { streakStartDate: "2022-07-01", streakEndDate: "2022-07-11" },
+    { streakStartDate: "2022-08-01", streakEndDate: "2022-08-04" },
+    // A month long
+    { streakStartDate: "2022-07-01", streakEndDate: "2022-08-01" }
   ];
 
   let httpTestingController: HttpTestingController;
@@ -148,7 +148,10 @@ describe("IncidentWidget", () => {
     findButton(element, "Départ")?.click();
     const startStreakRequest = httpTestingController.expectOne(startStreakUrl);
     expect(startStreakRequest.request.body).toBeNull();
-    startStreakRequest.flush({ ...incidentConfig, lastIncidentDate: new Date().toISOString() });
+    startStreakRequest.flush({
+      ...incidentConfig,
+      lastIncidentDate: formatISO(new Date(), { representation: "date" })
+    });
     await flushResources();
     // The streaks of the incident created by the first streak are loaded
     httpTestingController.expectOne(streaksUrl).flush([]);
@@ -193,7 +196,10 @@ describe("IncidentWidget", () => {
     const endStreakRequest = httpTestingController.expectOne(endStreakUrl);
     expect(endStreakRequest.request.method).toBe("POST");
     expect(endStreakRequest.request.body).toBeNull();
-    endStreakRequest.flush({ ...incidentConfig, lastIncidentDate: new Date().toISOString() });
+    endStreakRequest.flush({
+      ...incidentConfig,
+      lastIncidentDate: formatISO(new Date(), { representation: "date" })
+    });
     TestBed.tick();
 
     // The ended streak is now one of the past streaks
