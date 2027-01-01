@@ -6,19 +6,23 @@ export class ThemeService {
   private readonly PREFERRED_THEME_STORAGE_KEY = "preferredTheme";
 
   private readonly document = inject(DOCUMENT);
-  private readonly darkModeEnabled = signal(false);
+  private readonly darkMode = signal(
+    localStorage.getItem(this.PREFERRED_THEME_STORAGE_KEY) === "dark"
+  );
 
-  public readonly isDarkModeEnabled = this.darkModeEnabled.asReadonly();
+  public readonly isDarkMode = this.darkMode.asReadonly();
 
-  public selectDarkMode(isDarkModeEnabled: boolean): void {
-    if (this.darkModeEnabled() !== isDarkModeEnabled) {
-      this.darkModeEnabled.set(isDarkModeEnabled);
-      this.document.body.classList.toggle(this.DARK_MODE_CLASS_NAME, isDarkModeEnabled);
-      localStorage.setItem(this.PREFERRED_THEME_STORAGE_KEY, isDarkModeEnabled ? "dark" : "light");
-    }
+  public constructor() {
+    this.applyTheme();
   }
 
-  public isPreferredThemeDarkMode(): boolean {
-    return localStorage.getItem(this.PREFERRED_THEME_STORAGE_KEY) === "dark";
+  public selectDarkMode(isDarkModeEnabled: boolean): void {
+    this.darkMode.set(isDarkModeEnabled);
+    localStorage.setItem(this.PREFERRED_THEME_STORAGE_KEY, isDarkModeEnabled ? "dark" : "light");
+    this.applyTheme();
+  }
+
+  private applyTheme(): void {
+    this.document.body.classList.toggle(this.DARK_MODE_CLASS_NAME, this.darkMode());
   }
 }
