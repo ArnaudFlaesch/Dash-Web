@@ -1,41 +1,46 @@
+import { DOCUMENT } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { ThemeService } from "./theme-service";
 
 describe("ThemeService", () => {
-  let themeService: ThemeService;
-
-  beforeEach(() => {
-    localStorage.removeItem("preferredTheme");
-    document.body.classList.remove("dark-mode");
-    themeService = TestBed.inject(ThemeService);
-  });
+  const doc = () => TestBed.inject(DOCUMENT);
+  const storage = () => {
+    const window = doc().defaultView;
+    if (!window) {
+      throw new Error("The document has no window");
+    }
+    return window.localStorage;
+  };
 
   afterEach(() => {
-    localStorage.removeItem("preferredTheme");
-    document.body.classList.remove("dark-mode");
+    storage().removeItem("preferredTheme");
+    doc().body.classList.remove("dark-mode");
   });
 
   it("Should use the light theme by default", () => {
-    expect(themeService.isPreferredThemeDarkMode()).toBe(false);
-    expect(themeService.isDarkModeEnabled()).toBe(false);
+    const service = TestBed.inject(ThemeService);
+    expect(service.isDarkMode()).toBe(false);
+    expect(doc().body.classList).not.toContain("dark-mode");
   });
 
-  it("Should enable then disable the dark mode", () => {
-    themeService.selectDarkMode(true);
-    expect(themeService.isDarkModeEnabled()).toBe(true);
-    expect(document.body.classList).toContain("dark-mode");
-    expect(localStorage.getItem("preferredTheme")).toEqual("dark");
-    expect(themeService.isPreferredThemeDarkMode()).toBe(true);
-
-    themeService.selectDarkMode(false);
-    expect(themeService.isDarkModeEnabled()).toBe(false);
-    expect(document.body.classList).not.toContain("dark-mode");
-    expect(localStorage.getItem("preferredTheme")).toEqual("light");
-    expect(themeService.isPreferredThemeDarkMode()).toBe(false);
+  it("Should apply the theme saved in the storage", () => {
+    storage().setItem("preferredTheme", "dark");
+    const service = TestBed.inject(ThemeService);
+    expect(service.isDarkMode()).toBe(true);
+    expect(doc().body.classList).toContain("dark-mode");
   });
 
-  it("Should not save the theme when it does not change", () => {
-    themeService.selectDarkMode(false);
-    expect(localStorage.getItem("preferredTheme")).toBeNull();
+  it("Should switch between the light and dark themes", () => {
+    const service = TestBed.inject(ThemeService);
+
+    service.selectDarkMode(true);
+    expect(service.isDarkMode()).toBe(true);
+    expect(storage().getItem("preferredTheme")).toBe("dark");
+    expect(doc().body.classList).toContain("dark-mode");
+
+    service.selectDarkMode(false);
+    expect(service.isDarkMode()).toBe(false);
+    expect(storage().getItem("preferredTheme")).toBe("light");
+    expect(doc().body.classList).not.toContain("dark-mode");
   });
 });

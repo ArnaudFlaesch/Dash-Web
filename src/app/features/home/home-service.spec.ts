@@ -5,15 +5,15 @@ import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
 import { Tab } from "@features/tab/tab";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { WidgetConfig } from "@widgets/widget-config";
 import { WidgetService } from "@widgets/widget-service";
 import { WidgetType } from "@widgets/widget-type";
 import { HomeService } from "./home-service";
 
 describe("HomeService", () => {
-  const tabsUrl = `${environment.backend_url}/tabs`;
-  const widgetsUrl = `${environment.backend_url}/widgets`;
+  const tabsUrl = `${environment.backendUrl}/tabs`;
+  const widgetsUrl = `${environment.backendUrl}/widgets`;
   const serverError = { status: 500, statusText: "Server error" };
 
   const tabs: Tab[] = [
@@ -75,19 +75,19 @@ describe("HomeService", () => {
   it("Should load the tabs then the widgets of the first tab", async () => {
     await loadDashboard();
     expect(store.tabs()).toEqual(tabs);
-    expect(store.activeTab()).toEqual(1);
+    expect(store.activeTab()).toBe(1);
     expect(store.activeWidgets()).toEqual(widgets);
     expect(store.areWidgetsLoaded()).toBe(true);
   });
 
   it("Should select the initial tab when it exists, else the first one", async () => {
     await loadDashboard(2);
-    expect(store.activeTab()).toEqual(2);
+    expect(store.activeTab()).toBe(2);
   });
 
   it("Should select the first tab when the initial one does not exist", async () => {
     await loadDashboard(42);
-    expect(store.activeTab()).toEqual(1);
+    expect(store.activeTab()).toBe(1);
   });
 
   it("Should have no active tab and no widget when the tabs can't be loaded", async () => {
@@ -95,7 +95,7 @@ describe("HomeService", () => {
     httpTestingController.expectOne(tabsUrl).flush(null, serverError);
     await settle();
     expect(store.tabs()).toEqual([]);
-    expect(store.activeTab()).toEqual(-1);
+    expect(store.activeTab()).toBe(-1);
     expect(handleErrorSpy).toHaveBeenCalledWith(
       expect.objectContaining({ status: 500 }),
       "Erreur lors de l'initialisation du dashboard."
@@ -122,7 +122,7 @@ describe("HomeService", () => {
     request.flush({ id: 4, label: "Nouvel onglet", tabOrder: 4 });
     expect(await added).toBe(true);
     expect(store.tabs().map((tab) => tab.id)).toEqual([1, 2, 3, 4]);
-    expect(store.activeTab()).toEqual(4);
+    expect(store.activeTab()).toBe(4);
     TestBed.tick();
     await flushWidgets(4, []);
   });
@@ -145,7 +145,7 @@ describe("HomeService", () => {
     const request = httpTestingController.expectOne(`${tabsUrl}/2`);
     expect(request.request.body).toEqual({ label: "News", tabOrder: 2 });
     request.flush({ ...tabs[1], label: "News" });
-    expect(store.tabs()[1].label).toEqual("News");
+    expect(store.tabs()[1].label).toBe("News");
   });
 
   it("Should save the order of the tabs", async () => {
@@ -162,7 +162,7 @@ describe("HomeService", () => {
     httpTestingController.expectOne(`${tabsUrl}/1`).flush(null);
     expect(await deleted).toBe(true);
     expect(store.tabs().map((tab) => tab.id)).toEqual([2, 3]);
-    expect(store.activeTab()).toEqual(2);
+    expect(store.activeTab()).toBe(2);
     TestBed.tick();
     await flushWidgets(2, []);
   });
@@ -172,7 +172,7 @@ describe("HomeService", () => {
     const deleted = store.deleteTab(3);
     httpTestingController.expectOne(`${tabsUrl}/3`).flush(null);
     expect(await deleted).toBe(true);
-    expect(store.activeTab()).toEqual(1);
+    expect(store.activeTab()).toBe(1);
     expect(store.activeWidgets()).toEqual(widgets);
   });
 

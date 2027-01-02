@@ -19,7 +19,7 @@ import {
 @Service()
 export class WorkoutApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/workout`;
+  private readonly baseUrl = `${environment.backendUrl}/workout`;
   private readonly dateFormat = "yyyy-MM-dd";
 
   public getWorkoutTypes(): Observable<WorkoutType[]> {

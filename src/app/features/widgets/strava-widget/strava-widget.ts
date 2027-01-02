@@ -42,7 +42,9 @@ export class StravaWidget implements OnInit {
         await this.router.navigate(["/"]);
       }
     }, 1000);
-    this.destroyRef.onDestroy(() => clearTimeout(initTimeout));
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(initTimeout);
+    });
   }
 
   public refreshWidget(): void {

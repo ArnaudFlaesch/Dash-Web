@@ -131,7 +131,9 @@ export class AirparifMap implements AfterViewInit, OnDestroy {
     ]);
     // Disposing the map also removes its controls and detaches it from its target
     this.map?.dispose();
-    layers.forEach((layer) => layer.dispose());
+    layers.forEach((layer) => {
+      layer.dispose();
+    });
     this.map = undefined;
     this.sidebarControl = undefined;
     this.forecastLayers = undefined;

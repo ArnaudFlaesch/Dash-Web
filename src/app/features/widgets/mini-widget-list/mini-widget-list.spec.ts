@@ -6,7 +6,7 @@ import { of } from "rxjs";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { MiniWidgetConfig } from "@widgets/mini-widget-config";
 import { MiniWidgetType } from "@widgets/mini-widget-type";
 import { weatherData } from "@widgets/weather-widget/weather-widget-fixtures";
@@ -15,11 +15,11 @@ import { WidgetTypePickerModal } from "@widgets/widget-type-picker-modal/widget-
 import { MiniWidgetList } from "./mini-widget-list";
 
 describe("MiniWidgetList", () => {
-  const miniWidgetPath = environment.backend_url + "/mini-widgets";
+  const miniWidgetPath = environment.backendUrl + "/mini-widgets";
   // Getting and adding the mini widgets share the same url
   const getMiniWidgetsRequest = { method: "GET", url: miniWidgetPath };
   const addMiniWidgetRequest = { method: "POST", url: miniWidgetPath };
-  const weatherPath = environment.backend_url + "/weather/current?city=";
+  const weatherPath = environment.backendUrl + "/weather/current?city=";
   let fixture: ComponentFixture<MiniWidgetList>;
   let element: HTMLElement;
   let httpTestingController: HttpTestingController;
@@ -91,7 +91,7 @@ describe("MiniWidgetList", () => {
       expect(getMiniWidgets()).toHaveLength(1);
       expect(
         getMiniWidgets()[0].querySelector("dash-weather-mini-widget .city-name")?.textContent
-      ).toEqual("Paris");
+      ).toBe("Paris");
       expect(element.querySelector("#add-mini-widget-button")).toBeTruthy();
     });
 
@@ -128,7 +128,7 @@ describe("MiniWidgetList", () => {
       expect(getMiniWidgets()[1].querySelector(".edit-mini-widget")).toBeTruthy();
       // The existing mini widget is not recreated, so its weather is not loaded again
       expect(getMiniWidgets()[0].querySelector("dash-weather-mini-widget")).toBe(firstMiniWidget);
-      expect(firstMiniWidget?.querySelector(".city-name")?.textContent).toEqual("Paris");
+      expect(firstMiniWidget?.querySelector(".city-name")?.textContent).toBe("Paris");
     });
 
     it("Should not add a mini widget when the modal is closed", async () => {

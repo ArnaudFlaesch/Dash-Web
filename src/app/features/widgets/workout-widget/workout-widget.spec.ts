@@ -22,7 +22,8 @@ import { vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
 import { toUtcWallClock } from "@shared/dates/timezone";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { getElement, queryElement } from "@testing/dom";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { WIDGET_ID } from "@widgets/widget-tokens";
 import { WorkoutExercise, WorkoutSession, WorkoutStatsByPeriod, WorkoutType } from "./workout";
 import { WorkoutWidget } from "./workout-widget";
@@ -61,23 +62,23 @@ describe("WorkoutWidget", () => {
   }
 
   // Getting and adding the workout types share the same url
-  const workoutTypesUrl = { method: "GET", url: environment.backend_url + "/workout/types" };
-  const addWorkoutTypeUrl = { method: "POST", url: environment.backend_url + "/workout/types" };
-  const createWorkoutSessionUrl = environment.backend_url + "/workout/sessions";
+  const workoutTypesUrl = { method: "GET", url: environment.backendUrl + "/workout/types" };
+  const addWorkoutTypeUrl = { method: "POST", url: environment.backendUrl + "/workout/types" };
+  const createWorkoutSessionUrl = environment.backendUrl + "/workout/sessions";
 
   function workoutSessionsUrl(month: Date): string {
     return (
-      environment.backend_url +
+      environment.backendUrl +
       `/workout/sessions?${intervalParams(startOfMonth(month), endOfMonth(month))}`
     );
   }
 
   function statsByPeriodUrl(start: Date, end: Date): string {
-    return environment.backend_url + `/workout/stats/by-period?${intervalParams(start, end)}`;
+    return environment.backendUrl + `/workout/stats/by-period?${intervalParams(start, end)}`;
   }
 
   function statsByMonthUrl(start: Date, end: Date): string {
-    return environment.backend_url + `/workout/stats/by-month?${intervalParams(start, end)}`;
+    return environment.backendUrl + `/workout/stats/by-month?${intervalParams(start, end)}`;
   }
 
   const weekStatsUrl = (): string =>
@@ -111,22 +112,16 @@ describe("WorkoutWidget", () => {
     await fixture.whenStable();
   }
 
-  function query<T extends HTMLElement = HTMLElement>(selector: string): T | null {
-    return element.querySelector<T>(selector);
-  }
-
   function getButton(text: string): HTMLButtonElement | undefined {
     return Array.from(element.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes(text)
+      button.textContent.includes(text)
     );
   }
 
   async function typeWorkoutTypeName(name: string): Promise<void> {
-    const input = query<HTMLInputElement>("#add-workout-input");
-    if (input) {
-      input.value = name;
-      input.dispatchEvent(new Event("input"));
-    }
+    const input = getElement(element, "#add-workout-input", HTMLInputElement);
+    input.value = name;
+    input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
   }
 
@@ -152,8 +147,8 @@ describe("WorkoutWidget", () => {
       fixture = TestBed.createComponent(WorkoutWidget);
       element = fixture.nativeElement as HTMLElement;
       TestBed.tick();
-      expect(query(".loading-spinner")).not.toBeNull();
-      expect(query("#workout-types-grid")).toBeNull();
+      expect(queryElement(element, ".loading-spinner")).not.toBeNull();
+      expect(queryElement(element, "#workout-types-grid")).toBeNull();
 
       httpTestingController.expectOne(workoutTypesUrl).flush([{ id: 1, name: "Abdos", userId: 2 }]);
       await flushResources();
@@ -171,23 +166,29 @@ describe("WorkoutWidget", () => {
       await flushResources();
       await fixture.whenStable();
 
-      expect(query(".loading-spinner")).toBeNull();
-      expect(query(".widget-header")?.textContent).toContain("Workout");
+      expect(queryElement(element, ".loading-spinner")).toBeNull();
+      expect(queryElement(element, ".widget-header")?.textContent).toContain("Workout");
       expect(element.querySelectorAll(".workout-session")).toHaveLength(1);
-      expect(query(".workout-session")?.textContent).toContain("20/10/2026");
-      expect(query("#workout-stats-by-week-container")?.textContent).toContain("Cette semaine");
-      expect(query("#workout-stats-by-week-container .workout-stat")?.textContent).toContain(
-        "Abdos"
+      expect(queryElement(element, ".workout-session")?.textContent).toContain("20/10/2026");
+      expect(queryElement(element, "#workout-stats-by-week-container")?.textContent).toContain(
+        "Cette semaine"
       );
-      expect(query("#workout-stats-by-week-container .workout-stat-reps")?.textContent).toContain(
-        "50"
+      expect(
+        queryElement(element, "#workout-stats-by-week-container .workout-stat")?.textContent
+      ).toContain("Abdos");
+      expect(
+        queryElement(element, "#workout-stats-by-week-container .workout-stat-reps")?.textContent
+      ).toContain("50");
+      expect(queryElement(element, "#workout-stats-by-month-container")?.textContent).toContain(
+        "Ce mois-ci"
       );
-      expect(query("#workout-stats-by-month-container")?.textContent).toContain("Ce mois-ci");
-      expect(query("#workout-stats-by-month-container .workout-stat-reps")?.textContent).toContain(
-        "120"
-      );
-      expect(query("#workout-types-grid .workout-type-name")?.textContent).toContain("Abdos");
-      expect(query(".workout-empty-message")).toBeNull();
+      expect(
+        queryElement(element, "#workout-stats-by-month-container .workout-stat-reps")?.textContent
+      ).toContain("120");
+      expect(
+        queryElement(element, "#workout-types-grid .workout-type-name")?.textContent
+      ).toContain("Abdos");
+      expect(queryElement(element, ".workout-empty-message")).toBeNull();
     });
 
     it("should display the empty states", async () => {
@@ -197,11 +198,15 @@ describe("WorkoutWidget", () => {
       expect(emptyMessages).toHaveLength(2);
       expect(emptyMessages[0].textContent).toContain("Aucune session ce mois-ci.");
       expect(emptyMessages[1].textContent).toContain("Aucun type d'exercice.");
-      expect(query(".workout-stats-cards")).toBeNull();
-      expect(query(".workout-session")).toBeNull();
+      expect(queryElement(element, ".workout-stats-cards")).toBeNull();
+      expect(queryElement(element, ".workout-session")).toBeNull();
       // The forms are empty, so they cannot be submitted
-      expect(query<HTMLButtonElement>("#create-workout-session-button")?.disabled).toBe(true);
-      expect(query<HTMLButtonElement>("#add-workout-type-button")?.disabled).toBe(true);
+      expect(
+        getElement(element, "#create-workout-session-button", HTMLButtonElement).disabled
+      ).toBe(true);
+      expect(getElement(element, "#add-workout-type-button", HTMLButtonElement).disabled).toBe(
+        true
+      );
     });
 
     it("should handle the errors of the webservices", async () => {
@@ -237,17 +242,17 @@ describe("WorkoutWidget", () => {
       );
       expect(handleErrorSpy).toHaveBeenCalledTimes(4);
       // The widget is displayed, without data
-      expect(query(".loading-spinner")).toBeNull();
+      expect(queryElement(element, ".loading-spinner")).toBeNull();
       expect(element.querySelectorAll(".workout-empty-message")).toHaveLength(2);
     });
 
     it("should reload the data on refresh", async () => {
       await createWidget([], []);
 
-      query(".refresh-button")?.click();
+      getElement(element, ".refresh-button", HTMLElement).click();
       TestBed.tick();
       // The widget stays displayed while its data is reloaded
-      expect(query(".loading-spinner")).toBeNull();
+      expect(queryElement(element, ".loading-spinner")).toBeNull();
       flushWidgetRequests(
         [{ id: 2, name: "Pompes", userId: 2 }],
         [{ id: 3, workoutDate: "2026-10-21", userId: 2 }],
@@ -257,40 +262,44 @@ describe("WorkoutWidget", () => {
       await flushResources();
       await fixture.whenStable();
 
-      expect(query("#workout-types-grid .workout-type-name")?.textContent).toContain("Pompes");
+      expect(
+        queryElement(element, "#workout-types-grid .workout-type-name")?.textContent
+      ).toContain("Pompes");
       expect(element.querySelectorAll(".workout-session")).toHaveLength(1);
       // Only the statistics of the month are displayed
-      expect(query("#workout-stats-by-week-container")).toBeNull();
-      expect(query("#workout-stats-by-month-container .workout-stat-reps")?.textContent).toContain(
-        "30"
-      );
+      expect(queryElement(element, "#workout-stats-by-week-container")).toBeNull();
+      expect(
+        queryElement(element, "#workout-stats-by-month-container .workout-stat-reps")?.textContent
+      ).toContain("30");
     });
   });
 
   describe("Workout types", () => {
     it("should add a workout type from the input", async () => {
       await createWidget([], []);
-      const input = query<HTMLInputElement>("#add-workout-input");
-      const addButton = query<HTMLButtonElement>("#add-workout-type-button");
-      expect(input?.closest("mat-form-field")?.querySelector("mat-label")?.textContent).toContain(
+      const input = getElement(element, "#add-workout-input", HTMLInputElement);
+      const addButton = getElement(element, "#add-workout-type-button", HTMLButtonElement);
+      expect(input.closest("mat-form-field")?.querySelector("mat-label")?.textContent).toContain(
         "Ajouter un type d'exercice"
       );
-      expect(addButton?.textContent).toContain("Ajouter");
-      expect(input?.placeholder).toEqual("Pompes, tractions…");
+      expect(addButton.textContent).toContain("Ajouter");
+      expect(input.placeholder).toBe("Pompes, tractions…");
 
       await typeWorkoutTypeName("Pompes");
-      expect(addButton?.disabled).toBe(false);
-      addButton?.click();
+      expect(addButton.disabled).toBe(false);
+      addButton.click();
 
       const addWorkoutTypeRequest = httpTestingController.expectOne(addWorkoutTypeUrl);
       expect(addWorkoutTypeRequest.request.body).toEqual({ workoutType: "Pompes" });
       addWorkoutTypeRequest.flush({ id: 3, name: "Pompes", userId: 2 });
       await fixture.whenStable();
 
-      expect(query("#workout-types-grid .workout-type-name")?.textContent).toContain("Pompes");
+      expect(
+        queryElement(element, "#workout-types-grid .workout-type-name")?.textContent
+      ).toContain("Pompes");
       // The input is emptied
-      expect(input?.value).toEqual("");
-      expect(addButton?.disabled).toBe(true);
+      expect(input.value).toBe("");
+      expect(addButton.disabled).toBe(true);
     });
 
     it("should handle the error when adding a workout type", async () => {
@@ -300,7 +309,7 @@ describe("WorkoutWidget", () => {
       await createWidget([], []);
 
       await typeWorkoutTypeName("Pompes");
-      query("#add-workout-type-button")?.click();
+      getElement(element, "#add-workout-type-button", HTMLElement).click();
       httpTestingController
         .expectOne(addWorkoutTypeUrl)
         .flush(null, { status: 500, statusText: "Internal Server Error" });
@@ -310,9 +319,9 @@ describe("WorkoutWidget", () => {
         expect.objectContaining({ status: 500 }),
         "Erreur lors de la création d'un type d'exercice."
       );
-      expect(query("#workout-types-grid .workout-type-name")).toBeNull();
+      expect(queryElement(element, "#workout-types-grid .workout-type-name")).toBeNull();
       // The input is kept, so that the user can try again
-      expect(query<HTMLInputElement>("#add-workout-input")?.value).toEqual("Pompes");
+      expect(getElement(element, "#add-workout-input", HTMLInputElement).value).toBe("Pompes");
     });
   });
 
@@ -320,8 +329,12 @@ describe("WorkoutWidget", () => {
     it("should not send invalid forms", async () => {
       await createWidget([], []);
       await typeWorkoutTypeName("   ");
-      expect(query<HTMLButtonElement>("#add-workout-type-button")?.disabled).toBe(true);
-      expect(query<HTMLButtonElement>("#create-workout-session-button")?.disabled).toBe(true);
+      expect(getElement(element, "#add-workout-type-button", HTMLButtonElement).disabled).toBe(
+        true
+      );
+      expect(
+        getElement(element, "#create-workout-session-button", HTMLButtonElement).disabled
+      ).toBe(true);
 
       // Even if the (disabled) buttons are triggered
       fixture.debugElement
@@ -340,13 +353,13 @@ describe("WorkoutWidget", () => {
       const workoutDateInput = await getDatepickerInput("#workout-date-picker-field");
       await workoutDateInput.setValue("01/09/2022");
       await workoutDateInput.blur();
-      const createButton = query<HTMLButtonElement>("#create-workout-session-button");
-      expect(createButton?.disabled).toBe(false);
-      expect(createButton?.textContent).toContain("Créer");
+      const createButton = getElement(element, "#create-workout-session-button", HTMLButtonElement);
+      expect(createButton.disabled).toBe(false);
+      expect(createButton.textContent).toContain("Créer");
 
-      createButton?.click();
+      createButton.click();
       const createRequest = httpTestingController.expectOne(createWorkoutSessionUrl);
-      expect(createRequest.request.method).toEqual("POST");
+      expect(createRequest.request.method).toBe("POST");
       expect(createRequest.request.body).toEqual({
         workoutDate: toUtcWallClock(new Date(2022, 8, 1))
       });
@@ -355,18 +368,18 @@ describe("WorkoutWidget", () => {
 
       // The created session is edited
       httpTestingController
-        .expectOne(environment.backend_url + "/workout/sessions/9/exercises")
+        .expectOne(environment.backendUrl + "/workout/sessions/9/exercises")
         .flush([]);
       await fixture.whenStable();
-      expect(query("dash-workout-session-edit #workout-session-date")?.textContent).toContain(
-        "01/09/2022"
-      );
+      expect(
+        queryElement(element, "dash-workout-session-edit #workout-session-date")?.textContent
+      ).toContain("01/09/2022");
 
-      query(".workout-back-button")?.click();
+      getElement(element, ".workout-back-button", HTMLElement).click();
       await fixture.whenStable();
-      expect(query("dash-workout-session-edit")).toBeNull();
+      expect(queryElement(element, "dash-workout-session-edit")).toBeNull();
       // Not in the list of the sessions of the selected month (the current one)
-      expect(query(".workout-session")).toBeNull();
+      expect(queryElement(element, ".workout-session")).toBeNull();
     });
 
     it("should add a created workout session of the selected month to the list", async () => {
@@ -376,17 +389,17 @@ describe("WorkoutWidget", () => {
       await workoutDateInput.setValue(format(today, "dd/MM/yyyy"));
       await workoutDateInput.blur();
 
-      query<HTMLButtonElement>("#create-workout-session-button")?.click();
+      getElement(element, "#create-workout-session-button", HTMLButtonElement).click();
       httpTestingController
         .expectOne(createWorkoutSessionUrl)
         .flush({ id: 9, workoutDate: format(today, "yyyy-MM-dd"), userId: 2 });
       TestBed.tick();
       httpTestingController
-        .expectOne(environment.backend_url + "/workout/sessions/9/exercises")
+        .expectOne(environment.backendUrl + "/workout/sessions/9/exercises")
         .flush([]);
       await fixture.whenStable();
 
-      query(".workout-back-button")?.click();
+      getElement(element, ".workout-back-button", HTMLElement).click();
       await fixture.whenStable();
       expect(element.querySelectorAll(".workout-session")).toHaveLength(1);
     });
@@ -400,7 +413,7 @@ describe("WorkoutWidget", () => {
       await workoutDateInput.setValue("01/09/2022");
       await workoutDateInput.blur();
 
-      query("#create-workout-session-button")?.click();
+      getElement(element, "#create-workout-session-button", HTMLElement).click();
       httpTestingController
         .expectOne(createWorkoutSessionUrl)
         .flush(null, { status: 500, statusText: "Internal Server Error" });
@@ -410,8 +423,8 @@ describe("WorkoutWidget", () => {
         expect.objectContaining({ status: 500 }),
         "Erreur lors de la création d'une session d'exercices."
       );
-      expect(query(".workout-session")).toBeNull();
-      expect(query("dash-workout-session-edit")).toBeNull();
+      expect(queryElement(element, ".workout-session")).toBeNull();
+      expect(queryElement(element, "dash-workout-session-edit")).toBeNull();
     });
 
     it("should edit a session, then go back to the sessions list", async () => {
@@ -420,29 +433,31 @@ describe("WorkoutWidget", () => {
         [{ id: 7, workoutDate: "2026-10-20", userId: 2 }]
       );
 
-      query(".workout-session")?.click();
+      getElement(element, ".workout-session", HTMLElement).click();
       TestBed.tick();
       httpTestingController
-        .expectOne(environment.backend_url + "/workout/sessions/7/exercises")
+        .expectOne(environment.backendUrl + "/workout/sessions/7/exercises")
         .flush([{ workoutTypeId: 1, numberOfReps: 5 }]);
       await fixture.whenStable();
 
-      expect(query("#workout-sessions-grid .workout-session")).toBeNull();
-      expect(query("dash-workout-session-edit")).not.toBeNull();
-      expect(query(".workout-number-of-reps")?.textContent).toContain("5");
-      expect(query(".workout-back-button")?.textContent).toContain("Sessions");
+      expect(queryElement(element, "#workout-sessions-grid .workout-session")).toBeNull();
+      expect(queryElement(element, "dash-workout-session-edit")).not.toBeNull();
+      expect(queryElement(element, ".workout-number-of-reps")?.textContent).toContain("5");
+      expect(queryElement(element, ".workout-back-button")?.textContent).toContain("Sessions");
 
-      query(".workout-back-button")?.click();
+      getElement(element, ".workout-back-button", HTMLElement).click();
       await fixture.whenStable();
 
-      expect(query("dash-workout-session-edit")).toBeNull();
+      expect(queryElement(element, "dash-workout-session-edit")).toBeNull();
       expect(element.querySelectorAll(".workout-session")).toHaveLength(1);
     });
 
     it("should load the sessions and the statistics of the month picked in the datepicker", async () => {
       await createWidget([], []);
       const monthInput = await getDatepickerInput(".workout-month-field");
-      expect(query(".workout-month-field mat-label")?.textContent).toContain("Mois");
+      expect(queryElement(element, ".workout-month-field mat-label")?.textContent).toContain(
+        "Mois"
+      );
       await monthInput.openCalendar();
       const calendar = await monthInput.getCalendar();
       await calendar.selectCell({ text: "2022" });
@@ -450,7 +465,7 @@ describe("WorkoutWidget", () => {
       // The calendar is closed once the month is picked, so the click is not awaited by a harness
       const novemberCell = Array.from(
         document.querySelectorAll<HTMLElement>(".mat-calendar-body-cell")
-      ).find((cell) => cell.textContent?.trim().toLowerCase().startsWith("nov"));
+      ).find((cell) => cell.textContent.trim().toLowerCase().startsWith("nov"));
       novemberCell?.click();
       TestBed.tick();
       const selectedMonth = new Date(2022, 10, 1);
@@ -460,7 +475,7 @@ describe("WorkoutWidget", () => {
       await fixture.whenStable();
 
       expect(await monthInput.isCalendarOpen()).toBe(false);
-      expect(await monthInput.getValue()).toEqual("01/11/2022");
+      expect(await monthInput.getValue()).toBe("01/11/2022");
     });
 
     it("should not load the sessions of an invalid month", async () => {
@@ -469,7 +484,7 @@ describe("WorkoutWidget", () => {
       await monthInput.setValue("invalid");
       await monthInput.blur();
 
-      expect(await monthInput.getValue()).toEqual("invalid");
+      expect(await monthInput.getValue()).toBe("invalid");
       httpTestingController.expectNone((request) => request.url.endsWith("/workout/sessions"));
       httpTestingController.expectNone((request) => request.url.endsWith("/stats/by-period"));
     });
@@ -481,11 +496,11 @@ describe("WorkoutWidget", () => {
       const today = startOfMonth(new Date());
 
       await goToStatisticsView();
-      expect(query("dash-workout-statistics")).not.toBeNull();
-      expect(query(".workout-view h3")?.textContent).toContain("Statistiques");
+      expect(queryElement(element, "dash-workout-statistics")).not.toBeNull();
+      expect(queryElement(element, ".workout-view h3")?.textContent).toContain("Statistiques");
 
       const periods = element.querySelectorAll<HTMLButtonElement>(".workout-period");
-      expect(Array.from(periods).map((period) => period.textContent?.trim())).toEqual([
+      expect(Array.from(periods).map((period) => period.textContent.trim())).toEqual([
         "3 derniers mois",
         "6 derniers mois",
         "Cette année",
@@ -534,20 +549,20 @@ describe("WorkoutWidget", () => {
       expect(periods[3].classList).not.toContain("selected");
       expect(periods[0].classList).toContain("selected");
 
-      query<HTMLButtonElement>(".workout-view button[mat-icon-button]")?.click();
+      getElement(element, ".workout-view button[mat-icon-button]", HTMLButtonElement).click();
       await fixture.whenStable();
-      expect(query("dash-workout-statistics")).toBeNull();
-      expect(query("#workout-sessions-grid")).not.toBeNull();
+      expect(queryElement(element, "dash-workout-statistics")).toBeNull();
+      expect(queryElement(element, "#workout-sessions-grid")).not.toBeNull();
     });
 
     it("should reload the statistics of the selected period on refresh", async () => {
       await createWidget([], []);
       await goToStatisticsView();
-      expect(query(".workout-view button[mat-icon-button]")?.getAttribute("aria-label")).toEqual(
-        "Retour aux sessions"
-      );
+      expect(
+        queryElement(element, ".workout-view button[mat-icon-button]")?.getAttribute("aria-label")
+      ).toBe("Retour aux sessions");
 
-      query(".refresh-button")?.click();
+      getElement(element, ".refresh-button", HTMLElement).click();
       TestBed.tick();
       flushWidgetRequests([], []);
       const today = startOfMonth(new Date());
@@ -556,19 +571,19 @@ describe("WorkoutWidget", () => {
         .flush([]);
       await flushResources();
       await fixture.whenStable();
-      expect(query("dash-workout-statistics")).not.toBeNull();
+      expect(queryElement(element, "dash-workout-statistics")).not.toBeNull();
     });
   });
 
   describe("Workout exercises", () => {
     const workoutSession = { id: 7, workoutDate: "2026-10-20", userId: 2 };
-    const workoutExercisesUrl = environment.backend_url + "/workout/sessions/7/exercises";
+    const workoutExercisesUrl = environment.backendUrl + "/workout/sessions/7/exercises";
     const updateWorkoutExerciseUrl = `${workoutExercisesUrl}/1`;
 
     /** Opens the session of the list, without answering the request of its exercises. */
     async function openSession(): Promise<void> {
       await createWidget([{ id: 1, name: "Abdos", userId: 2 }], [workoutSession]);
-      query(".workout-session")?.click();
+      getElement(element, ".workout-session", HTMLElement).click();
       TestBed.tick();
     }
 
@@ -577,53 +592,58 @@ describe("WorkoutWidget", () => {
       await openSession();
       httpTestingController.expectOne(workoutExercisesUrl).flush(workoutExercises);
       await fixture.whenStable();
-      query<HTMLButtonElement>("#edit-session-button")?.click();
+      getElement(element, "#edit-session-button", HTMLButtonElement).click();
       await fixture.whenStable();
     }
 
     function getAddButton(): HTMLButtonElement {
-      return query<HTMLButtonElement>(".add-rep-to-workout-button")!;
+      return getElement(element, ".add-rep-to-workout-button", HTMLButtonElement);
     }
 
     function getSubtractButton(): HTMLButtonElement {
-      return query<HTMLButtonElement>(".subtract-rep-to-workout-button")!;
+      return getElement(element, ".subtract-rep-to-workout-button", HTMLButtonElement);
     }
 
     function getDisplayedReps(): string | undefined {
-      return query(".workout-exercise-container .edit-reps-container > span")?.textContent?.trim();
+      return queryElement(
+        element,
+        ".workout-exercise-container .edit-reps-container > span"
+      )?.textContent.trim();
     }
 
     it("should display a spinner until the exercises are loaded", async () => {
       await openSession();
-      expect(query("dash-workout-session-edit mat-spinner")).not.toBeNull();
-      expect(query("#workout-session-date")).toBeNull();
+      expect(queryElement(element, "dash-workout-session-edit mat-spinner")).not.toBeNull();
+      expect(queryElement(element, "#workout-session-date")).toBeNull();
 
       httpTestingController.expectOne(workoutExercisesUrl).flush([]);
       await fixture.whenStable();
 
-      expect(query("dash-workout-session-edit mat-spinner")).toBeNull();
-      expect(query("#workout-session-date")?.textContent).toEqual("Session du 20/10/2026");
+      expect(queryElement(element, "dash-workout-session-edit mat-spinner")).toBeNull();
+      expect(queryElement(element, "#workout-session-date")?.textContent).toBe(
+        "Session du 20/10/2026"
+      );
     });
 
     it("should add a rep to an exercise without reps, then remove it", async () => {
       await editSession([]);
-      expect(getDisplayedReps()).toEqual("0");
+      expect(getDisplayedReps()).toBe("0");
 
       getAddButton().click();
       const incrementRequest = httpTestingController.expectOne(updateWorkoutExerciseUrl);
-      expect(incrementRequest.request.method).toEqual("PUT");
+      expect(incrementRequest.request.method).toBe("PUT");
       expect(incrementRequest.request.body).toEqual({ numberOfReps: 1 });
       incrementRequest.flush({ workoutTypeId: 1, numberOfReps: 1 });
       await fixture.whenStable();
-      expect(query(".workout-number-of-reps")?.textContent).toContain("1");
+      expect(queryElement(element, ".workout-number-of-reps")?.textContent).toContain("1");
 
       getSubtractButton().click();
       const decrementRequest = httpTestingController.expectOne(updateWorkoutExerciseUrl);
-      expect(decrementRequest.request.body.numberOfReps).toEqual(0);
+      expect(decrementRequest.request.body).toMatchObject({ numberOfReps: 0 });
       decrementRequest.flush({ workoutTypeId: 1, numberOfReps: 0 });
       await fixture.whenStable();
-      expect(query(".workout-number-of-reps")).toBeNull();
-      expect(getDisplayedReps()).toEqual("0");
+      expect(queryElement(element, ".workout-number-of-reps")).toBeNull();
+      expect(getDisplayedReps()).toBe("0");
     });
 
     it("should update the reps with the buttons, disabled while the update is sent", async () => {
@@ -640,14 +660,14 @@ describe("WorkoutWidget", () => {
       addRequest.flush({ workoutTypeId: 1, numberOfReps: 4 });
       await fixture.whenStable();
       expect(addButton.disabled).toBe(false);
-      expect(query(".workout-number-of-reps")?.textContent).toContain("4");
+      expect(queryElement(element, ".workout-number-of-reps")?.textContent).toContain("4");
 
       subtractButton.click();
       const subtractRequest = httpTestingController.expectOne(updateWorkoutExerciseUrl);
-      expect(subtractRequest.request.body.numberOfReps).toEqual(3);
+      expect(subtractRequest.request.body).toMatchObject({ numberOfReps: 3 });
       subtractRequest.flush({ workoutTypeId: 1, numberOfReps: 3 });
       await fixture.whenStable();
-      expect(query(".workout-number-of-reps")?.textContent).toContain("3");
+      expect(queryElement(element, ".workout-number-of-reps")?.textContent).toContain("3");
     });
 
     it("should enable the buttons again when the update of the reps fails", async () => {
@@ -668,7 +688,7 @@ describe("WorkoutWidget", () => {
       );
       expect(getAddButton().disabled).toBe(false);
       // The number of reps is unchanged
-      expect(getDisplayedReps()).toEqual("3");
+      expect(getDisplayedReps()).toBe("3");
     });
 
     it("should not remove a rep from an exercise without reps", async () => {
@@ -678,7 +698,7 @@ describe("WorkoutWidget", () => {
       await fixture.whenStable();
 
       httpTestingController.expectNone(updateWorkoutExerciseUrl);
-      expect(getDisplayedReps()).toEqual("0");
+      expect(getDisplayedReps()).toBe("0");
     });
 
     it("should handle the error when getting the exercises", async () => {
@@ -696,9 +716,9 @@ describe("WorkoutWidget", () => {
         "Erreur lors de la récupération des exercices."
       );
       // The session is displayed, without reps
-      expect(query("dash-workout-session-edit mat-spinner")).toBeNull();
-      expect(query("#workout-session-date")).not.toBeNull();
-      expect(getDisplayedReps()).toEqual("0");
+      expect(queryElement(element, "dash-workout-session-edit mat-spinner")).toBeNull();
+      expect(queryElement(element, "#workout-session-date")).not.toBeNull();
+      expect(getDisplayedReps()).toBe("0");
     });
 
     it("should reload the exercises when the session is opened again", async () => {
@@ -706,27 +726,27 @@ describe("WorkoutWidget", () => {
       httpTestingController.expectOne(workoutExercisesUrl).flush([]);
       await fixture.whenStable();
 
-      query(".workout-back-button")?.click();
+      getElement(element, ".workout-back-button", HTMLElement).click();
       await fixture.whenStable();
-      query(".workout-session")?.click();
+      getElement(element, ".workout-session", HTMLElement).click();
       TestBed.tick();
 
       httpTestingController
         .expectOne(workoutExercisesUrl)
         .flush([{ workoutTypeId: 1, numberOfReps: 2 }]);
       await fixture.whenStable();
-      expect(query(".workout-number-of-reps")?.textContent).toContain("2");
+      expect(queryElement(element, ".workout-number-of-reps")?.textContent).toContain("2");
     });
 
     it("should not load the exercises of a session without id", async () => {
       await createWidget([{ id: 1, name: "Abdos", userId: 2 }], [{ ...workoutSession, id: 0 }]);
-      query(".workout-session")?.click();
+      getElement(element, ".workout-session", HTMLElement).click();
       TestBed.tick();
       await fixture.whenStable();
 
       httpTestingController.expectNone((request) => request.url.endsWith("/exercises"));
-      expect(query("dash-workout-session-edit mat-spinner")).not.toBeNull();
-      expect(query(".workout-exercise-container")).toBeNull();
+      expect(queryElement(element, "dash-workout-session-edit mat-spinner")).not.toBeNull();
+      expect(queryElement(element, ".workout-exercise-container")).toBeNull();
     });
   });
 });

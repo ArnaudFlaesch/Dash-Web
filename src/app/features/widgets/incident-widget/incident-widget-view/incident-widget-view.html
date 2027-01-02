@@ -3,18 +3,18 @@
     <div class="row justify-between" id="incident-widget-body-header">
       <div>{{ labels.lastIncidentOn }} {{ lastIncidentDate | dateFormat: "short" }}</div>
       @if (streaks().length > 0) {
-        <button (click)="goToPastStreaksView()" mat-raised-button>{{ labels.pastStreaks }}</button>
+        <button (click)="goToPastStreaksView()" mat-raised-button type="button">{{ labels.pastStreaks }}</button>
       }
     </div>
 
     <div id="incident-widget-body">
       <div id="number-of-days-since-last-incident">{{ daysSinceLastIncident() }} {{ labels.days }}</div>
-      <button (click)="streakEndRequested.emit()" id="end-current-streak-button" mat-raised-button>
+      <button (click)="streakEndRequested.emit()" id="end-current-streak-button" mat-raised-button type="button">
         {{ labels.end }}
       </button>
     </div>
   } @else {
-    <button (click)="goToCurrentStreakView()" id="go-to-current-streak-button" mat-raised-button>
+    <button (click)="goToCurrentStreakView()" id="go-to-current-streak-button" mat-raised-button type="button">
       {{ labels.currentStreak }}
     </button>
 
@@ -25,5 +25,5 @@
     </div>
   }
 } @else {
-  <button (click)="newStreakRequested.emit()" mat-raised-button>{{ labels.start }}</button>
+  <button (click)="newStreakRequested.emit()" mat-raised-button type="button">{{ labels.start }}</button>
 }

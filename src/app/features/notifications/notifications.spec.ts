@@ -7,7 +7,7 @@ import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
 import { NotificationsList } from "@features/notifications/notifications-list/notifications-list";
 import { Page } from "@shared/pagination/page";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { WidgetService } from "@widgets/widget-service";
 import { AppNotification, NotificationType } from "./app-notification";
 import { Notifications } from "./notifications";
@@ -16,8 +16,8 @@ describe("Notifications", () => {
   let fixture: ComponentFixture<Notifications>;
   let httpTestingController: HttpTestingController;
 
-  const notificationsUrl = environment.backend_url + "/notifications";
-  const markAsReadUrl = environment.backend_url + "/notifications/read";
+  const notificationsUrl = environment.backendUrl + "/notifications";
+  const markAsReadUrl = environment.backendUrl + "/notifications/read";
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -95,7 +95,7 @@ describe("Notifications", () => {
       "info",
       "info"
     ]);
-    expect(list.unreadNotificationsForBadge()).toEqual(2);
+    expect(list.unreadNotificationsForBadge()).toBe(2);
     expect(
       (fixture.nativeElement as HTMLElement).querySelector(".mat-badge-content")?.textContent
     ).toContain("2");
@@ -104,7 +104,7 @@ describe("Notifications", () => {
   it("Should mark all notifications as read", async () => {
     await loadNotifications(notificationsData.content);
 
-    getList().markAllNotificationsAsReadEvent.emit();
+    getList().allNotificationsRead.emit();
 
     const markNotificationAsReadRequest = httpTestingController.expectOne(markAsReadUrl);
     expect(markNotificationAsReadRequest.request.body).toEqual({ notificationIds: [1, 2] });
@@ -114,7 +114,7 @@ describe("Notifications", () => {
     markNotificationAsReadRequest.flush(updatedNotificationsData);
     await fixture.whenStable();
 
-    expect(getList().unreadNotificationsForBadge()).toEqual(0);
+    expect(getList().unreadNotificationsForBadge()).toBe(0);
   });
 
   const today = new Date(2026, 10, 4, 9, 30);
@@ -150,7 +150,7 @@ describe("Notifications", () => {
 
   it("Should mark one notification as read and sort the notifications by date", async () => {
     await loadNotifications(notifications);
-    getList().markNotificationAsReadEvent.emit(1);
+    getList().notificationRead.emit(1);
 
     const request = httpTestingController.expectOne(markAsReadUrl);
     expect(request.request.body).toEqual({ notificationIds: [1] });
@@ -165,7 +165,7 @@ describe("Notifications", () => {
       [2, false],
       [1, true]
     ]);
-    expect(getList().unreadNotificationsForBadge()).toEqual(1);
+    expect(getList().unreadNotificationsForBadge()).toBe(1);
   });
 
   it("Should display an error when the notifications can't be loaded", async () => {
@@ -176,7 +176,7 @@ describe("Notifications", () => {
       .flush(null, { status: 500, statusText: "Server error" });
     await flushResources();
     expect(getList().notificationsList()).toEqual([]);
-    expect(getList().unreadNotificationsForBadge()).toEqual(0);
+    expect(getList().unreadNotificationsForBadge()).toBe(0);
     expect(handleErrorSpy).toHaveBeenCalledWith(
       expect.objectContaining({ status: 500 }),
       "Erreur lors de la récupération des notifications."
@@ -186,7 +186,7 @@ describe("Notifications", () => {
   it("Should display an error when a notification can't be marked as read", async () => {
     const handleErrorSpy = vi.spyOn(TestBed.inject(ErrorHandlerService), "handleError");
     await loadNotifications(notifications);
-    getList().markNotificationAsReadEvent.emit(1);
+    getList().notificationRead.emit(1);
     httpTestingController
       .expectOne(markAsReadUrl)
       .flush(null, { status: 500, statusText: "Server error" });
@@ -195,7 +195,7 @@ describe("Notifications", () => {
       expect.objectContaining({ status: 500 }),
       "Erreur lors du traitement de la requête."
     );
-    expect(getList().unreadNotificationsForBadge()).toEqual(2);
+    expect(getList().unreadNotificationsForBadge()).toBe(2);
   });
 
   it("Should reload the notifications when the widgets are refreshed", async () => {

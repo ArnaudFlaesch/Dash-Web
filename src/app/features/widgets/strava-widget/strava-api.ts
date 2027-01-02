@@ -7,7 +7,7 @@ import { Activity, Athlete, TokenData } from "./strava";
 @Service()
 export class StravaApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/strava`;
+  private readonly baseUrl = `${environment.backendUrl}/strava`;
 
   public getToken(apiCode: string): Observable<TokenData> {
     return this.http.post<TokenData>(`${this.baseUrl}/token`, { apiCode });

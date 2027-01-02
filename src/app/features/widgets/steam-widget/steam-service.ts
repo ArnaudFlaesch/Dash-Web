@@ -1,7 +1,6 @@
-import { HttpErrorResponse } from "@angular/common/http";
 import { computed, DestroyRef, inject, linkedSignal, Service, signal } from "@angular/core";
 import { rxResource, takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
-import { catchError, debounceTime, distinctUntilChanged, map, of } from "rxjs";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { Achievement, GameInfoDisplay, PlayerDataResponse, toGameInfoDisplay } from "./steam";
 import { SteamApi } from "./steam-api";
@@ -46,10 +45,7 @@ export class SteamService {
     stream: ({ params: { steamUserId } }) =>
       this.steamApi.getPlayerData(steamUserId).pipe(
         map((response: PlayerDataResponse[]) => response.at(0)),
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingPlayerData);
-          return of(undefined);
-        })
+        this.errorHandlerService.catchError(this.ERROR_MESSAGES.gettingPlayerData, undefined)
       )
   });
   public readonly playerData = this.playerDataResource.value.asReadonly();
@@ -66,12 +62,9 @@ export class SteamService {
       );
     },
     stream: ({ params: { steamUserId, search, pageNumber } }) =>
-      this.steamApi.getOwnedGames(steamUserId, search, pageNumber).pipe(
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingOwnedGames);
-          return of(undefined);
-        })
-      )
+      this.steamApi
+        .getOwnedGames(steamUserId, search, pageNumber)
+        .pipe(this.errorHandlerService.catchError(this.ERROR_MESSAGES.gettingOwnedGames, undefined))
   });
   // True while a page of games is loading, until the response or the error is received
   public readonly isOwnedGamesLoading = this.ownedGamesResource.isLoading;
@@ -128,10 +121,7 @@ export class SteamService {
       .getAchievementList(refreshedSteamUser.steamUserId, appId)
       .pipe(
         map((response) => response.playerstats?.achievements ?? []),
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingAchievementsData);
-          return of([]);
-        }),
+        this.errorHandlerService.catchError(this.ERROR_MESSAGES.gettingAchievementsData, []),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((achievements) => {

@@ -7,7 +7,7 @@ import { Tab } from "./tab";
 @Service()
 export class TabApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/tabs`;
+  private readonly baseUrl = `${environment.backendUrl}/tabs`;
 
   public getTabs(): Observable<Tab[]> {
     return this.http.get<Tab[]>(this.baseUrl);
@@ -25,7 +25,7 @@ export class TabApi {
     return this.http.patch<Tab[]>(this.baseUrl, tabs);
   }
 
-  public deleteTab(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  public deleteTab(id: number): Observable<null> {
+    return this.http.delete<null>(`${this.baseUrl}/${id}`);
   }
 }

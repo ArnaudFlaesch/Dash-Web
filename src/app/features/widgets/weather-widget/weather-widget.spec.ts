@@ -9,12 +9,13 @@ import { By } from "@angular/platform-browser";
 import { vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { getElement, queryElement } from "@testing/dom";
 import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { WeatherWidget } from "./weather-widget";
 import { forecastData, weatherData } from "./weather-widget-fixtures";
 
 describe("WeatherWidget", () => {
-  const weatherPath = environment.backend_url + "/weather/";
+  const weatherPath = environment.backendUrl + "/weather/";
   const ERROR_GETTING_WEATHER_DATA = "Erreur lors de la récupération des données météorologiques.";
   let fixture: ComponentFixture<WeatherWidget>;
   let element: HTMLElement;
@@ -38,10 +39,6 @@ describe("WeatherWidget", () => {
     httpTestingController.verify();
   });
 
-  function query<T extends HTMLElement = HTMLElement>(selector: string): T | null {
-    return element.querySelector<T>(selector);
-  }
-
   function expectWeatherRequests(city: string): TestRequest[] {
     return [
       httpTestingController.expectOne(`${weatherPath}current?city=${city}`),
@@ -50,7 +47,7 @@ describe("WeatherWidget", () => {
   }
 
   async function typeCity(city: string): Promise<void> {
-    const input = query<HTMLInputElement>("#city-name-input")!;
+    const input = getElement(element, "#city-name-input", HTMLInputElement);
     input.value = city;
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
@@ -63,26 +60,26 @@ describe("WeatherWidget", () => {
     });
 
     it("Should display the city input without loading the weather", () => {
-      const input = query<HTMLInputElement>("#city-name-input");
-      expect(input?.placeholder).toEqual("Saisissez le nom de la ville");
-      expect(input?.value).toEqual("");
-      expect(query("mat-label")?.textContent).toEqual("Ville");
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(true);
-      expect(query("dash-weather-widget-view")).toBeNull();
+      const input = getElement(element, "#city-name-input", HTMLInputElement);
+      expect(input.placeholder).toBe("Saisissez le nom de la ville");
+      expect(input.value).toBe("");
+      expect(queryElement(element, "mat-label")?.textContent).toBe("Ville");
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(true);
+      expect(queryElement(element, "dash-weather-widget-view")).toBeNull();
       httpTestingController.expectNone(() => true);
     });
 
     it("Should not validate a blank city", async () => {
       await typeCity("   ");
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(true);
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(true);
     });
 
     it("Should save the city and load its weather", async () => {
       await typeCity("Lyon");
-      expect(query<HTMLButtonElement>(".validate-button")?.disabled).toBe(false);
+      expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(false);
 
-      query(".validate-button")?.click();
-      const saveRequest = httpTestingController.expectOne(environment.backend_url + "/widgets/1");
+      getElement(element, ".validate-button", HTMLElement).click();
+      const saveRequest = httpTestingController.expectOne(environment.backendUrl + "/widgets/1");
       expect(saveRequest.request.body).toEqual({ data: { city: "Lyon" } });
       saveRequest.flush({});
       // Not whenStable: the pending weather requests would keep the fixture unstable
@@ -92,9 +89,11 @@ describe("WeatherWidget", () => {
       weatherRequest.flush({ ...weatherData, name: "Lyon" });
       forecastRequest.flush({ ...forecastData, city: { ...forecastData.city, name: "Lyon" } });
       await fixture.whenStable();
-      expect(query(".widget-header")?.textContent).toContain("La météo aujourd'hui à Lyon");
-      expect(query("mat-spinner")).toBeNull();
-      expect(query("dash-weather-widget-view")).toBeTruthy();
+      expect(queryElement(element, ".widget-header")?.textContent).toContain(
+        "La météo aujourd'hui à Lyon"
+      );
+      expect(queryElement(element, "mat-spinner")).toBeNull();
+      expect(queryElement(element, "dash-weather-widget-view")).toBeTruthy();
       // One button per day of the forecast
       expect(element.querySelectorAll(".select-forecast")).toHaveLength(3);
     });
@@ -107,16 +106,18 @@ describe("WeatherWidget", () => {
     });
 
     it("Should display a spinner, then the weather of the city", async () => {
-      expect(query(".widget-header")?.textContent).toContain("La météo aujourd'hui à Paris");
-      expect(query("mat-spinner")).toBeTruthy();
+      expect(queryElement(element, ".widget-header")?.textContent).toContain(
+        "La météo aujourd'hui à Paris"
+      );
+      expect(queryElement(element, "mat-spinner")).toBeTruthy();
       const [weatherRequest, forecastRequest] = expectWeatherRequests("Paris");
       weatherRequest.flush(weatherData);
       forecastRequest.flush(forecastData);
       await fixture.whenStable();
 
-      expect(query("mat-spinner")).toBeNull();
-      expect(query("dash-weather-widget-view dash-weather-today")).toBeTruthy();
-      expect(query("dash-weather-widget-view dash-weather-forecast")).toBeTruthy();
+      expect(queryElement(element, "mat-spinner")).toBeNull();
+      expect(queryElement(element, "dash-weather-widget-view dash-weather-today")).toBeTruthy();
+      expect(queryElement(element, "dash-weather-widget-view dash-weather-forecast")).toBeTruthy();
     });
 
     it("Should not display the weather view without weather description", async () => {
@@ -125,8 +126,8 @@ describe("WeatherWidget", () => {
       forecastRequest.flush(forecastData);
       await fixture.whenStable();
       // Loaded: the spinner is replaced by the (empty) body
-      expect(query("mat-spinner")).toBeNull();
-      expect(query("dash-weather-widget-view")).toBeNull();
+      expect(queryElement(element, "mat-spinner")).toBeNull();
+      expect(queryElement(element, "dash-weather-widget-view")).toBeNull();
     });
 
     it("Should not display the weather view without city in the forecast", async () => {
@@ -134,8 +135,8 @@ describe("WeatherWidget", () => {
       weatherRequest.flush(weatherData);
       forecastRequest.flush({ ...forecastData, city: undefined });
       await fixture.whenStable();
-      expect(query("mat-spinner")).toBeNull();
-      expect(query("dash-weather-widget-view")).toBeNull();
+      expect(queryElement(element, "mat-spinner")).toBeNull();
+      expect(queryElement(element, "dash-weather-widget-view")).toBeNull();
     });
 
     it("Should display the weather without forecast when the forecast has no list", async () => {
@@ -143,24 +144,24 @@ describe("WeatherWidget", () => {
       weatherRequest.flush(weatherData);
       forecastRequest.flush({ ...forecastData, list: undefined });
       await fixture.whenStable();
-      expect(query("dash-weather-widget-view dash-weather-today")).toBeTruthy();
-      expect(query(".select-forecast")).toBeNull();
-      expect(query("dash-weather-forecast .forecast-container")).toBeNull();
+      expect(queryElement(element, "dash-weather-widget-view dash-weather-today")).toBeTruthy();
+      expect(queryElement(element, ".select-forecast")).toBeNull();
+      expect(queryElement(element, "dash-weather-forecast .forecast-container")).toBeNull();
     });
 
     it("Should reload the weather when the widget is refreshed", async () => {
-      expectWeatherRequests("Paris").forEach((request, index) =>
-        request.flush([weatherData, forecastData][index])
-      );
+      expectWeatherRequests("Paris").forEach((request, index) => {
+        request.flush([weatherData, forecastData][index]);
+      });
       await fixture.whenStable();
 
-      query(".refresh-button")?.click();
+      getElement(element, ".refresh-button", HTMLElement).click();
       TestBed.tick();
-      expectWeatherRequests("Paris").forEach((request, index) =>
-        request.flush([weatherData, forecastData][index])
-      );
+      expectWeatherRequests("Paris").forEach((request, index) => {
+        request.flush([weatherData, forecastData][index]);
+      });
       await fixture.whenStable();
-      expect(query("dash-weather-widget-view")).toBeTruthy();
+      expect(queryElement(element, "dash-weather-widget-view")).toBeTruthy();
     });
 
     it("Should display an error when the weather can't be loaded", async () => {
@@ -176,8 +177,8 @@ describe("WeatherWidget", () => {
       expect(handleErrorSpy).toHaveBeenCalledTimes(1);
       expect(handleErrorSpy).toHaveBeenCalledWith(expect.anything(), ERROR_GETTING_WEATHER_DATA);
       // Loaded after the error: the spinner is not displayed forever
-      expect(query("mat-spinner")).toBeNull();
-      expect(query("dash-weather-widget-view")).toBeNull();
+      expect(queryElement(element, "mat-spinner")).toBeNull();
+      expect(queryElement(element, "dash-weather-widget-view")).toBeNull();
     });
 
     it("Should display an error when the server can't be reached", async () => {
@@ -190,38 +191,38 @@ describe("WeatherWidget", () => {
 
       expect(weatherRequest.cancelled).toBe(true);
       expect(handleErrorSpy).toHaveBeenCalledWith(expect.anything(), ERROR_GETTING_WEATHER_DATA);
-      expect(query("mat-spinner")).toBeNull();
-      expect(query("dash-weather-widget-view")).toBeNull();
+      expect(queryElement(element, "mat-spinner")).toBeNull();
+      expect(queryElement(element, "dash-weather-widget-view")).toBeNull();
     });
   });
 
   it("Should restore the saved configuration when the edition is cancelled", async () => {
     createComponent({ city: "Paris" });
     TestBed.tick();
-    expectWeatherRequests("Paris").forEach((request, index) =>
-      request.flush([weatherData, forecastData][index])
-    );
+    expectWeatherRequests("Paris").forEach((request, index) => {
+      request.flush([weatherData, forecastData][index]);
+    });
     await fixture.whenStable();
     const openEdition = async (): Promise<void> => {
-      element.querySelector<HTMLElement>(".edit-button")!.click();
+      getElement(element, ".edit-button", HTMLElement).click();
       await fixture.whenStable();
     };
     await openEdition();
-    const input = element.querySelector<HTMLInputElement>("#city-name-input")!;
+    const input = getElement(element, "#city-name-input", HTMLInputElement);
     input.value = "Lyon";
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
 
-    element.querySelector<HTMLElement>(".cancel-button")!.click();
+    getElement(element, ".cancel-button", HTMLElement).click();
     await fixture.whenStable();
     await openEdition();
-    expect(element.querySelector<HTMLInputElement>("#city-name-input")!.value).toEqual("Paris");
+    expect(getElement(element, "#city-name-input", HTMLInputElement).value).toBe("Paris");
   });
 
   it("Should keep the edited configuration when the edition of a never saved widget is cancelled", async () => {
     createComponent(undefined);
     await fixture.whenStable();
-    const input = element.querySelector<HTMLInputElement>("#city-name-input")!;
+    const input = getElement(element, "#city-name-input", HTMLInputElement);
     input.value = "Lyon";
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
@@ -229,6 +230,6 @@ describe("WeatherWidget", () => {
     // A never saved widget has no cancel button, the edition can only be cancelled by the widget
     fixture.debugElement.query(By.css("dash-widget")).triggerEventHandler("editionCancelled");
     await fixture.whenStable();
-    expect(element.querySelector<HTMLInputElement>("#city-name-input")!.value).toEqual("Lyon");
+    expect(getElement(element, "#city-name-input", HTMLInputElement).value).toBe("Lyon");
   });
 });

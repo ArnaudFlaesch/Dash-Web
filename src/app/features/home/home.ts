@@ -61,7 +61,7 @@ export class Home {
   private readonly authService = inject(AuthService);
   public readonly canUserSeeNotifications = this.authService.isUserAdmin;
   private readonly themeService = inject(ThemeService);
-  public readonly isDarkTheme = this.themeService.isDarkModeEnabled;
+  public readonly isDarkTheme = this.themeService.isDarkMode;
   private readonly homeService = inject(HomeService);
   public readonly tabs = this.homeService.tabs;
   public readonly activeTab = this.homeService.activeTab;
@@ -115,7 +115,9 @@ export class Home {
       )
       .afterClosed()
       .pipe(filter((type) => type !== undefined))
-      .subscribe((type) => this.homeService.addWidget(type));
+      .subscribe((type) => {
+        this.homeService.addWidget(type);
+      });
   }
 
   public refreshAllWidgets(): void {

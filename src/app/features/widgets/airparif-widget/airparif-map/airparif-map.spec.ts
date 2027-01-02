@@ -8,21 +8,12 @@ import {
   AirparifCouleur,
   AirparifForecast
 } from "@widgets/airparif-widget/airparif";
+import { getElement, queryElement } from "@testing/dom";
 import { AirparifMap } from "./airparif-map";
 
 describe("AirparifMap", () => {
   let component: AirparifMap;
   let fixture: ComponentFixture<AirparifMap>;
-
-  beforeAll(() => {
-    if (typeof window !== "undefined" && !window.ResizeObserver) {
-      window.ResizeObserver = class ResizeObserver {
-        public observe = vi.fn();
-        public unobserve = vi.fn();
-        public disconnect = vi.fn();
-      };
-    }
-  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AirparifMap);
@@ -87,7 +78,7 @@ describe("AirparifMap", () => {
     const legend = Array.from(element.querySelectorAll("#indices-legend .indice-label")).map(
       (indice) => ({
         class: indice.querySelector(".indice-dot")?.className,
-        label: indice.textContent?.trim()
+        label: indice.textContent.trim()
       })
     );
     expect(legend).toEqual([
@@ -121,14 +112,14 @@ describe("AirparifMap", () => {
     fixture.componentRef.setInput("airParifCouleursIndices", []);
     await fixture.whenStable();
 
-    expect(fixture.nativeElement.querySelector("#forecast-empty")).toBeTruthy();
-    expect(fixture.nativeElement.querySelector("#global-indice")).toBeNull();
+    expect(queryElement(fixture, "#forecast-empty")).not.toBeNull();
+    expect(queryElement(fixture, "#global-indice")).toBeNull();
 
     fixture.componentRef.setInput("isLoading", true);
     await fixture.whenStable();
 
-    expect(fixture.nativeElement.querySelector("#forecast-empty")).toBeNull();
-    expect(fixture.nativeElement.querySelector("#map-loading")).toBeTruthy();
+    expect(queryElement(fixture, "#forecast-empty")).toBeNull();
+    expect(queryElement(fixture, "#map-loading")).not.toBeNull();
   });
 
   it("Should interact with sidebar control and handle destroy", async () => {
@@ -147,20 +138,20 @@ describe("AirparifMap", () => {
     fixture.componentRef.setInput("airParifApiKey", "test-key");
     await fixture.whenStable();
 
-    const sidebarNative = fixture.nativeElement.querySelector("#sidebar");
-    const tabLink = sidebarNative?.querySelector("a[href='#home']");
-    const closeBtn = sidebarNative?.querySelector(".sidebar-close");
+    const sidebar = getElement(fixture, "#sidebar", HTMLElement);
+    const tabLink = getElement(sidebar, "a[href='#home']", HTMLAnchorElement);
+    const closeButton = getElement(sidebar, ".sidebar-close", HTMLElement);
 
-    expect(sidebarNative?.classList.contains("collapsed")).toBe(true);
+    expect(sidebar.classList.contains("collapsed")).toBe(true);
 
-    tabLink?.dispatchEvent(new MouseEvent("click"));
-    expect(sidebarNative?.classList.contains("collapsed")).toBe(false);
+    tabLink.dispatchEvent(new MouseEvent("click"));
+    expect(sidebar.classList.contains("collapsed")).toBe(false);
 
-    closeBtn?.dispatchEvent(new MouseEvent("click"));
-    expect(sidebarNative?.classList.contains("collapsed")).toBe(true);
+    closeButton.dispatchEvent(new MouseEvent("click"));
+    expect(sidebar.classList.contains("collapsed")).toBe(true);
 
     component.openSidebar();
-    expect(sidebarNative?.classList.contains("collapsed")).toBe(false);
+    expect(sidebar.classList.contains("collapsed")).toBe(false);
 
     component.ngOnDestroy();
   });
@@ -179,12 +170,20 @@ describe("AirparifMap", () => {
 
   /** Forecast layer displayed on the OpenLayers map, above the OpenStreetMap one. */
   function getForecastLayer(map: OlMap): TileLayer<TileWMS> {
-    return map.getLayers().item(1) as TileLayer<TileWMS>;
+    const layer = map.getLayers().item(1);
+    if (!(layer instanceof TileLayer)) {
+      throw new Error("No forecast layer");
+    }
+    return layer as TileLayer<TileWMS>;
   }
 
   /** Url of a tile of the forecast layer, as requested by OpenLayers. */
   function getTileUrl(layer: TileLayer<TileWMS>): string | undefined {
-    return layer.getSource()?.getTileUrlFunction()([11, 1037, 704], 1, getProjection("EPSG:3857")!);
+    const projection = getProjection("EPSG:3857");
+    if (!projection) {
+      throw new Error("No EPSG:3857 projection");
+    }
+    return layer.getSource()?.getTileUrlFunction()([11, 1037, 704], 1, projection);
   }
 
   /** Displays the map, returning the OpenLayers map to which the sidebar is added. */
@@ -243,13 +242,13 @@ describe("AirparifMap", () => {
     const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
       ".forecast-select-button"
     );
-    expect(map.getLayers().getLength()).toEqual(2);
+    expect(map.getLayers().getLength()).toBe(2);
     expect(getTileUrl(getForecastLayer(map))).toContain(
       "LAYERS=siteweb%3Avue_indice_atmo_2020_com&"
     );
 
     buttons[1].click();
-    expect(map.getLayers().getLength()).toEqual(2);
+    expect(map.getLayers().getLength()).toBe(2);
     expect(getTileUrl(getForecastLayer(map))).toContain(
       "LAYERS=siteweb%3Avue_indice_atmo_2020_com_jp1"
     );
@@ -302,12 +301,12 @@ describe("AirparifMap", () => {
     it("Should display the forecast of today", () => {
       expect(element.querySelector("#sidebar-title")?.textContent).toContain("Qualité de l'air");
       expect(element.querySelector("#sidebar-date")?.textContent).toContain("Saturday 8 October");
-      expect(element.querySelector("#sidebar-tab-indice")?.className).toEqual("indice-degrade");
+      expect(element.querySelector("#sidebar-tab-indice")?.className).toBe("indice-degrade");
 
       const [todayButton, tomorrowButton] = getForecastButtons();
       expect(todayButton.textContent).toContain("Aujourd'hui");
       expect(todayButton.classList).toContain("active");
-      expect(todayButton.getAttribute("aria-selected")).toEqual("true");
+      expect(todayButton.getAttribute("aria-selected")).toBe("true");
       expect(tomorrowButton.textContent).toContain("Demain");
       expect(tomorrowButton.classList).not.toContain("active");
 

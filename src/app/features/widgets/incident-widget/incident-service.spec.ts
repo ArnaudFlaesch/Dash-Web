@@ -4,18 +4,18 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { WIDGET_ID } from "@widgets/widget-tokens";
 import { IncidentStreak } from "./incident";
 import { IncidentService } from "./incident-service";
 
 describe("IncidentService", () => {
-  const incidentUrl = `${environment.backend_url}/widgets/7/incident`;
-  const streaksUrl = `${environment.backend_url}/incidents/1/streaks`;
-  const incident = { id: 1, lastIncidentDate: "2024-01-10T00:00:00Z" };
+  const incidentUrl = `${environment.backendUrl}/widgets/7/incident`;
+  const streaksUrl = `${environment.backendUrl}/incidents/1/streaks`;
+  const incident = { id: 1, lastIncidentDate: "2024-01-10" };
   const streaks: IncidentStreak[] = [
-    { streakStartDate: "2024-01-01T00:00:00Z", streakEndDate: "2024-01-02T00:00:00Z" },
-    { streakStartDate: "2024-01-03T00:00:00Z", streakEndDate: "2024-01-05T00:00:00Z" }
+    { streakStartDate: "2024-01-01", streakEndDate: "2024-01-02" },
+    { streakStartDate: "2024-01-03", streakEndDate: "2024-01-05" }
   ];
 
   let store: IncidentService;
@@ -90,7 +90,7 @@ describe("IncidentService", () => {
   it("Should end the current streak, then reload the streaks", async () => {
     await loadIncident();
     store.endCurrentStreak();
-    const updatedIncident = { id: 1, lastIncidentDate: "2024-02-01T00:00:00Z" };
+    const updatedIncident = { id: 1, lastIncidentDate: "2024-02-01" };
     httpTestingController
       .expectOne({ method: "POST", url: `${incidentUrl}/streaks` })
       .flush(updatedIncident);

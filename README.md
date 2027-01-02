@@ -111,16 +111,18 @@ dans **src/app/app.config.ts**.
 ### Imports et tests
 
 Les imports passent de préférence par les alias de **tsconfig.json** (`@core`,
-`@features`, `@widgets`, `@shared`, `@environments`, ...) plutôt que par des
-chemins relatifs, sauf pour un fichier du même dossier (`./`).
+`@features`, `@widgets`, `@shared`, `@testing`, `@environments`, ...) plutôt que
+par des chemins relatifs, sauf pour un fichier du même dossier (`./`).
 
 Les specs des classes **XxxApi** vérifient les requêtes envoyées au backend.
 Celles des classes **XxxService** passent par le `HttpTestingController`
 d'Angular et testent les données et les erreurs sans afficher de composant.
 
-Les ressources (`rxResource`) ne reçoivent une réponse simulée qu'après la tâche
-en cours : les specs l'attendent avec `nextMacrotask()`
-(**src/app/shared/testing/next-macrotask.ts**).
+Les fonctions communes aux specs (fournisseurs de test, recherche d'éléments du
+DOM, résultat des modales) sont dans **src/testing**, importées avec l'alias
+`@testing`, comme dans CashManager. Les ressources (`rxResource`) ne reçoivent
+une réponse simulée qu'après la tâche en cours : les specs l'attendent avec
+`nextMacrotask()` (**src/testing/next-macrotask.ts**).
 
 ## Démarrage
 

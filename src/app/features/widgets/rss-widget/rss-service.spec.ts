@@ -4,14 +4,14 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { RssService } from "./rss-service";
 
 describe("RssService", () => {
   const feedUrl = "https://example.com/feed.xml";
-  const rssUrl = `${environment.backend_url}/rss-feed?url=${feedUrl}`;
-  const widgetUrl = `${environment.backend_url}/widgets/7`;
+  const rssUrl = `${environment.backendUrl}/rss-feed?url=${feedUrl}`;
+  const widgetUrl = `${environment.backendUrl}/widgets/7`;
 
   let store: RssService;
   let httpTestingController: HttpTestingController;

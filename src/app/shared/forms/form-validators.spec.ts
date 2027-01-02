@@ -6,9 +6,15 @@ import { requiredText } from "./form-validators";
 describe("Form validators", () => {
   function isTextValid(text: string): boolean {
     const model = signal({ text });
-    const textForm = form(model, (path) => requiredText(path.text), {
-      injector: TestBed.inject(Injector)
-    });
+    const textForm = form(
+      model,
+      (path) => {
+        requiredText(path.text);
+      },
+      {
+        injector: TestBed.inject(Injector)
+      }
+    );
     return textForm.text().valid();
   }
 

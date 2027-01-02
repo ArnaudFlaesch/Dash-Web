@@ -10,7 +10,7 @@ describe("NotificationApi", () => {
   let notificationApi: NotificationApi;
   let httpTestingController: HttpTestingController;
 
-  const notificationsUrl = `${environment.backend_url}/notifications`;
+  const notificationsUrl = `${environment.backendUrl}/notifications`;
   const notification: AppNotification = {
     id: 1,
     message: "username: Connexion utilisateur",
@@ -43,7 +43,7 @@ describe("NotificationApi", () => {
     let response: Page<AppNotification> | undefined;
     notificationApi.getNotifications().subscribe((notifications) => (response = notifications));
     const request = httpTestingController.expectOne(notificationsUrl);
-    expect(request.request.method).toEqual("GET");
+    expect(request.request.method).toBe("GET");
     request.flush(page);
     expect(response).toEqual(page);
   });
@@ -51,7 +51,7 @@ describe("NotificationApi", () => {
   it("Should mark notifications as read", () => {
     notificationApi.markNotificationAsRead([1, 2]).subscribe();
     const request = httpTestingController.expectOne(`${notificationsUrl}/read`);
-    expect(request.request.method).toEqual("PUT");
+    expect(request.request.method).toBe("PUT");
     expect(request.request.body).toEqual({ notificationIds: [1, 2] });
     request.flush([{ ...notification, isRead: true }]);
   });

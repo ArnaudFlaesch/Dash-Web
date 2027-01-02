@@ -4,12 +4,12 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { GameInfoResponse, PlayerDataResponse } from "./steam";
 import { SteamService } from "./steam-service";
 
 describe("SteamService", () => {
-  const playersUrl = `${environment.backend_url}/steam/players`;
+  const playersUrl = `${environment.backendUrl}/steam/players`;
   const player: PlayerDataResponse = {
     personaname: "Nauno",
     profileurl: "https://steamcommunity.com/id/Nauno93/",
@@ -64,9 +64,9 @@ describe("SteamService", () => {
 
   it("Should load the player and their games, with the links of the games", async () => {
     await loadUser();
-    expect(store.refreshedSteamUserId()).toEqual("user");
+    expect(store.refreshedSteamUserId()).toBe("user");
     expect(store.playerData()).toEqual(player);
-    expect(store.gameCount()).toEqual(30);
+    expect(store.gameCount()).toBe(30);
     expect(store.ownedGamesDisplay()).toEqual([
       {
         ...game,
@@ -80,7 +80,7 @@ describe("SteamService", () => {
 
   it("Should not select a page before the first refresh", () => {
     store.selectPage(2);
-    expect(store.pageNumber()).toEqual(0);
+    expect(store.pageNumber()).toBe(0);
   });
 
   it("Should load another page of games", async () => {
@@ -90,7 +90,7 @@ describe("SteamService", () => {
     httpTestingController
       .expectOne(`${playersUrl}/user/games?pageNumber=1`)
       .flush({ content: [], totalElements: 30 });
-    expect(store.pageNumber()).toEqual(1);
+    expect(store.pageNumber()).toBe(1);
   });
 
   it("Should search the games once the query is typed, back to the first page", async () => {
@@ -100,16 +100,16 @@ describe("SteamService", () => {
     httpTestingController.expectOne(`${playersUrl}/user/games?pageNumber=1`).flush({});
 
     store.search("half");
-    expect(store.searchQuery()).toEqual("half");
+    expect(store.searchQuery()).toBe("half");
     TestBed.tick();
     // Searched once the query has not changed for half a second
     vi.advanceTimersByTime(499);
     TestBed.tick();
-    expect(store.pageNumber()).toEqual(1);
+    expect(store.pageNumber()).toBe(1);
     httpTestingController.expectNone(`${playersUrl}/user/games?search=half`);
     vi.advanceTimersByTime(1);
     TestBed.tick();
-    expect(store.pageNumber()).toEqual(0);
+    expect(store.pageNumber()).toBe(0);
     httpTestingController
       .expectOne(`${playersUrl}/user/games?search=half`)
       .flush({ content: [game], totalElements: 1 });
@@ -125,7 +125,7 @@ describe("SteamService", () => {
       .expectOne(`${playersUrl}/user/games/220/achievements`)
       .flush({ playerstats: { achievements } });
     expect(store.achievementsByAppId()).toEqual({ "220": achievements });
-    expect(store.loadingAchievementsAppIds().size).toEqual(0);
+    expect(store.loadingAchievementsAppIds().size).toBe(0);
 
     store.loadAchievements("220");
     httpTestingController.expectNone(`${playersUrl}/user/games/220/achievements`);

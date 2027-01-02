@@ -4,14 +4,14 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { MiniWidgetConfig } from "@widgets/mini-widget-config";
 import { MiniWidgetService } from "@widgets/mini-widget-service";
 import { MiniWidgetType } from "@widgets/mini-widget-type";
 import { MiniWidgetListService } from "./mini-widget-list-service";
 
 describe("MiniWidgetListService", () => {
-  const miniWidgetsUrl = `${environment.backend_url}/mini-widgets`;
+  const miniWidgetsUrl = `${environment.backendUrl}/mini-widgets`;
   const miniWidgets = [
     { id: 1, type: MiniWidgetType.WEATHER, data: { city: "Paris" } },
     { id: 2, type: MiniWidgetType.WEATHER, data: { city: "Lyon" } }

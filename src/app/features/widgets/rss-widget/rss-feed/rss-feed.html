@@ -26,7 +26,7 @@
                 {{ labels.publishedOn }}
                 {{ publicationDate | dateFormat }}
               }
-              {{ article.author && labels.by + " " + article.author }}
+              {{ article.author && `${labels.by} ${article.author}` }}
             </div>
           </a>
         </div>

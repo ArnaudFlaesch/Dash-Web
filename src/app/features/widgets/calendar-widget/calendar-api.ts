@@ -9,7 +9,7 @@ export class CalendarApi {
   private readonly http = inject(HttpClient);
 
   public getCalendarEvents(calendarUrl: string): Observable<CalendarData[]> {
-    return this.http.post<CalendarData[]>(`${environment.backend_url}/calendar/events`, {
+    return this.http.post<CalendarData[]>(`${environment.backendUrl}/calendar/events`, {
       calendarUrl
     });
   }

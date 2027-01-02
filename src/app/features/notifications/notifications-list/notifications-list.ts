@@ -16,12 +16,24 @@ import { DateFormatPipe } from "@shared/dates/date-format-pipe";
 export class NotificationsList {
   public readonly notificationsList = input.required<NotificationToDisplay[]>();
   public readonly unreadNotificationsForBadge = input<number>(0);
-  public readonly markNotificationAsReadEvent = output<number>();
-  public readonly markAllNotificationsAsReadEvent = output();
+  public readonly notificationRead = output<number>();
+  public readonly allNotificationsRead = output();
   public readonly NotificationType = NotificationType;
   protected readonly labels = {
     notifications: "Notifications",
-    markAsRead: "Marquer comme lu",
-    markAllAsRead: "Marquer tout comme lu"
+    markAllAsRead: "Marquer tout comme lu",
+    markAsRead: "Marquer comme lu"
   };
+
+  public markNotificationAsRead(notificationId: number, event: Event): void {
+    // Keeps the menu open
+    event.stopPropagation();
+    this.notificationRead.emit(notificationId);
+  }
+
+  public markAllNotificationsAsRead(event: Event): void {
+    // Keeps the menu open
+    event.stopPropagation();
+    this.allNotificationsRead.emit();
+  }
 }

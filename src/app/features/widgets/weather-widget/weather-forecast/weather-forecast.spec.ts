@@ -14,9 +14,7 @@ describe("WeatherForecast", () => {
   });
 
   function getForecastTimes(): string[] {
-    return [...element.querySelectorAll(".forecast-time")].map(
-      (time) => time.textContent?.trim() ?? ""
-    );
+    return [...element.querySelectorAll(".forecast-time")].map((time) => time.textContent.trim());
   }
 
   it("Should display nothing without forecast", async () => {
@@ -39,10 +37,10 @@ describe("WeatherForecast", () => {
 
     const firstForecast = element.querySelector(".forecast-container");
     const icon = firstForecast?.querySelector<HTMLImageElement>(".current-weather-icon");
-    expect(icon?.src).toEqual("https://openweathermap.org/img/wn/01n@2x.png");
-    expect(icon?.alt).toEqual("ciel dégagé");
+    expect(icon?.src).toBe("https://openweathermap.org/img/wn/01n@2x.png");
+    expect(icon?.alt).toBe("ciel dégagé");
     const forecastIcons = [...(firstForecast?.querySelectorAll(".forecast-icons > div") ?? [])];
-    expect(forecastIcons.map((line) => line.textContent?.replace(/\s+/g, " ").trim())).toEqual([
+    expect(forecastIcons.map((line) => line.textContent.replace(/\s+/g, " ").trim())).toEqual([
       "device_thermostat 8 °C",
       "device_thermostat 7 °C",
       "opacity 45%"

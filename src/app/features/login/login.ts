@@ -46,7 +46,10 @@ export class Login {
     showPassword: "Afficher le mot de passe",
     login: "Se connecter",
     or: "ou",
-    tryDemo: "Essayer la démo"
+    tryDemo: "Essayer la démo",
+    errors: {
+      authenticatingUser: "Erreur lors de la connexion de l'utilisateur."
+    }
   };
   private readonly credentials = signal({ username: "", password: "" });
   public readonly loginForm = form(this.credentials, (path) => {
@@ -69,7 +72,7 @@ export class Login {
       await firstValueFrom(this.authService.login(username, password));
       await this.router.navigate(["home"]);
     } catch (error) {
-      this.errorHandlerService.handleLoginError(error as Error);
+      this.errorHandlerService.handleLoginError(error, this.labels.errors.authenticatingUser);
     } finally {
       this.isLoading.set(false);
     }

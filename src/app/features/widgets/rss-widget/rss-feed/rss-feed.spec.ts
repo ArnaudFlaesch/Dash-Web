@@ -54,11 +54,11 @@ describe("RssFeed", () => {
   async function displayTitle(article: Article): Promise<string | undefined> {
     fixture.componentRef.setInput("feed", [{ ...article }]);
     await fixture.whenStable();
-    return getTitles()[0].textContent?.trim();
+    return getTitles()[0].textContent.trim();
   }
 
   it("Should display the title of each article with its publication date", () => {
-    expect(getTitles().map((title) => title.textContent?.trim())).toEqual([
+    expect(getTitles().map((title) => title.textContent.trim())).toEqual([
       "14/03 10:00:00 Premier article",
       "13/03 08:30:00 Second article"
     ]);
@@ -78,23 +78,23 @@ describe("RssFeed", () => {
 
     // Today: only the time
     vi.setSystemTime(new Date(2022, 2, 15, 0, 0, 0));
-    expect(await displayTitle(article)).toEqual(`19:00 ${article.title}`);
+    expect(await displayTitle(article)).toBe(`19:00 ${article.title}`);
 
     // This year: without the year
     vi.setSystemTime(Date.parse("2022-02-15"));
-    expect(await displayTitle(article)).toEqual(`15/03 19:00:02 ${article.title}`);
+    expect(await displayTitle(article)).toBe(`15/03 19:00:02 ${article.title}`);
 
     // Another year: with the year
     vi.setSystemTime(Date.parse("2021-02-05"));
-    expect(await displayTitle(article)).toEqual(`15/03/2022 19:00:02 ${article.title}`);
+    expect(await displayTitle(article)).toBe(`15/03/2022 19:00:02 ${article.title}`);
 
     // Update date when there is no publication date
-    expect(await displayTitle({ ...article, pubDate: "", updated: article.pubDate })).toEqual(
+    expect(await displayTitle({ ...article, pubDate: "", updated: article.pubDate })).toBe(
       `15/03/2022 19:00:02 ${article.title}`
     );
     expect(
       await displayTitle({ ...article, pubDate: "", updated: article.pubDate, title: "" })
-    ).toEqual("15/03/2022 19:00:02");
+    ).toBe("15/03/2022 19:00:02");
   });
 
   it("Should display the read articles differently", () => {
@@ -111,11 +111,11 @@ describe("RssFeed", () => {
     expect(getTitles()[0].classList).not.toContain("article-opened");
     const content = element.querySelector(".rss-feed-content");
     expect(content?.querySelector("a")?.getAttribute("href")).toEqual(articles[1].link);
-    expect(content?.querySelector(".article-content")?.textContent?.trim()).toEqual(
+    expect(content?.querySelector(".article-content")?.textContent.trim()).toBe(
       "Contenu du second article"
     );
-    expect(content?.querySelector(".article-pubdate")?.textContent?.trim()).toEqual(
-      `Publié le ${new Date(articles[1].updated!).toLocaleString("fr")}`
+    expect(content?.querySelector(".article-pubdate")?.textContent.trim()).toBe(
+      `Publié le ${new Date(articles[1].updated ?? "").toLocaleString("fr")}`
     );
   });
 
@@ -124,12 +124,12 @@ describe("RssFeed", () => {
 
     // Already read
     expect(markArticleAsReadSpy).not.toHaveBeenCalled();
-    expect(element.querySelector(".article-content")?.textContent?.trim()).toEqual(
+    expect(element.querySelector(".article-content")?.textContent.trim()).toBe(
       "Contenu du premier article"
     );
-    expect(
-      element.querySelector(".article-pubdate")?.textContent?.replace(/\s+/g, " ").trim()
-    ).toEqual(`Publié le ${new Date(articles[0].pubDate).toLocaleString("fr")} par Jean`);
+    expect(element.querySelector(".article-pubdate")?.textContent.replace(/\s+/g, " ").trim()).toBe(
+      `Publié le ${new Date(articles[0].pubDate).toLocaleString("fr")} par Jean`
+    );
   });
 
   it.each([
@@ -140,7 +140,7 @@ describe("RssFeed", () => {
     await fixture.whenStable();
     await openArticle(0);
 
-    expect(element.querySelector(".article-content")?.textContent?.trim()).toEqual("");
+    expect(element.querySelector(".article-content")?.textContent.trim()).toBe("");
   });
 
   it("Should not display an invalid date for an article without publication date", async () => {
@@ -157,15 +157,15 @@ describe("RssFeed", () => {
     const publicationText = element.querySelector(".article-pubdate")?.textContent ?? "";
     expect(publicationText).not.toContain("Invalid Date");
     expect(publicationText).not.toContain("Publié le");
-    expect(publicationText.trim()).toEqual("par Jean");
+    expect(publicationText.trim()).toBe("par Jean");
   });
 
   it("Should display an empty title for an article without date and title", async () => {
-    expect(await displayTitle({ ...articles[0], pubDate: "", title: undefined })).toEqual("");
+    expect(await displayTitle({ ...articles[0], pubDate: "", title: undefined })).toBe("");
   });
 
   it("Should display only the date of an article without title", async () => {
-    expect(await displayTitle({ ...articles[0], title: undefined })).toEqual("14/03 10:00:00");
+    expect(await displayTitle({ ...articles[0], title: undefined })).toBe("14/03 10:00:00");
   });
 
   it("Should keep Angular's sanitization of the article links", async () => {
@@ -175,7 +175,7 @@ describe("RssFeed", () => {
     await fixture.whenStable();
     await openArticle(0);
 
-    expect(element.querySelector(".rss-feed-content a")?.getAttribute("href")).toEqual(
+    expect(element.querySelector(".rss-feed-content a")?.getAttribute("href")).toBe(
       "unsafe:javascript:alert(1)"
     );
   });

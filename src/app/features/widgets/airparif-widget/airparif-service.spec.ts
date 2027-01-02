@@ -4,14 +4,14 @@ import { TestBed } from "@angular/core/testing";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { AirparifCouleur, AirparifForecast, AirparifIndice } from "./airparif";
 import { AirparifService } from "./airparif-service";
 
 describe("AirparifService", () => {
   const forecastsUrl = (commune: string): string =>
-    `${environment.backend_url}/air-parif/forecasts?commune=${commune}`;
-  const colorsUrl = `${environment.backend_url}/air-parif/colors`;
+    `${environment.backendUrl}/air-parif/forecasts?commune=${commune}`;
+  const colorsUrl = `${environment.backendUrl}/air-parif/colors`;
   const forecast = { date: "2024-01-01", indice: AirparifIndice.BON } as AirparifForecast;
   const colors: AirparifCouleur[] = [{ name: AirparifIndice.BON, color: "#50f0e6" }];
 

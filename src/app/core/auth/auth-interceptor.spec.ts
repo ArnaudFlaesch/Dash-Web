@@ -33,12 +33,12 @@ describe("authInterceptor", () => {
 
   it("Should add the bearer token to backend requests", () => {
     localStorage.setItem("user", JSON.stringify({ accessToken: "token" }));
-    expect(sendRequest(`${environment.backend_url}/tabs`)).toEqual("Bearer token");
+    expect(sendRequest(`${environment.backendUrl}/tabs`)).toBe("Bearer token");
   });
 
   it("Should not add the token to authentication requests", () => {
     localStorage.setItem("user", JSON.stringify({ accessToken: "token" }));
-    expect(sendRequest(`${environment.backend_url}/auth/login`)).toBeNull();
+    expect(sendRequest(`${environment.backendUrl}/auth/login`)).toBeNull();
   });
 
   it("Should not add the token to other hosts", () => {
@@ -48,15 +48,15 @@ describe("authInterceptor", () => {
 
   it("Should not add the token to a host whose name starts with the backend url", () => {
     localStorage.setItem("user", JSON.stringify({ accessToken: "token" }));
-    expect(sendRequest(`${environment.backend_url}.evil.com/api`)).toBeNull();
+    expect(sendRequest(`${environment.backendUrl}.evil.com/api`)).toBeNull();
   });
 
   it("Should not add a header when the user is not logged in", () => {
-    expect(sendRequest(`${environment.backend_url}/tabs`)).toBeNull();
+    expect(sendRequest(`${environment.backendUrl}/tabs`)).toBeNull();
   });
 
   it("Should send the request without a header when the stored user is corrupted", () => {
     localStorage.setItem("user", "{not json");
-    expect(sendRequest(`${environment.backend_url}/tabs`)).toBeNull();
+    expect(sendRequest(`${environment.backendUrl}/tabs`)).toBeNull();
   });
 });

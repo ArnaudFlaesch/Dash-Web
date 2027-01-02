@@ -1,7 +1,6 @@
-import { HttpErrorResponse } from "@angular/common/http";
 import { computed, inject, Service, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
-import { catchError, forkJoin, of } from "rxjs";
+import { forkJoin } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { isResourceLoaded } from "@shared/resources/resource-status";
 import { ForecastApiResponse, WeatherApiResponse } from "./weather";
@@ -29,10 +28,7 @@ export class WeatherService {
         this.weatherApi.fetchWeatherData(city),
         this.weatherApi.fetchForecastData(city)
       ]).pipe(
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingWeatherData);
-          return of(undefined);
-        })
+        this.errorHandlerService.catchError(this.ERROR_MESSAGES.gettingWeatherData, undefined)
       ),
     defaultValue: undefined as [WeatherApiResponse, ForecastApiResponse] | undefined
   });

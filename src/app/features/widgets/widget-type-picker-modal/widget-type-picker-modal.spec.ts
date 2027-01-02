@@ -28,7 +28,7 @@ describe("WidgetTypePickerModal", () => {
     const fixture = TestBed.createComponent(WidgetTypePickerModal);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector("h1")?.textContent).toEqual("Ajouter un widget");
+    expect(element.querySelector("h1")?.textContent).toBe("Ajouter un widget");
     expect(element.querySelectorAll(".widget-type-tile")).toHaveLength(WIDGET_TYPE_OPTIONS.length);
   });
 
@@ -49,10 +49,10 @@ describe("WidgetTypePickerModal", () => {
       )
     );
     expect(tiles.map((tile) => tile.id)).toEqual(WIDGET_TYPE_OPTIONS.map((option) => option.id));
-    expect(tiles.map((tile) => tile.querySelector("mat-icon")?.textContent?.trim())).toEqual(
+    expect(tiles.map((tile) => tile.querySelector("mat-icon")?.textContent.trim())).toEqual(
       WIDGET_TYPE_OPTIONS.map((option) => option.icon)
     );
-    expect(tiles.map((tile) => tile.querySelector("span")?.textContent?.trim())).toEqual(
+    expect(tiles.map((tile) => tile.querySelector("span")?.textContent.trim())).toEqual(
       WIDGET_TYPE_OPTIONS.map((option) => option.label)
     );
   });
@@ -70,7 +70,7 @@ describe("WidgetTypePickerModal", () => {
     const closeButton = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
       "mat-dialog-actions button"
     );
-    expect(closeButton?.textContent?.trim()).toEqual("Fermer");
+    expect(closeButton?.textContent.trim()).toBe("Fermer");
     closeButton?.click();
     expect(closeSpy).toHaveBeenCalledWith("");
   });

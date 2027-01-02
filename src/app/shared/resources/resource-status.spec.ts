@@ -9,6 +9,8 @@ describe("Resource utils", () => {
 
   it("Should not be loaded while idle, loading, reloading or in error", () => {
     const notLoadedStatuses: ResourceStatus[] = ["idle", "loading", "reloading", "error"];
-    notLoadedStatuses.forEach((status) => expect(isResourceLoaded(status)).toBe(false));
+    notLoadedStatuses.forEach((status) => {
+      expect(isResourceLoaded(status)).toBe(false);
+    });
   });
 });

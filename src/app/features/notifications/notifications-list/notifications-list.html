@@ -4,12 +4,13 @@
   [matTooltip]="labels.notifications"
   id="display-notifications-button"
   mat-icon-button
+  type="button"
 >
   <mat-icon
     [matBadgeHidden]="!unreadNotificationsForBadge()"
     [matBadge]="unreadNotificationsForBadge()"
     [title]="labels.notifications"
-    matBadgeColor="warn"
+    aria-hidden="false"
     matBadgeSize="small"
   >
     notifications
@@ -19,11 +20,12 @@
 <mat-menu #notificationsMenu="matMenu" class="notifications-menu">
   @if (unreadNotificationsForBadge()) {
     <button
-      (click)="markAllNotificationsAsReadEvent.emit()"
+      (click)="markAllNotificationsAsRead($event)"
       [attr.aria-label]="labels.markAllAsRead"
       [matTooltip]="labels.markAllAsRead"
       id="mark-all-notifications-as-read-button"
       mat-icon-button
+      type="button"
     >
       <mat-icon>check</mat-icon>
     </button>
@@ -43,10 +45,12 @@
       <mat-icon class="notification-type-icon">{{ notification.notificationTypeToDisplay }}</mat-icon>
       @if (!notification.isRead) {
         <button
-          (click)="markNotificationAsReadEvent.emit(notification.id)"
+          (click)="markNotificationAsRead(notification.id, $event)"
           [attr.aria-label]="labels.markAsRead"
+          [matTooltip]="labels.markAsRead"
           class="mark-notification-as-read-button"
           mat-icon-button
+          type="button"
         >
           <mat-icon>check</mat-icon>
         </button>

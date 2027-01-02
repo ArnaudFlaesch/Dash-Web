@@ -44,7 +44,9 @@ export class SidebarControl extends Control {
   }
 
   public close(): this {
-    this.tabItems.forEach((tab) => tab.classList.remove("active"));
+    this.tabItems.forEach((tab) => {
+      tab.classList.remove("active");
+    });
     this.sidebarElement.classList.add("collapsed");
     return this;
   }

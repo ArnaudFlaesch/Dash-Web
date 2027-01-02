@@ -37,7 +37,9 @@ export class CalendarWidget {
   });
   public readonly configForm = form(this.config, (path) => {
     minLength(path.calendarUrls, 1);
-    applyEach(path.calendarUrls, (calendarUrl) => requiredText(calendarUrl));
+    applyEach(path.calendarUrls, (calendarUrl) => {
+      requiredText(calendarUrl);
+    });
   });
   public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));
 

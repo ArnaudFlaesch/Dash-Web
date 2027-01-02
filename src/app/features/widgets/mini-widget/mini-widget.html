@@ -10,6 +10,7 @@
           [matTooltip]="labels.cancel"
           class="cancel-button"
           mat-icon-button
+          type="button"
         >
           <mat-icon>undo</mat-icon>
         </button>
@@ -23,6 +24,7 @@
         class="validate-button"
         color="primary"
         mat-icon-button
+        type="button"
       >
         <mat-icon>check</mat-icon>
       </button>
@@ -33,6 +35,7 @@
         class="delete-button"
         color="alert"
         mat-icon-button
+        type="button"
       >
         <mat-icon>delete</mat-icon>
       </button>
@@ -43,8 +46,8 @@
     <div class="delete-mini-widget">
       <h4>{{ labels.confirmDeletion }}</h4>
       <div class="delete-mini-widget-actions row gap-sm">
-        <button (click)="toReadMode()" class="cancel-button" mat-button>{{ labels.cancel }}</button>
-        <button (click)="deleteWidget()" class="validate-deletion-button" color="warn" mat-raised-button>
+        <button (click)="toReadMode()" class="cancel-button" mat-button type="button">{{ labels.cancel }}</button>
+        <button (click)="deleteWidget()" class="validate-deletion-button" color="warn" mat-raised-button type="button">
           {{ labels.delete }}
         </button>
       </div>

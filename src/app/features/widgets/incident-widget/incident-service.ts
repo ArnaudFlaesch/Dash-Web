@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { computed, inject, Service, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
-import { catchError, map, of } from "rxjs";
+import { map } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { isResourceLoaded } from "@shared/resources/resource-status";
 import { WIDGET_ID } from "@widgets/widget-tokens";
@@ -29,12 +29,11 @@ export class IncidentService {
   private readonly incidentConfigResource = rxResource({
     params: () => this.refreshRequest(),
     stream: () =>
-      this.incidentApi.getIncidentConfigForWidget(this.widgetId).pipe(
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingIncidentConfig);
-          return of(undefined);
-        })
-      ),
+      this.incidentApi
+        .getIncidentConfigForWidget(this.widgetId)
+        .pipe(
+          this.errorHandlerService.catchError(this.ERROR_MESSAGES.gettingIncidentConfig, undefined)
+        ),
     defaultValue: undefined as Incident | undefined
   });
   public readonly lastIncidentDate = computed(
@@ -47,15 +46,12 @@ export class IncidentService {
     stream: ({ params: incidentConfig }) =>
       this.incidentApi.getIncidentStreaks(incidentConfig.id).pipe(
         map((incidentStreaks) =>
-          incidentStreaks.toSorted(
-            (streakA, streakB) =>
-              Date.parse(streakB.streakEndDate) - Date.parse(streakA.streakEndDate)
+          incidentStreaks.toSorted((streakA, streakB) =>
+            // ISO dates sort alphabetically
+            streakB.streakEndDate.localeCompare(streakA.streakEndDate)
           )
         ),
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingIncidentStreaks);
-          return of([]);
-        })
+        this.errorHandlerService.catchError(this.ERROR_MESSAGES.gettingIncidentStreaks, [])
       ),
     defaultValue: [] as IncidentStreak[]
   });
@@ -68,18 +64,24 @@ export class IncidentService {
   public startNewStreak(): void {
     this.incidentApi.startFirstStreak(this.widgetId).subscribe({
       // Also loads the streaks of an incident created by this first streak
-      next: (updatedIncidentConfig) => this.incidentConfigResource.set(updatedIncidentConfig),
-      error: (error: HttpErrorResponse) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.startingNewStreak)
+      next: (updatedIncidentConfig) => {
+        this.incidentConfigResource.set(updatedIncidentConfig);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.startingNewStreak);
+      }
     });
   }
 
   public endCurrentStreak(): void {
     this.incidentApi.endStreak(this.widgetId).subscribe({
       // The streaks are reloaded with the new configuration: the ended streak is now a past one
-      next: (updatedIncidentConfig) => this.incidentConfigResource.set(updatedIncidentConfig),
-      error: (error: HttpErrorResponse) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.endingNewStreak)
+      next: (updatedIncidentConfig) => {
+        this.incidentConfigResource.set(updatedIncidentConfig);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.endingNewStreak);
+      }
     });
   }
 }

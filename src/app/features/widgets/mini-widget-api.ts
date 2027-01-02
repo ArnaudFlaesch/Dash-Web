@@ -8,7 +8,7 @@ import { MiniWidgetType } from "./mini-widget-type";
 @Service()
 export class MiniWidgetApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/mini-widgets`;
+  private readonly baseUrl = `${environment.backendUrl}/mini-widgets`;
 
   public getMiniWidgets(): Observable<MiniWidgetConfig[]> {
     return this.http.get<MiniWidgetConfig[]>(this.baseUrl);
@@ -22,7 +22,7 @@ export class MiniWidgetApi {
     return this.http.patch<MiniWidgetConfig>(`${this.baseUrl}/${id}`, { data });
   }
 
-  public deleteMiniWidget(widgetId: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${widgetId}`);
+  public deleteMiniWidget(widgetId: number): Observable<null> {
+    return this.http.delete<null>(`${this.baseUrl}/${widgetId}`);
   }
 }

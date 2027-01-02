@@ -47,7 +47,7 @@
           <mat-icon>open_with</mat-icon>
           <span>{{ labels.editModeHint }}</span>
         </output>
-        <button (click)="toggleEditMode()" mat-button>{{ labels.finish }}</button>
+        <button (click)="toggleEditMode()" mat-button type="button">{{ labels.finish }}</button>
       </div>
     }
 
@@ -57,7 +57,7 @@
           <mat-icon class="dashboard-message-icon accent-text" id="no-tab-icon">tab</mat-icon>
           <h2>{{ labels.noTab }}</h2>
           <p class="muted-text">{{ labels.noTabHint }}</p>
-          <button (click)="addNewTab()" mat-flat-button>
+          <button (click)="addNewTab()" mat-flat-button type="button">
             <mat-icon>add</mat-icon>
             {{ labels.createTab }}
           </button>
@@ -67,7 +67,7 @@
           <mat-icon class="dashboard-message-icon accent-text" id="empty-tab-icon">dashboard_customize</mat-icon>
           <h2>{{ labels.emptyTab }}</h2>
           <p class="muted-text">{{ labels.emptyTabHint }}</p>
-          <button (click)="openCreateWidgetModal()" mat-flat-button>
+          <button (click)="openCreateWidgetModal()" mat-flat-button type="button">
             <mat-icon>add</mat-icon>
             {{ labels.addWidget }}
           </button>

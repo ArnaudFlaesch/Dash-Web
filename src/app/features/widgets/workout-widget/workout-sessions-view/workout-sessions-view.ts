@@ -49,7 +49,9 @@ export class WorkoutSessionsView {
   /** Name of the workout type to add. */
   public readonly workoutTypeAdditionRequested = output<string>();
   public readonly selectedMonthForm = form(this.selectedMonth);
-  public readonly workoutNameForm = form(this.workoutName, (path) => requiredText(path));
+  public readonly workoutNameForm = form(this.workoutName, (path) => {
+    requiredText(path);
+  });
   public readonly dateFormat = "DD/MM/YYYY";
   protected readonly labels = {
     sessions: "Sessions",
@@ -67,7 +69,9 @@ export class WorkoutSessionsView {
     add: "Ajouter"
   };
   private readonly workoutDateInput = signal<string>("");
-  public readonly workoutDateForm = form(this.workoutDateInput, (path) => required(path));
+  public readonly workoutDateForm = form(this.workoutDateInput, (path) => {
+    required(path);
+  });
 
   public setMonthAndYear(normalizedMonthAndYear: Date, datepicker: MatDatepicker<Date>): void {
     this.selectedMonth.set(startOfMonth(normalizedMonthAndYear));

@@ -10,7 +10,7 @@ describe("MiniWidgetApi", () => {
   let miniWidgetApi: MiniWidgetApi;
   let httpTestingController: HttpTestingController;
 
-  const miniWidgetUrl = `${environment.backend_url}/mini-widgets`;
+  const miniWidgetUrl = `${environment.backendUrl}/mini-widgets`;
   const miniWidget: MiniWidgetConfig = {
     id: 1,
     type: MiniWidgetType.WEATHER,
@@ -33,7 +33,7 @@ describe("MiniWidgetApi", () => {
     let miniWidgets: MiniWidgetConfig[] = [];
     miniWidgetApi.getMiniWidgets().subscribe((response) => (miniWidgets = response));
     const request = httpTestingController.expectOne(miniWidgetUrl);
-    expect(request.request.method).toEqual("GET");
+    expect(request.request.method).toBe("GET");
     request.flush([miniWidget]);
     expect(miniWidgets).toEqual([miniWidget]);
   });
@@ -41,7 +41,7 @@ describe("MiniWidgetApi", () => {
   it("Should add a mini widget", () => {
     miniWidgetApi.addMiniWidget(MiniWidgetType.WEATHER).subscribe();
     const request = httpTestingController.expectOne(miniWidgetUrl);
-    expect(request.request.method).toEqual("POST");
+    expect(request.request.method).toBe("POST");
     expect(request.request.body).toEqual({ type: MiniWidgetType.WEATHER });
     request.flush(miniWidget);
   });
@@ -49,7 +49,7 @@ describe("MiniWidgetApi", () => {
   it("Should update the data of a mini widget", () => {
     miniWidgetApi.updateWidgetData(1, { city: "Lyon" }).subscribe();
     const request = httpTestingController.expectOne(`${miniWidgetUrl}/1`);
-    expect(request.request.method).toEqual("PATCH");
+    expect(request.request.method).toBe("PATCH");
     expect(request.request.body).toEqual({ data: { city: "Lyon" } });
     request.flush(miniWidget);
   });
@@ -57,7 +57,7 @@ describe("MiniWidgetApi", () => {
   it("Should delete a mini widget", () => {
     miniWidgetApi.deleteMiniWidget(1).subscribe();
     const request = httpTestingController.expectOne(`${miniWidgetUrl}/1`);
-    expect(request.request.method).toEqual("DELETE");
+    expect(request.request.method).toBe("DELETE");
     request.flush(null);
   });
 });

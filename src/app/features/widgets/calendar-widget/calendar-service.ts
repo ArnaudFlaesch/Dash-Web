@@ -1,9 +1,8 @@
-import { HttpErrorResponse } from "@angular/common/http";
 import { inject, Service, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { CalendarEvent } from "angular-calendar";
 import { endOfDay } from "date-fns";
-import { catchError, defaultIfEmpty, forkJoin, map, of } from "rxjs";
+import { defaultIfEmpty, forkJoin, map } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { CalendarApi } from "./calendar-api";
 import { CalendarData } from "./calendar-data";
@@ -33,10 +32,7 @@ export class CalendarService {
         calendarUrls.map((calendarUrl) =>
           this.calendarApi.getCalendarEvents(calendarUrl).pipe(
             map((calendarData) => this.parseEvents(calendarData)),
-            catchError((error: HttpErrorResponse) => {
-              this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.parsingEvents);
-              return of([]);
-            })
+            this.errorHandlerService.catchError(this.ERROR_MESSAGES.parsingEvents, [])
           )
         )
       ).pipe(

@@ -21,9 +21,9 @@ describe("EventDetailModal", () => {
   }
 
   function getContentLines(): string[] {
-    return [...fixture.nativeElement.querySelectorAll("mat-dialog-content div")].map(
-      (line: HTMLElement) => line.textContent?.trim() ?? ""
-    );
+    return [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll("mat-dialog-content div")
+    ].map((line) => line.textContent.trim());
   }
 
   it("Should display the data in the modal", async () => {
@@ -31,12 +31,12 @@ describe("EventDetailModal", () => {
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(element.querySelector("h1")?.textContent?.trim()).toEqual(calendarEvent.title);
+    expect(element.querySelector("h1")?.textContent.trim()).toEqual(calendarEvent.title);
     expect(getContentLines()).toEqual([
       `Début ${calendarEvent.start.toLocaleString("fr")}`,
       `Fin ${calendarEvent.end?.toLocaleString("fr")}`
     ]);
-    expect(element.querySelector("mat-dialog-actions button")?.textContent?.trim()).toEqual("Ok");
+    expect(element.querySelector("mat-dialog-actions button")?.textContent.trim()).toBe("Ok");
   });
 
   it("Should not display the end of an event without end date", async () => {

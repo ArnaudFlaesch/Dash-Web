@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { computed, inject, linkedSignal, Service } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { catchError, interval, of } from "rxjs";
+import { interval } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { Tab } from "@features/tab/tab";
 import { TabApi } from "@features/tab/tab-api";
@@ -39,12 +39,9 @@ export class HomeService {
 
   private readonly tabsResource = rxResource({
     stream: () =>
-      this.tabApi.getTabs().pipe(
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.initDashboard);
-          return of([]);
-        })
-      ),
+      this.tabApi
+        .getTabs()
+        .pipe(this.errorHandlerService.catchError(this.ERROR_MESSAGES.initDashboard, [])),
     defaultValue: [] as Tab[]
   });
   public readonly isDashboardLoaded = computed(() => !this.tabsResource.isLoading());
@@ -65,12 +62,9 @@ export class HomeService {
   private readonly widgetsResource = rxResource({
     params: () => (this.activeTabState() === -1 ? undefined : { tabId: this.activeTabState() }),
     stream: ({ params: { tabId } }) =>
-      this.widgetApi.getWidgets(tabId).pipe(
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.getWidgets);
-          return of([]);
-        })
-      ),
+      this.widgetApi
+        .getWidgets(tabId)
+        .pipe(this.errorHandlerService.catchError(this.ERROR_MESSAGES.getWidgets, [])),
     defaultValue: [] as WidgetConfig[]
   });
   public readonly areWidgetsLoaded = computed(() => !this.widgetsResource.isLoading());
@@ -78,13 +72,15 @@ export class HomeService {
   public readonly activeWidgets = this.widgetsState.asReadonly();
 
   public constructor() {
-    this.widgetService.widgetDeleted
-      .pipe(takeUntilDestroyed())
-      .subscribe((widgetId) => this.deleteWidget(widgetId));
+    this.widgetService.widgetDeleted.pipe(takeUntilDestroyed()).subscribe((widgetId) => {
+      this.deleteWidget(widgetId);
+    });
 
     interval(this.REFRESH_INTERVAL)
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.refreshAllWidgets());
+      .subscribe(() => {
+        this.refreshAllWidgets();
+      });
   }
 
   /** Tab selected once the tabs are loaded, if it exists. */
@@ -109,7 +105,9 @@ export class HomeService {
         this.tabsState.update((tabs) => [...tabs, insertedTab]);
         this.activeTabState.set(insertedTab.id);
       },
-      (error) => this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.addTab)
+      (error) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.addTab);
+      }
     );
   }
 
@@ -117,20 +115,25 @@ export class HomeService {
     this.tabApi.updateTab(id, label, tabOrder).subscribe({
       // Keeps the renamed tab, else its previous name would be sent back when the tabs are reordered.
       // Receiving a new tab also closes the edition of its label, which stays open on error.
-      next: (updatedTab) =>
+      next: (updatedTab) => {
         this.tabsState.update((tabs) =>
           tabs.map((tab) => (tab.id === updatedTab.id ? updatedTab : tab))
-        ),
-      error: (error: HttpErrorResponse) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.updateTab)
+        );
+      },
+      error: (error: HttpErrorResponse) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.updateTab);
+      }
     });
   }
 
   public updateTabsOrder(updatedTabs: Tab[]): void {
     this.tabApi.updateTabs(updatedTabs).subscribe({
-      next: (tabs) => this.tabsState.set(tabs),
-      error: (error: HttpErrorResponse) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.updateTabs)
+      next: (tabs) => {
+        this.tabsState.set(tabs);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.updateTabs);
+      }
     });
   }
 
@@ -138,24 +141,32 @@ export class HomeService {
   public deleteTab(tabId: number): Promise<boolean> {
     return settleRequest(
       this.tabApi.deleteTab(tabId),
-      () => this.removeTab(tabId),
-      (error) => this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.deleteTab)
+      () => {
+        this.removeTab(tabId);
+      },
+      (error) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.deleteTab);
+      }
     );
   }
 
   /** Adds a widget to the active tab. */
   public addWidget(type: WidgetType): void {
     this.widgetApi.addWidget(type, this.activeTabState()).subscribe({
-      next: (widget) => this.widgetsState.update((widgets) => [...widgets, widget]),
-      error: (error: HttpErrorResponse) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.addWidget)
+      next: (widget) => {
+        this.widgetsState.update((widgets) => [...widgets, widget]);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.addWidget);
+      }
     });
   }
 
   public updateWidgetsOrder(updatedWidgets: WidgetConfig[]): void {
     this.widgetApi.updateWidgetsOrder(updatedWidgets).subscribe({
-      error: (error: HttpErrorResponse) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.updateWidgetsOrder)
+      error: (error: HttpErrorResponse) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.updateWidgetsOrder);
+      }
     });
   }
 
@@ -165,10 +176,12 @@ export class HomeService {
 
   private deleteWidget(id: number): void {
     this.widgetApi.deleteWidget(id).subscribe({
-      error: (error: HttpErrorResponse) =>
-        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.deleteWidget),
-      complete: () =>
-        this.widgetsState.update((widgets) => widgets.filter((widget) => widget.id !== id))
+      error: (error: HttpErrorResponse) => {
+        this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.deleteWidget);
+      },
+      complete: () => {
+        this.widgetsState.update((widgets) => widgets.filter((widget) => widget.id !== id));
+      }
     });
   }
 

@@ -8,7 +8,7 @@ import { AppNotification } from "./app-notification";
 @Service()
 export class NotificationApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/notifications`;
+  private readonly baseUrl = `${environment.backendUrl}/notifications`;
 
   public getNotifications(): Observable<Page<AppNotification>> {
     return this.http.get<Page<AppNotification>>(this.baseUrl);

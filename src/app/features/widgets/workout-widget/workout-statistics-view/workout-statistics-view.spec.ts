@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { vi } from "vitest";
+import { getElement } from "@testing/dom";
 import { WorkoutStatisticsPeriod } from "@widgets/workout-widget/workout";
 import { WorkoutStatisticsView } from "./workout-statistics-view";
 
@@ -21,13 +22,13 @@ describe("WorkoutStatisticsView", () => {
   }
 
   function getBackButton(): HTMLButtonElement {
-    return element.querySelector<HTMLButtonElement>(".workout-view button[mat-icon-button]")!;
+    return getElement(element, ".workout-view button[mat-icon-button]", HTMLButtonElement);
   }
 
   it("should display the periods, the selected one and the chart", () => {
     expect(element.querySelector("dash-workout-statistics")).not.toBeNull();
     expect(element.querySelector(".workout-view h3")?.textContent).toContain("Statistiques");
-    expect(getPeriods().map((period) => period.textContent?.trim())).toEqual([
+    expect(getPeriods().map((period) => period.textContent.trim())).toEqual([
       "3 derniers mois",
       "6 derniers mois",
       "Cette année",
@@ -39,7 +40,7 @@ describe("WorkoutStatisticsView", () => {
       false,
       false
     ]);
-    expect(getBackButton().getAttribute("aria-label")).toEqual("Retour aux sessions");
+    expect(getBackButton().getAttribute("aria-label")).toBe("Retour aux sessions");
   });
 
   it("should highlight the selected period", async () => {
@@ -60,7 +61,9 @@ describe("WorkoutStatisticsView", () => {
     const periodSpy = vi.fn();
     fixture.componentInstance.periodSelected.subscribe(periodSpy);
 
-    getPeriods().forEach((period) => period.click());
+    getPeriods().forEach((period) => {
+      period.click();
+    });
 
     expect(periodSpy.mock.calls).toEqual([
       [WorkoutStatisticsPeriod.LAST_THREE_MONTHS],

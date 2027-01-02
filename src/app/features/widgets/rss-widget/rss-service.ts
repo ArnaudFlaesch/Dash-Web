@@ -1,14 +1,17 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { computed, inject, Service, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
-import { catchError, map, of } from "rxjs";
+import { map } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { isResourceLoaded } from "@shared/resources/resource-status";
 import { WidgetApi } from "@widgets/widget-api";
 import { WidgetConfig } from "@widgets/widget-config";
 import { injectWidgetData, WIDGET_ID } from "@widgets/widget-tokens";
-import { RssHeader } from "./article";
+import { Article, RssHeader } from "./article";
 import { RssApi } from "./rss-api";
+
+/** Channel as received from the backend: a feed without any article has no item. */
+type ReceivedRssHeader = Omit<RssHeader, "item"> & { item?: Article[] };
 
 /** Channel of an RSS feed and its read articles, provided by the RssWidget. */
 @Service({ autoProvided: false })
@@ -37,12 +40,9 @@ export class RssService {
     params: () => this.refreshedFeed(),
     stream: ({ params: { url } }) =>
       this.rssApi.fetchDataFromRssFeed(url).pipe(
-        map((apiResult) => (apiResult as { channel?: RssHeader } | null)?.channel),
+        map((apiResult) => (apiResult as { channel?: ReceivedRssHeader } | null)?.channel),
         map((channel) => this.toFeed(channel)),
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingRssFeed);
-          return of(undefined);
-        })
+        this.errorHandlerService.catchError(this.ERROR_MESSAGES.gettingRssFeed, undefined)
       ),
     defaultValue: undefined
   });
@@ -75,10 +75,13 @@ export class RssService {
     const previousReadArticles = this.readArticlesState();
     this.readArticlesState.set(readArticlesGuids);
     this.widgetApi.updateWidgetData(this.widgetId, { url, readArticlesGuids }).subscribe({
-      next: (response: WidgetConfig) =>
+      next: (response: WidgetConfig) => {
         this.readArticlesState.set(
-          this.toReadArticlesGuids((response.data?.["readArticlesGuids"] as unknown[]) ?? [])
-        ),
+          this.toReadArticlesGuids(
+            (response.data?.["readArticlesGuids"] as unknown[] | undefined) ?? []
+          )
+        );
+      },
       error: (error: HttpErrorResponse) => {
         this.readArticlesState.set(previousReadArticles);
         this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.markingFeedAsRead);
@@ -87,7 +90,7 @@ export class RssService {
   }
 
   /** Feed with its articles, even without any article, and their guid as a string. */
-  private toFeed(channel: RssHeader | undefined): RssHeader | undefined {
+  private toFeed(channel: ReceivedRssHeader | undefined): RssHeader | undefined {
     if (!channel) {
       return undefined;
     }

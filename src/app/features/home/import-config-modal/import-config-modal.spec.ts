@@ -6,6 +6,7 @@ import { By } from "@angular/platform-browser";
 import { vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
+import { getElement } from "@testing/dom";
 import { ImportConfigModal } from "./import-config-modal";
 
 describe("ImportConfigModal", () => {
@@ -14,7 +15,7 @@ describe("ImportConfigModal", () => {
   let httpTestingController: HttpTestingController;
   let closeSpy: ReturnType<typeof vi.fn>;
 
-  const importUrl = `${environment.backend_url}/dash-config`;
+  const importUrl = `${environment.backendUrl}/dash-config`;
 
   beforeEach(async () => {
     closeSpy = vi.fn();
@@ -36,13 +37,9 @@ describe("ImportConfigModal", () => {
     httpTestingController.verify();
   });
 
-  function getElement<T extends HTMLElement>(selector: string): T {
-    return (fixture.nativeElement as HTMLElement).querySelector<T>(selector)!;
-  }
-
   /** Selects the files in the file input, as the browser does. */
   async function selectFiles(files: File[]): Promise<void> {
-    const input = getElement<HTMLInputElement>("#file");
+    const input = getElement(fixture, "#file", HTMLInputElement);
     Object.defineProperty(input, "files", { value: files, configurable: true });
     input.dispatchEvent(new Event("change"));
     await fixture.whenStable();
@@ -53,20 +50,24 @@ describe("ImportConfigModal", () => {
   });
 
   it("Should display the modal with the upload button disabled", () => {
-    expect(getElement("h1").textContent?.trim()).toEqual("Importer la configuration");
-    expect(getElement("#file").getAttribute("aria-label")).toEqual(
+    expect(getElement(fixture, "h1", HTMLElement).textContent.trim()).toBe(
+      "Importer la configuration"
+    );
+    expect(getElement(fixture, "#file", HTMLElement).getAttribute("aria-label")).toBe(
       "Sélectionner un fichier de configuration"
     );
-    expect(getElement("#close-import-config-modal").textContent?.trim()).toEqual("Annuler");
-    const uploadButton = getElement<HTMLButtonElement>("#upload-file-button");
-    expect(uploadButton.textContent?.trim()).toEqual("Importer");
+    expect(getElement(fixture, "#close-import-config-modal", HTMLElement).textContent.trim()).toBe(
+      "Annuler"
+    );
+    const uploadButton = getElement(fixture, "#upload-file-button", HTMLButtonElement);
+    expect(uploadButton.textContent.trim()).toBe("Importer");
     expect(uploadButton.disabled).toBe(true);
   });
 
   it("Should upload the selected file then close the modal", async () => {
     const file = new File(["{}"], "dashboardConfig.json");
     await selectFiles([file]);
-    const uploadButton = getElement<HTMLButtonElement>("#upload-file-button");
+    const uploadButton = getElement(fixture, "#upload-file-button", HTMLButtonElement);
     expect(uploadButton.disabled).toBe(false);
 
     uploadButton.click();
@@ -77,13 +78,15 @@ describe("ImportConfigModal", () => {
     const request = httpTestingController.expectOne(importUrl);
     expect((request.request.body as FormData).get("file")).toEqual(file);
     request.flush(null, { status: 204, statusText: "No Content" });
-    await vi.waitFor(() => expect(closeSpy).toHaveBeenCalled());
+    await vi.waitFor(() => {
+      expect(closeSpy).toHaveBeenCalled();
+    });
   });
 
   it("Should disable the upload button when the file selection is cleared", async () => {
     await selectFiles([new File(["{}"], "dashboardConfig.json")]);
     await selectFiles([]);
-    expect(getElement<HTMLButtonElement>("#upload-file-button").disabled).toBe(true);
+    expect(getElement(fixture, "#upload-file-button", HTMLButtonElement).disabled).toBe(true);
   });
 
   it("Should not send a request when no file is selected", () => {
@@ -95,7 +98,7 @@ describe("ImportConfigModal", () => {
   it("Should display an error and keep the modal open when the import fails", async () => {
     const handleErrorSpy = vi.spyOn(TestBed.inject(ErrorHandlerService), "handleError");
     await selectFiles([new File(["{}"], "dashboardConfig.json")]);
-    getElement<HTMLButtonElement>("#upload-file-button").click();
+    getElement(fixture, "#upload-file-button", HTMLButtonElement).click();
     httpTestingController
       .expectOne(importUrl)
       .flush(null, { status: 500, statusText: "Server error" });
@@ -105,6 +108,6 @@ describe("ImportConfigModal", () => {
     );
     expect(closeSpy).not.toHaveBeenCalled();
     await fixture.whenStable();
-    expect(getElement<HTMLButtonElement>("#upload-file-button").disabled).toBe(false);
+    expect(getElement(fixture, "#upload-file-button", HTMLButtonElement).disabled).toBe(false);
   });
 });

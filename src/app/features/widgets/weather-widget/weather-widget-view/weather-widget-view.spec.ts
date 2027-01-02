@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { vi } from "vitest";
+import { getElement } from "@testing/dom";
 import { Forecast } from "@widgets/weather-widget/weather";
 import { forecastData, weatherData } from "@widgets/weather-widget/weather-widget-fixtures";
 import { WeatherWidgetView } from "./weather-widget-view";
@@ -33,7 +34,7 @@ describe("WeatherWidgetView", () => {
   }
 
   function getWeekButton(): HTMLButtonElement {
-    return element.querySelector<HTMLButtonElement>("#toggle-week-forecast")!;
+    return getElement(element, "#toggle-week-forecast", HTMLButtonElement);
   }
 
   /** Whether each day button, then the week button, is highlighted as selected. */
@@ -61,26 +62,26 @@ describe("WeatherWidgetView", () => {
 
   it("Should display today's weather, one button per forecast day and the week button", () => {
     expect(element.querySelector("dash-weather-today .weather-today-container")).toBeTruthy();
-    expect(getDayButtons().map((button) => button.textContent?.trim())).toEqual([
+    expect(getDayButtons().map((button) => button.textContent.trim())).toEqual([
       "Dim. 06",
       "Lun. 07",
       "Mer. 09"
     ]);
-    expect(getWeekButton().textContent?.trim()).toEqual("Semaine");
-    expect(element.querySelector("mat-slide-toggle")?.textContent?.trim()).toEqual(
+    expect(getWeekButton().textContent.trim()).toBe("Semaine");
+    expect(element.querySelector("mat-slide-toggle")?.textContent.trim()).toBe(
       "Afficher les prévisions complètes"
     );
   });
 
   it("Should display the first forecasts of today", () => {
     expect(getSelectedButtons()).toEqual([true, false, false, false]);
-    expect(getDisplayedForecastsCount()).toEqual(5);
+    expect(getDisplayedForecastsCount()).toBe(5);
   });
 
   it("Should keep today's forecast when today is selected again", async () => {
     await click(getDayButtons()[0]);
     expect(getSelectedButtons()).toEqual([true, false, false, false]);
-    expect(getDisplayedForecastsCount()).toEqual(5);
+    expect(getDisplayedForecastsCount()).toBe(5);
   });
 
   it("Should display the forecast of a selected day from 7 o'clock", async () => {
@@ -96,14 +97,14 @@ describe("WeatherWidgetView", () => {
 
   it("Should display the full forecast of a selected day", async () => {
     await click(getDayButtons()[1]);
-    await click(element.querySelector<HTMLButtonElement>("mat-slide-toggle button")!);
+    await click(getElement(element, "mat-slide-toggle button", HTMLButtonElement));
 
-    expect(element.querySelector("mat-slide-toggle button")?.getAttribute("aria-checked")).toEqual(
+    expect(element.querySelector("mat-slide-toggle button")?.getAttribute("aria-checked")).toBe(
       "true"
     );
     // The early forecast and the one at 10:00
     expect(getDisplayedForecastDescriptions()).toEqual(["Ensoleillé", "Ensoleillé"]);
-    expect(getDisplayedForecastsCount()).toEqual(2);
+    expect(getDisplayedForecastsCount()).toBe(2);
   });
 
   it("Should display the afternoon forecast of each day of the week", async () => {
@@ -120,7 +121,7 @@ describe("WeatherWidgetView", () => {
 
     await click(getDayButtons()[0]);
     expect(getSelectedButtons()).toEqual([true, false, false, false]);
-    expect(getDisplayedForecastsCount()).toEqual(5);
+    expect(getDisplayedForecastsCount()).toBe(5);
   });
 
   it("Should display a single afternoon forecast per day of the week", async () => {
@@ -145,6 +146,6 @@ describe("WeatherWidgetView", () => {
     await fixture.whenStable();
     expect(getDayButtons()).toHaveLength(0);
     expect(getSelectedButtons()).toEqual([false]);
-    expect(getDisplayedForecastsCount()).toEqual(0);
+    expect(getDisplayedForecastsCount()).toBe(0);
   });
 });

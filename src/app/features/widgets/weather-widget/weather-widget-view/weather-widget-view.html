@@ -8,6 +8,7 @@
           [color]="isSelectedDay(date) ? 'primary' : ''"
           class="select-forecast"
           mat-raised-button
+          type="button"
         >
           {{ formatDate(date) | initialUppercase }}
         </button>
@@ -18,6 +19,7 @@
         [color]="isForecastModeWeek() ? 'primary' : ''"
         id="toggle-week-forecast"
         mat-raised-button
+        type="button"
       >
         {{ labels.week }}
       </button>

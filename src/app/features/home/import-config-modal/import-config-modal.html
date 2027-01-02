@@ -10,8 +10,14 @@
   />
 </mat-dialog-content>
 <mat-dialog-actions>
-  <button id="close-import-config-modal" mat-dialog-close mat-raised-button>{{ labels.cancel }}</button>
-  <button (click)="upload()" [disabled]="!fileToUpload() || isUploading()" id="upload-file-button" mat-raised-button>
+  <button id="close-import-config-modal" mat-dialog-close mat-raised-button type="button">{{ labels.cancel }}</button>
+  <button
+    (click)="upload()"
+    [disabled]="!fileToUpload() || isUploading()"
+    id="upload-file-button"
+    mat-raised-button
+    type="button"
+  >
     {{ labels.upload }}
   </button>
 </mat-dialog-actions>

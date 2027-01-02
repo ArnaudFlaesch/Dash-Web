@@ -1,7 +1,6 @@
-import { HttpErrorResponse } from "@angular/common/http";
 import { computed, inject, Service, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
-import { catchError, forkJoin, of } from "rxjs";
+import { forkJoin } from "rxjs";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { AirparifCouleur, AirparifForecast } from "./airparif";
 import { AirparifApi } from "./airparif-api";
@@ -27,10 +26,7 @@ export class AirparifService {
         this.airParifWidgetService.getCommunePrevision(communeInseeCode),
         this.airParifWidgetService.getColors()
       ]).pipe(
-        catchError((error: HttpErrorResponse) => {
-          this.errorHandlerService.handleError(error, this.ERROR_MESSAGES.gettingAirparifForecast);
-          return of<[AirparifForecast[], AirparifCouleur[]]>([[], []]);
-        })
+        this.errorHandlerService.catchError(this.ERROR_MESSAGES.gettingAirparifForecast, [[], []])
       ),
     defaultValue: [[], []] as [AirparifForecast[], AirparifCouleur[]]
   });

@@ -7,7 +7,7 @@ import { AirparifCouleur, AirparifForecast } from "./airparif";
 @Service()
 export class AirparifApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/air-parif`;
+  private readonly baseUrl = `${environment.backendUrl}/air-parif`;
 
   public getCommunePrevision(communeInseeCode: string): Observable<AirparifForecast[]> {
     return this.http.get<AirparifForecast[]>(`${this.baseUrl}/forecasts`, {

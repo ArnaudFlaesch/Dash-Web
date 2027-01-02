@@ -18,7 +18,9 @@ export class TabLabel {
   // The edition is closed once the renamed tab is received, so it stays open when the renaming fails
   public readonly editMode = linkedSignal({ source: this.tab, computation: () => false });
   public readonly tabLabel = linkedSignal(() => this.tab().label);
-  public readonly tabLabelForm = form(this.tabLabel, (path) => requiredText(path));
+  public readonly tabLabelForm = form(this.tabLabel, (path) => {
+    requiredText(path);
+  });
   protected readonly labels = {
     tabName: "Nom de l'onglet",
     saveName: "Enregistrer le nom",

@@ -17,7 +17,8 @@ import { environment } from "@environments/environment";
 import { ImportConfigModal } from "@features/home/import-config-modal/import-config-modal";
 import { NotificationApi } from "@features/notifications/notification-api";
 import { Tab } from "@features/tab/tab";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { getElement, queryElement } from "@testing/dom";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { MiniWidgetApi } from "@widgets/mini-widget-api";
 import { MiniWidgetService } from "@widgets/mini-widget-service";
 import { WidgetConfig } from "@widgets/widget-config";
@@ -98,16 +99,12 @@ describe("Home", () => {
     TestBed.tick();
   }
 
-  function getElement<T extends HTMLElement>(selector: string): T {
-    return (fixture.nativeElement as HTMLElement).querySelector<T>(selector)!;
-  }
-
   function getTabs(): HTMLElement[] {
     return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll("dash-tab-label"));
   }
 
   function getTabLabels(): (string | undefined)[] {
-    return getTabs().map((tab) => tab.textContent?.trim());
+    return getTabs().map((tab) => tab.textContent.trim());
   }
 
   /** Label of the selected tab, the one whose widgets are displayed. */
@@ -120,7 +117,10 @@ describe("Home", () => {
   function getTabLabelElement(tab: Tab): DebugElement {
     const tabLabel = fixture.debugElement
       .queryAll(By.css("dash-tab-label"))
-      .find((debugElement) => debugElement.nativeElement.textContent.trim() === tab.label);
+      .find(
+        (debugElement) =>
+          (debugElement.nativeElement as HTMLElement).textContent.trim() === tab.label
+      );
     if (!tabLabel) {
       throw new Error(`No tab ${tab.label}`);
     }
@@ -143,7 +143,7 @@ describe("Home", () => {
 
   async function flushWidgets(tabId: number, widgetsOfTab: WidgetConfig[]): Promise<void> {
     httpTestingController
-      .expectOne({ method: "GET", url: `${environment.backend_url}/widgets?tabId=${tabId}` })
+      .expectOne({ method: "GET", url: `${environment.backendUrl}/widgets?tabId=${tabId}` })
       .flush(widgetsOfTab);
     await render();
   }
@@ -155,11 +155,11 @@ describe("Home", () => {
   ): Promise<void> {
     createComponent();
     httpTestingController
-      .expectOne({ method: "GET", url: `${environment.backend_url}/tabs` })
+      .expectOne({ method: "GET", url: `${environment.backendUrl}/tabs` })
       .flush(tabsToLoad);
     await render();
     if (tabsToLoad.length > 0) {
-      expect(getElement("#widgets-loading-spinner")).not.toBeNull();
+      expect(queryElement(fixture, "#widgets-loading-spinner")).not.toBeNull();
       await flushWidgets(tabsToLoad[0].id, widgetsOfTab);
     }
   }
@@ -168,7 +168,7 @@ describe("Home", () => {
   async function selectTab(tab: Tab, widgetsOfTab: WidgetConfig[] = []): Promise<void> {
     (getTabLabelElement(tab).nativeElement as HTMLElement).click();
     TestBed.tick();
-    expect(getElement("#widgets-loading-spinner")).not.toBeNull();
+    expect(queryElement(fixture, "#widgets-loading-spinner")).not.toBeNull();
     await flushWidgets(tab.id, widgetsOfTab);
   }
 
@@ -176,7 +176,7 @@ describe("Home", () => {
   async function deleteTab(tab: Tab): Promise<void> {
     getTabLabelElement(tab).triggerEventHandler("tabDeleted", tab.id);
     httpTestingController
-      .expectOne(`${environment.backend_url}/tabs/${tab.id}`)
+      .expectOne(`${environment.backendUrl}/tabs/${tab.id}`)
       .flush(null, { status: 200, statusText: "OK" });
     await render();
   }
@@ -191,7 +191,7 @@ describe("Home", () => {
 
   /** Opens the user menu, rendered in an overlay. */
   async function openUserMenu(): Promise<void> {
-    getElement<HTMLButtonElement>("#dash-menu").click();
+    getElement(fixture, "#dash-menu", HTMLButtonElement).click();
     await fixture.whenStable();
   }
 
@@ -203,29 +203,33 @@ describe("Home", () => {
   describe("Loading", () => {
     it("Should display a spinner while the tabs are loading", async () => {
       createComponent();
-      expect(getElement("#dashboard-loading-spinner")).not.toBeNull();
-      expect(getElement("#home-header-container")).toBeNull();
+      expect(queryElement(fixture, "#dashboard-loading-spinner")).not.toBeNull();
+      expect(queryElement(fixture, "#home-header-container")).toBeNull();
       httpTestingController
-        .expectOne({ method: "GET", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "GET", url: `${environment.backendUrl}/tabs` })
         .flush([]);
       await render();
-      expect(getElement("#dashboard-loading-spinner")).toBeNull();
-      expect(getElement("#brand-name").textContent?.trim()).toEqual("Dash");
+      expect(queryElement(fixture, "#dashboard-loading-spinner")).toBeNull();
+      expect(getElement(fixture, "#brand-name", HTMLElement).textContent.trim()).toBe("Dash");
     });
 
     it("Should display the tabs and the widgets of the first tab", async () => {
       await loadDashboard();
-      expect(getElement("#widgets-loading-spinner")).toBeNull();
+      expect(queryElement(fixture, "#widgets-loading-spinner")).toBeNull();
       expect(getTabLabels()).toEqual(tabs.map((tab) => tab.label));
       expect(getSelectedTabLabel()).toEqual(tabs[0].label);
-      expect(getTabs()[0].getAttribute("aria-current")).toEqual("page");
+      expect(getTabs()[0].getAttribute("aria-current")).toBe("page");
       expect(getTabs()[1].getAttribute("aria-current")).toBeNull();
-      expect(getElement("#tab-list-container").getAttribute("aria-label")).toEqual("Onglets");
-      expect(getElement("#add-widget-button-label").textContent?.trim()).toEqual("Widget");
-      expect(getElement<HTMLButtonElement>("#open-add-widget-modal").disabled).toBe(false);
-      expect(getElement("dash-mini-widget-list")).not.toBeNull();
-      expect(getElement("#no-tab-message")).toBeNull();
-      expect(getElement("#empty-tab-message")).toBeNull();
+      expect(
+        getElement(fixture, "#tab-list-container", HTMLElement).getAttribute("aria-label")
+      ).toBe("Onglets");
+      expect(getElement(fixture, "#add-widget-button-label", HTMLElement).textContent.trim()).toBe(
+        "Widget"
+      );
+      expect(getElement(fixture, "#open-add-widget-modal", HTMLButtonElement).disabled).toBe(false);
+      expect(queryElement(fixture, "dash-mini-widget-list")).not.toBeNull();
+      expect(queryElement(fixture, "#no-tab-message")).toBeNull();
+      expect(queryElement(fixture, "#empty-tab-message")).toBeNull();
       expect(getWidgetList().widgetList()).toEqual(widgets);
       expect(getWidgetList().toggleEditMode()).toBe(false);
     });
@@ -233,14 +237,14 @@ describe("Home", () => {
     it("Should sort the tabs horizontally", async () => {
       await loadDashboard();
       const dropList = fixture.debugElement.query(By.css("#tab-list")).injector.get(CdkDropList);
-      expect(dropList.orientation).toEqual("horizontal");
+      expect(dropList.orientation).toBe("horizontal");
     });
 
     it("Should select the tab of the url", async () => {
       await TestBed.inject(Router).navigateByUrl("/home?tabId=2");
       createComponent();
       httpTestingController
-        .expectOne({ method: "GET", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "GET", url: `${environment.backendUrl}/tabs` })
         .flush(tabs);
       await render();
       await flushWidgets(2, []);
@@ -257,35 +261,35 @@ describe("Home", () => {
       const handleErrorSpy = vi.spyOn(TestBed.inject(ErrorHandlerService), "handleError");
       createComponent();
       httpTestingController
-        .expectOne({ method: "GET", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "GET", url: `${environment.backendUrl}/tabs` })
         .flush(null, serverError);
       await render();
       expect(handleErrorSpy).toHaveBeenCalledWith(
         expect.objectContaining({ status: 500 }),
         "Erreur lors de l'initialisation du dashboard."
       );
-      expect(getElement("#dashboard-loading-spinner")).toBeNull();
+      expect(queryElement(fixture, "#dashboard-loading-spinner")).toBeNull();
       expect(getTabs()).toEqual([]);
-      expect(getElement("#no-tab-message")).not.toBeNull();
+      expect(queryElement(fixture, "#no-tab-message")).not.toBeNull();
     });
 
     it("Should display an empty tab when its widgets can't be loaded", async () => {
       const handleErrorSpy = vi.spyOn(TestBed.inject(ErrorHandlerService), "handleError");
       createComponent();
       httpTestingController
-        .expectOne({ method: "GET", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "GET", url: `${environment.backendUrl}/tabs` })
         .flush(tabs);
       await render();
       httpTestingController
-        .expectOne({ method: "GET", url: `${environment.backend_url}/widgets?tabId=1` })
+        .expectOne({ method: "GET", url: `${environment.backendUrl}/widgets?tabId=1` })
         .flush(null, serverError);
       await render();
       expect(handleErrorSpy).toHaveBeenCalledWith(
         expect.objectContaining({ status: 500 }),
         "Erreur lors de la récupération des widgets."
       );
-      expect(getElement("#empty-tab-message")).not.toBeNull();
-      expect(getElement("dash-widget-list")).toBeNull();
+      expect(queryElement(fixture, "#empty-tab-message")).not.toBeNull();
+      expect(queryElement(fixture, "dash-widget-list")).toBeNull();
     });
   });
 
@@ -294,9 +298,9 @@ describe("Home", () => {
       await loadDashboard();
       await selectTab(tabs[1]);
       expect(getSelectedTabLabel()).toEqual(tabs[1].label);
-      expect(getTabs()[1].getAttribute("aria-current")).toEqual("page");
+      expect(getTabs()[1].getAttribute("aria-current")).toBe("page");
       expect(TestBed.inject(Location).path()).toContain("tabId=2");
-      expect(getElement("#empty-tab-message")).not.toBeNull();
+      expect(queryElement(fixture, "#empty-tab-message")).not.toBeNull();
     });
 
     it("Should select a tab with the Enter key", async () => {
@@ -313,7 +317,7 @@ describe("Home", () => {
       TestBed.tick();
       httpTestingController.expectNone({
         method: "GET",
-        url: `${environment.backend_url}/widgets?tabId=1`
+        url: `${environment.backendUrl}/widgets?tabId=1`
       });
       expect(TestBed.inject(Location).path()).not.toContain("tabId");
       expect(getWidgetList().widgetList()).toEqual(widgets);
@@ -321,40 +325,42 @@ describe("Home", () => {
 
     it("Should invite to create a tab when there is none", async () => {
       await loadDashboard([], []);
-      expect(getElement("#no-tab-message h2").textContent?.trim()).toEqual("Aucun onglet");
-      expect(getElement("#no-tab-message p").textContent?.trim()).toEqual(
+      expect(getElement(fixture, "#no-tab-message h2", HTMLElement).textContent.trim()).toBe(
+        "Aucun onglet"
+      );
+      expect(getElement(fixture, "#no-tab-message p", HTMLElement).textContent.trim()).toBe(
         "Créez un onglet pour commencer à composer votre dashboard."
       );
-      expect(getElement<HTMLButtonElement>("#open-add-widget-modal").disabled).toBe(true);
+      expect(getElement(fixture, "#open-add-widget-modal", HTMLButtonElement).disabled).toBe(true);
 
-      const createTabButton = getElement<HTMLButtonElement>("#no-tab-message button");
+      const createTabButton = getElement(fixture, "#no-tab-message button", HTMLButtonElement);
       expect(createTabButton.textContent).toContain("Créer un onglet");
       createTabButton.click();
       httpTestingController
-        .expectOne({ method: "POST", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "POST", url: `${environment.backendUrl}/tabs` })
         .flush({ id: 3, label: "Nouvel onglet", tabOrder: 1 });
       TestBed.tick();
       await flushWidgets(3, []);
       expect(getTabLabels()).toEqual(["Nouvel onglet"]);
-      expect(getElement("#no-tab-message")).toBeNull();
-      expect(getElement("#empty-tab-message")).not.toBeNull();
+      expect(queryElement(fixture, "#no-tab-message")).toBeNull();
+      expect(queryElement(fixture, "#empty-tab-message")).not.toBeNull();
     });
 
     it("Should add a tab from the header and select it", async () => {
       await loadDashboard();
-      getElement<HTMLButtonElement>("#add-new-tab-button").click();
+      getElement(fixture, "#add-new-tab-button", HTMLButtonElement).click();
       const request = httpTestingController.expectOne({
         method: "POST",
-        url: `${environment.backend_url}/tabs`
+        url: `${environment.backendUrl}/tabs`
       });
       expect(request.request.body).toEqual({ label: "Nouvel onglet" });
       request.flush({ id: 3, label: "Nouvel onglet", tabOrder: 3 });
       TestBed.tick();
       await flushWidgets(3, []);
       expect(getTabLabels()).toEqual([...tabs.map((tab) => tab.label), "Nouvel onglet"]);
-      expect(getSelectedTabLabel()).toEqual("Nouvel onglet");
+      expect(getSelectedTabLabel()).toBe("Nouvel onglet");
       expect(TestBed.inject(Location).path()).toContain("tabId=3");
-      expect(getElement("#empty-tab-message")).not.toBeNull();
+      expect(queryElement(fixture, "#empty-tab-message")).not.toBeNull();
     });
 
     it("Should delete a widget and the second tab", async () => {
@@ -362,7 +368,7 @@ describe("Home", () => {
 
       TestBed.inject(WidgetService).notifyWidgetDeleted(widgets[1].id);
       httpTestingController
-        .expectOne(`${environment.backend_url}/widgets/${widgets[1].id}`)
+        .expectOne(`${environment.backendUrl}/widgets/${widgets[1].id}`)
         .flush(null, { status: 200, statusText: "OK" });
       await render();
       expect(getWidgetList().widgetList()).toEqual([widgets[0]]);
@@ -385,7 +391,7 @@ describe("Home", () => {
 
       await deleteTab(threeTabs[0]);
       // The widgets of the deleted tab are removed at once
-      expect(getElement("dash-widget-list")).toBeNull();
+      expect(queryElement(fixture, "dash-widget-list")).toBeNull();
       await flushWidgets(threeTabs[1].id, []);
 
       expect(getTabLabels()).toEqual([threeTabs[1].label, threeTabs[2].label]);
@@ -407,8 +413,8 @@ describe("Home", () => {
 
       await deleteTab({ id: 1, label: "Home", tabOrder: 1 });
       expect(getTabs()).toEqual([]);
-      expect(getElement("dash-widget-list")).toBeNull();
-      expect(getElement("#no-tab-message")).not.toBeNull();
+      expect(queryElement(fixture, "dash-widget-list")).toBeNull();
+      expect(queryElement(fixture, "#no-tab-message")).not.toBeNull();
     });
 
     it("Should reorder the tabs", async () => {
@@ -416,13 +422,13 @@ describe("Home", () => {
       dropFirstTabAfterSecond();
       const request = httpTestingController.expectOne({
         method: "PATCH",
-        url: `${environment.backend_url}/tabs`
+        url: `${environment.backendUrl}/tabs`
       });
       expect(request.request.body).toEqual([
         { ...tabs[1], tabOrder: 0 },
         { ...tabs[0], tabOrder: 1 }
       ]);
-      request.flush(request.request.body);
+      request.flush(request.request.body as Tab[]);
       await fixture.whenStable();
       expect(getTabLabels()).toEqual([tabs[1].label, tabs[0].label]);
     });
@@ -433,29 +439,29 @@ describe("Home", () => {
         previousIndex: 1,
         currentIndex: 1
       } as CdkDragDrop<Tab[]>);
-      httpTestingController.expectNone({ method: "PATCH", url: `${environment.backend_url}/tabs` });
+      httpTestingController.expectNone({ method: "PATCH", url: `${environment.backendUrl}/tabs` });
     });
 
     it("Should keep the renamed tab in the list of tabs, without changing the selected tab", async () => {
       await loadDashboard();
       getTabs()[1].querySelector(".tab-label")?.dispatchEvent(new MouseEvent("dblclick"));
       await fixture.whenStable();
-      const input = getElement<HTMLInputElement>("#tab-name-input");
+      const input = getElement(fixture, "#tab-name-input", HTMLInputElement);
       input.value = "Journaux";
       input.dispatchEvent(new Event("input"));
       await fixture.whenStable();
       // Clicking on the save button of a tab doesn't select it (no request for its widgets)
-      getElement(".save-tab-button").click();
+      getElement(fixture, ".save-tab-button", HTMLElement).click();
       const request = httpTestingController.expectOne({
         method: "PUT",
-        url: `${environment.backend_url}/tabs/${tabs[1].id}`
+        url: `${environment.backendUrl}/tabs/${tabs[1].id}`
       });
       expect(request.request.body).toEqual({ label: "Journaux", tabOrder: tabs[1].tabOrder });
       request.flush({ ...tabs[1], label: "Journaux" });
       await fixture.whenStable();
 
       // The edition of the label is closed once the tab is renamed
-      expect(getElement("#tab-name-input")).toBeNull();
+      expect(queryElement(fixture, "#tab-name-input")).toBeNull();
       expect(getTabLabels()).toEqual([tabs[0].label, "Journaux"]);
       expect(getSelectedTabLabel()).toEqual(tabs[0].label);
     });
@@ -465,14 +471,14 @@ describe("Home", () => {
       await loadDashboard();
       getTabs()[1].querySelector(".tab-label")?.dispatchEvent(new MouseEvent("dblclick"));
       await fixture.whenStable();
-      const input = getElement<HTMLInputElement>("#tab-name-input");
+      const input = getElement(fixture, "#tab-name-input", HTMLInputElement);
       input.value = "  Journaux ";
       input.dispatchEvent(new Event("input"));
       await fixture.whenStable();
-      getElement(".save-tab-button").click();
+      getElement(fixture, ".save-tab-button", HTMLElement).click();
       const request = httpTestingController.expectOne({
         method: "PUT",
-        url: `${environment.backend_url}/tabs/${tabs[1].id}`
+        url: `${environment.backendUrl}/tabs/${tabs[1].id}`
       });
       // The name is sent without its surrounding spaces
       expect(request.request.body).toEqual({ label: "Journaux", tabOrder: tabs[1].tabOrder });
@@ -483,21 +489,21 @@ describe("Home", () => {
         expect.objectContaining({ status: 500 }),
         "Erreur lors de la modification d'un onglet."
       );
-      expect(getElement("#tab-name-input")).not.toBeNull();
-      expect(getTabs()[0].textContent?.trim()).toEqual(tabs[0].label);
+      expect(queryElement(fixture, "#tab-name-input")).not.toBeNull();
+      expect(getTabs()[0].textContent.trim()).toEqual(tabs[0].label);
     });
 
     it("Should save the name of a tab with the Enter key, without selecting the tab", async () => {
       await loadDashboard();
       getTabs()[1].querySelector(".tab-label")?.dispatchEvent(new MouseEvent("dblclick"));
       await fixture.whenStable();
-      const input = getElement<HTMLInputElement>("#tab-name-input");
+      const input = getElement(fixture, "#tab-name-input", HTMLInputElement);
       input.value = "Journaux";
       input.dispatchEvent(new Event("input"));
       await fixture.whenStable();
       input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
       httpTestingController
-        .expectOne({ method: "PUT", url: `${environment.backend_url}/tabs/${tabs[1].id}` })
+        .expectOne({ method: "PUT", url: `${environment.backendUrl}/tabs/${tabs[1].id}` })
         .flush({ ...tabs[1], label: "Journaux" });
       await fixture.whenStable();
 
@@ -509,9 +515,9 @@ describe("Home", () => {
       await loadDashboard();
       getTabs()[1].querySelector(".tab-label")?.dispatchEvent(new MouseEvent("dblclick"));
       await fixture.whenStable();
-      getElement(".delete-tab-button").click();
+      getElement(fixture, ".delete-tab-button", HTMLElement).click();
       httpTestingController
-        .expectOne(`${environment.backend_url}/tabs/${tabs[1].id}`)
+        .expectOne(`${environment.backendUrl}/tabs/${tabs[1].id}`)
         .flush(null, { status: 200, statusText: "OK" });
       await render();
 
@@ -523,26 +529,26 @@ describe("Home", () => {
       await loadDashboard();
       getTabs()[0].querySelector(".tab-label")?.dispatchEvent(new MouseEvent("dblclick"));
       await fixture.whenStable();
-      const input = getElement<HTMLInputElement>("#tab-name-input");
+      const input = getElement(fixture, "#tab-name-input", HTMLInputElement);
       input.value = "Journaux";
       input.dispatchEvent(new Event("input"));
       await fixture.whenStable();
-      getElement(".save-tab-button").click();
+      getElement(fixture, ".save-tab-button", HTMLElement).click();
       httpTestingController
-        .expectOne({ method: "PUT", url: `${environment.backend_url}/tabs/${tabs[0].id}` })
+        .expectOne({ method: "PUT", url: `${environment.backendUrl}/tabs/${tabs[0].id}` })
         .flush({ id: 1, label: "Journaux", tabOrder: 1 });
       await fixture.whenStable();
 
       dropFirstTabAfterSecond();
       const request = httpTestingController.expectOne({
         method: "PATCH",
-        url: `${environment.backend_url}/tabs`
+        url: `${environment.backendUrl}/tabs`
       });
       expect(request.request.body).toEqual([
         { id: 2, label: "Météo", tabOrder: 0 },
         { id: 1, label: "Journaux", tabOrder: 1 }
       ]);
-      request.flush(request.request.body);
+      request.flush(request.request.body as Tab[]);
       await fixture.whenStable();
       expect(getTabLabels()).toEqual(["Météo", "Journaux"]);
     });
@@ -551,40 +557,40 @@ describe("Home", () => {
   describe("Widgets", () => {
     it("Should invite to add a widget when the tab is empty", async () => {
       await loadDashboard(tabs, []);
-      expect(getElement("#empty-tab-message h2").textContent?.trim()).toEqual(
+      expect(getElement(fixture, "#empty-tab-message h2", HTMLElement).textContent.trim()).toBe(
         "Cet onglet est vide"
       );
-      expect(getElement("#empty-tab-message p").textContent?.trim()).toEqual(
+      expect(getElement(fixture, "#empty-tab-message p", HTMLElement).textContent.trim()).toBe(
         "Ajoutez un widget : météo, flux RSS, agenda, Strava…"
       );
-      const addWidgetButton = getElement<HTMLButtonElement>("#empty-tab-message button");
+      const addWidgetButton = getElement(fixture, "#empty-tab-message button", HTMLButtonElement);
       expect(addWidgetButton.textContent).toContain("Ajouter un widget");
 
       dialogResult = WidgetType.WEATHER;
       addWidgetButton.click();
       const request = httpTestingController.expectOne({
         method: "POST",
-        url: `${environment.backend_url}/widgets`
+        url: `${environment.backendUrl}/widgets`
       });
       expect(request.request.body).toEqual({ type: WidgetType.WEATHER, tabId: tabs[0].id });
       request.flush({ id: 4, type: WidgetType.WEATHER, tabId: 1, widgetOrder: 1 });
       await fixture.whenStable();
-      expect(getElement("#empty-tab-message")).toBeNull();
-      expect(getElement("dash-widget-list")).not.toBeNull();
+      expect(queryElement(fixture, "#empty-tab-message")).toBeNull();
+      expect(queryElement(fixture, "dash-widget-list")).not.toBeNull();
     });
 
     it("Should add the widget selected in the creation modal from the header", async () => {
       await loadDashboard();
       const openSpy = vi.spyOn(TestBed.inject(MatDialog), "open");
       dialogResult = WidgetType.RSS;
-      getElement<HTMLButtonElement>("#open-add-widget-modal").click();
+      getElement(fixture, "#open-add-widget-modal", HTMLButtonElement).click();
       expect(openSpy).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({ width: "640px" })
       );
       const request = httpTestingController.expectOne({
         method: "POST",
-        url: `${environment.backend_url}/widgets`
+        url: `${environment.backendUrl}/widgets`
       });
       expect(request.request.body).toEqual({ type: WidgetType.RSS, tabId: tabs[0].id });
       request.flush({ id: 3, type: WidgetType.RSS, tabId: 1, widgetOrder: 3 });
@@ -594,10 +600,10 @@ describe("Home", () => {
 
     it("Should not add a widget when the creation modal is closed", async () => {
       await loadDashboard();
-      getElement<HTMLButtonElement>("#open-add-widget-modal").click();
+      getElement(fixture, "#open-add-widget-modal", HTMLButtonElement).click();
       httpTestingController.expectNone({
         method: "POST",
-        url: `${environment.backend_url}/widgets`
+        url: `${environment.backendUrl}/widgets`
       });
       await fixture.whenStable();
       expect(getWidgetList().widgetList()).toHaveLength(2);
@@ -607,7 +613,7 @@ describe("Home", () => {
       await loadDashboard();
       TestBed.inject(WidgetService).notifyWidgetDeleted(widgets[0].id);
       httpTestingController
-        .expectOne(`${environment.backend_url}/widgets/${widgets[0].id}`)
+        .expectOne(`${environment.backendUrl}/widgets/${widgets[0].id}`)
         .flush(null);
       await fixture.whenStable();
       expect(
@@ -622,7 +628,7 @@ describe("Home", () => {
       getWidgetList().updateWidgetsOrderEvent.emit(widgets);
       const request = httpTestingController.expectOne({
         method: "PATCH",
-        url: `${environment.backend_url}/widgets`
+        url: `${environment.backendUrl}/widgets`
       });
       expect(request.request.body).toEqual(widgets);
       request.flush(widgets);
@@ -632,7 +638,7 @@ describe("Home", () => {
       await loadDashboard();
       const refreshSpy = vi.fn();
       TestBed.inject(WidgetService).refreshWidgetsAction.subscribe(refreshSpy);
-      getElement<HTMLButtonElement>("#reload-all-widgets-button").click();
+      getElement(fixture, "#reload-all-widgets-button", HTMLButtonElement).click();
       expect(refreshSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -655,31 +661,31 @@ describe("Home", () => {
 
     it("Should toggle the edit mode", async () => {
       await loadDashboard();
-      expect(getElement("#edit-mode-banner")).toBeNull();
-      expect(getElement("#validate-widget-list-button")).toBeNull();
+      expect(queryElement(fixture, "#edit-mode-banner")).toBeNull();
+      expect(queryElement(fixture, "#validate-widget-list-button")).toBeNull();
       expect(getTabs()[0].classList).not.toContain("draggable");
 
-      getElement<HTMLButtonElement>("#toggle-edit-mode-button").click();
+      getElement(fixture, "#toggle-edit-mode-button", HTMLButtonElement).click();
       await fixture.whenStable();
-      expect(getElement("#toggle-edit-mode-button")).toBeNull();
-      expect(getElement("#edit-mode-banner span").textContent?.trim()).toEqual(
+      expect(queryElement(fixture, "#toggle-edit-mode-button")).toBeNull();
+      expect(getElement(fixture, "#edit-mode-banner span", HTMLElement).textContent.trim()).toBe(
         "Glissez-déposez les widgets et les onglets pour les réorganiser."
       );
       expect(getTabs()[0].classList).toContain("draggable");
       expect(getWidgetList().toggleEditMode()).toBe(true);
 
-      getElement<HTMLButtonElement>("#validate-widget-list-button").click();
+      getElement(fixture, "#validate-widget-list-button", HTMLButtonElement).click();
       await fixture.whenStable();
-      expect(getElement("#edit-mode-banner")).toBeNull();
+      expect(queryElement(fixture, "#edit-mode-banner")).toBeNull();
 
-      getElement<HTMLButtonElement>("#toggle-edit-mode-button").click();
+      getElement(fixture, "#toggle-edit-mode-button", HTMLButtonElement).click();
       await fixture.whenStable();
-      const finishButton = getElement<HTMLButtonElement>("#edit-mode-banner button");
-      expect(finishButton.textContent?.trim()).toEqual("Terminer");
+      const finishButton = getElement(fixture, "#edit-mode-banner button", HTMLButtonElement);
+      expect(finishButton.textContent.trim()).toBe("Terminer");
       finishButton.click();
       await fixture.whenStable();
-      expect(getElement("#edit-mode-banner")).toBeNull();
-      expect(getElement("#toggle-edit-mode-button")).not.toBeNull();
+      expect(queryElement(fixture, "#edit-mode-banner")).toBeNull();
+      expect(queryElement(fixture, "#toggle-edit-mode-button")).not.toBeNull();
       expect(getWidgetList().toggleEditMode()).toBe(false);
     });
   });
@@ -689,9 +695,9 @@ describe("Home", () => {
       const handleErrorSpy = vi.spyOn(TestBed.inject(ErrorHandlerService), "handleError");
       await loadDashboard([], []);
 
-      getElement<HTMLButtonElement>("#add-new-tab-button").click();
+      getElement(fixture, "#add-new-tab-button", HTMLButtonElement).click();
       httpTestingController
-        .expectOne({ method: "POST", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "POST", url: `${environment.backendUrl}/tabs` })
         .flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.objectContaining({ status: 500 }),
@@ -700,7 +706,7 @@ describe("Home", () => {
 
       await clickInUserMenu("#download-config-button");
       httpTestingController
-        .expectOne(`${environment.backend_url}/dash-config`)
+        .expectOne(`${environment.backendUrl}/dash-config`)
         .flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -718,7 +724,7 @@ describe("Home", () => {
 
       TestBed.inject(WidgetService).notifyWidgetDeleted(1);
       httpTestingController
-        .expectOne(`${environment.backend_url}/widgets/1`)
+        .expectOne(`${environment.backendUrl}/widgets/1`)
         .flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -726,7 +732,7 @@ describe("Home", () => {
       );
 
       getTabLabelElement(tabs[0]).triggerEventHandler("tabDeleted", tabs[0].id);
-      httpTestingController.expectOne(`${environment.backend_url}/tabs/1`).flush(null, serverError);
+      httpTestingController.expectOne(`${environment.backendUrl}/tabs/1`).flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.anything(),
         "Erreur lors de la suppression d'un onglet."
@@ -734,7 +740,7 @@ describe("Home", () => {
 
       getWidgetList().updateWidgetsOrderEvent.emit(widgets);
       httpTestingController
-        .expectOne({ method: "PATCH", url: `${environment.backend_url}/widgets` })
+        .expectOne({ method: "PATCH", url: `${environment.backendUrl}/widgets` })
         .flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -743,7 +749,7 @@ describe("Home", () => {
 
       dropFirstTabAfterSecond();
       httpTestingController
-        .expectOne({ method: "PATCH", url: `${environment.backend_url}/tabs` })
+        .expectOne({ method: "PATCH", url: `${environment.backendUrl}/tabs` })
         .flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -751,9 +757,9 @@ describe("Home", () => {
       );
 
       dialogResult = WidgetType.RSS;
-      getElement<HTMLButtonElement>("#open-add-widget-modal").click();
+      getElement(fixture, "#open-add-widget-modal", HTMLButtonElement).click();
       httpTestingController
-        .expectOne({ method: "POST", url: `${environment.backend_url}/widgets` })
+        .expectOne({ method: "POST", url: `${environment.backendUrl}/widgets` })
         .flush(null, serverError);
       expect(handleErrorSpy).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -772,7 +778,7 @@ describe("Home", () => {
   describe("Menus", () => {
     it("Should not display the notifications to a user", async () => {
       await loadDashboard();
-      expect(getElement("dash-notifications")).toBeNull();
+      expect(queryElement(fixture, "dash-notifications")).toBeNull();
     });
 
     it("Should display the notifications to an admin", async () => {
@@ -781,7 +787,7 @@ describe("Home", () => {
         JSON.stringify({ id: 1, accessToken: "token", roles: [Role.ROLE_ADMIN] })
       );
       await loadDashboard();
-      expect(getElement("dash-notifications")).not.toBeNull();
+      expect(queryElement(fixture, "dash-notifications")).not.toBeNull();
     });
 
     it("Should display the user menu", async () => {
@@ -801,7 +807,9 @@ describe("Home", () => {
       localStorage.setItem("user", JSON.stringify({ accessToken: "token" }));
       const navigateSpy = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
       await clickInUserMenu("#logout-button");
-      await vi.waitFor(() => expect(navigateSpy).toHaveBeenCalledWith(["login"]));
+      await vi.waitFor(() => {
+        expect(navigateSpy).toHaveBeenCalledWith(["login"]);
+      });
       expect(localStorage.getItem("user")).toBeNull();
     });
 
@@ -816,11 +824,11 @@ describe("Home", () => {
       expect(await toggle.isChecked()).toBe(false);
 
       await toggle.toggle();
-      expect(localStorage.getItem("preferredTheme")).toEqual("dark");
+      expect(localStorage.getItem("preferredTheme")).toBe("dark");
       expect(document.body.classList).toContain("dark-mode");
 
       await toggle.toggle();
-      expect(localStorage.getItem("preferredTheme")).toEqual("light");
+      expect(localStorage.getItem("preferredTheme")).toBe("light");
       expect(document.body.classList).not.toContain("dark-mode");
       localStorage.removeItem("preferredTheme");
     });
@@ -843,7 +851,7 @@ describe("Home", () => {
 
       await clickInUserMenu("#download-config-button");
       httpTestingController
-        .expectOne(`${environment.backend_url}/dash-config`)
+        .expectOne(`${environment.backendUrl}/dash-config`)
         .flush(new Blob(["{}"]));
 
       expect(createObjectURL).toHaveBeenCalled();

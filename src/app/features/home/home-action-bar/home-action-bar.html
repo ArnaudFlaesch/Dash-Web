@@ -5,6 +5,7 @@
     [matTooltip]="labels.addNewWidget"
     id="open-add-widget-modal"
     mat-flat-button
+    type="button"
   >
     <mat-icon>add</mat-icon>
     <span id="add-widget-button-label">{{ labels.widget }}</span>
@@ -17,6 +18,7 @@
       [matTooltip]="labels.validateWidgetOrder"
       id="validate-widget-list-button"
       mat-icon-button
+      type="button"
     >
       <mat-icon>check</mat-icon>
     </button>
@@ -27,6 +29,7 @@
       [matTooltip]="labels.changeWidgetOrder"
       id="toggle-edit-mode-button"
       mat-icon-button
+      type="button"
     >
       <mat-icon>drag_indicator</mat-icon>
     </button>
@@ -38,6 +41,7 @@
     [matTooltip]="labels.refreshAllWidgets"
     id="reload-all-widgets-button"
     mat-icon-button
+    type="button"
   >
     <mat-icon>refresh</mat-icon>
   </button>
@@ -49,6 +53,7 @@
     [matMenuTriggerFor]="appsMenu"
     [matTooltip]="labels.applications"
     mat-icon-button
+    type="button"
   >
     <mat-icon>apps</mat-icon>
   </button>
@@ -59,6 +64,7 @@
     [matTooltip]="labels.userMenu"
     id="dash-menu"
     mat-icon-button
+    type="button"
   >
     <mat-icon>account_circle</mat-icon>
   </button>
@@ -83,16 +89,16 @@
       </div>
     </div>
     <mat-divider />
-    <button (click)="configDownloadRequested.emit()" id="download-config-button" mat-menu-item>
+    <button (click)="configDownloadRequested.emit()" id="download-config-button" mat-menu-item type="button">
       <mat-icon>download</mat-icon>
       <span>{{ labels.downloadConfig }}</span>
     </button>
-    <button (click)="configImportRequested.emit()" id="open-import-config-modal" mat-menu-item>
+    <button (click)="configImportRequested.emit()" id="open-import-config-modal" mat-menu-item type="button">
       <mat-icon>upload</mat-icon>
       <span>{{ labels.importConfig }}</span>
     </button>
     <mat-divider />
-    <button (click)="logoutRequested.emit()" id="logout-button" mat-menu-item>
+    <button (click)="logoutRequested.emit()" id="logout-button" mat-menu-item type="button">
       <mat-icon>logout</mat-icon>
       <span>{{ labels.logout }}</span>
     </button>

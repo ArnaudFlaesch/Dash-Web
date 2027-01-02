@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { vi } from "vitest";
+import { getElement } from "@testing/dom";
 import {
   WorkoutExercise,
   WorkoutRepsChange,
@@ -48,15 +49,15 @@ describe("WorkoutSessionEdit", () => {
   function getDisplayedReps(): string | undefined {
     return element
       .querySelector(".workout-exercise-container .edit-reps-container > span")
-      ?.textContent?.trim();
+      ?.textContent.trim();
   }
 
   function getAddButton(): HTMLButtonElement {
-    return element.querySelector<HTMLButtonElement>(".add-rep-to-workout-button")!;
+    return getElement(element, ".add-rep-to-workout-button", HTMLButtonElement);
   }
 
   function getSubtractButton(): HTMLButtonElement {
-    return element.querySelector<HTMLButtonElement>(".subtract-rep-to-workout-button")!;
+    return getElement(element, ".subtract-rep-to-workout-button", HTMLButtonElement);
   }
 
   it("should display a spinner until the exercises are loaded", async () => {
@@ -71,7 +72,7 @@ describe("WorkoutSessionEdit", () => {
 
     expect(element.querySelector("mat-spinner")).toBeNull();
     // Exact text, without surrounding spaces, as checked by the end-to-end tests
-    expect(element.querySelector("#workout-session-date")?.textContent).toEqual(
+    expect(element.querySelector("#workout-session-date")?.textContent).toBe(
       `Session du ${new Date(workoutSession.workoutDate).toLocaleDateString("fr")}`
     );
   });
@@ -108,24 +109,22 @@ describe("WorkoutSessionEdit", () => {
   it("should switch between the read and the edit modes", async () => {
     await displaySession([]);
     expect(element.querySelector("#validate-session-button")).toBeNull();
-    expect(element.querySelector("#edit-session-button")?.getAttribute("aria-label")).toEqual(
+    expect(element.querySelector("#edit-session-button")?.getAttribute("aria-label")).toBe(
       "Modifier les répétitions"
     );
 
-    element.querySelector<HTMLButtonElement>("#edit-session-button")!.click();
+    getElement(element, "#edit-session-button", HTMLButtonElement).click();
     await fixture.whenStable();
     expect(element.querySelector("#edit-session-button")).toBeNull();
     expect(element.querySelector(".workout-exercise-container")?.classList).toContain("edit-mode");
     // The icon buttons are labelled for the screen readers
-    expect(element.querySelector("#validate-session-button")?.getAttribute("aria-label")).toEqual(
+    expect(element.querySelector("#validate-session-button")?.getAttribute("aria-label")).toBe(
       "Terminer"
     );
-    expect(getAddButton().getAttribute("aria-label")).toEqual("Ajouter une répétition : Abdos");
-    expect(getSubtractButton().getAttribute("aria-label")).toEqual(
-      "Retirer une répétition : Abdos"
-    );
+    expect(getAddButton().getAttribute("aria-label")).toBe("Ajouter une répétition : Abdos");
+    expect(getSubtractButton().getAttribute("aria-label")).toBe("Retirer une répétition : Abdos");
 
-    element.querySelector<HTMLButtonElement>("#validate-session-button")!.click();
+    getElement(element, "#validate-session-button", HTMLButtonElement).click();
     await fixture.whenStable();
     expect(element.querySelector("#edit-session-button")).not.toBeNull();
     expect(element.querySelector(".add-rep-to-workout-button")).toBeNull();
@@ -146,7 +145,7 @@ describe("WorkoutSessionEdit", () => {
 
   it("should add a rep to an exercise without reps", async () => {
     await displaySession([]);
-    expect(getDisplayedReps()).toEqual("0");
+    expect(getDisplayedReps()).toBe("0");
     await toEditMode();
 
     getAddButton().click();
@@ -157,7 +156,7 @@ describe("WorkoutSessionEdit", () => {
     expect(element.querySelector(".workout-number-of-reps")?.textContent).toContain("1");
     await displaySession([{ workoutTypeId: 1, numberOfReps: 0 }]);
     expect(element.querySelector(".workout-number-of-reps")).toBeNull();
-    expect(getDisplayedReps()).toEqual("0");
+    expect(getDisplayedReps()).toBe("0");
   });
 
   it("should not remove a rep from an exercise without reps", async () => {
@@ -169,7 +168,7 @@ describe("WorkoutSessionEdit", () => {
     await fixture.whenStable();
 
     expect(emitSpy).not.toHaveBeenCalled();
-    expect(getDisplayedReps()).toEqual("0");
+    expect(getDisplayedReps()).toBe("0");
   });
 
   it("should disable the buttons while an update is sent", async () => {

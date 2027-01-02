@@ -33,7 +33,7 @@ function loginAs(username: string, password: string): Chainable<Cypress.Response
   return cy
     .request<unknown>({
       method: "POST",
-      url: `${Cypress.expose("BACKEND_URL")}/auth/login`,
+      url: `${Cypress.expose("backendUrl")}/auth/login`,
       body: { username, password }
     })
     .then(({ body }) => {
@@ -46,10 +46,10 @@ function navigateToTab(tabName: string): Cypress.Chainable {
   cy.intercept("GET", "/widgets?tabId=*").as("getWidgets");
   cy.visit("/");
   return cy.wait("@getTabs").then((getTabResponse: Interception) => {
-    expect(getTabResponse?.response?.statusCode).to.equal(200);
+    expect(getTabResponse.response?.statusCode).to.equal(200);
     cy.get(".tab").contains(tabName).click();
     cy.wait("@getWidgets").then((getWidgetsResponse: Interception) => {
-      expect(getWidgetsResponse?.response?.statusCode).to.equal(200);
+      expect(getWidgetsResponse.response?.statusCode).to.equal(200);
     });
   });
 }
@@ -65,17 +65,17 @@ function createNewTab(tabName: string): Cypress.Chainable {
     .visit("/")
     .wait("@getTabs")
     .then((getTabsResponse) => {
-      expect(getTabsResponse?.response?.statusCode).to.equal(200);
+      expect(getTabsResponse.response?.statusCode).to.equal(200);
       cy.get("#add-new-tab-button").click();
       cy.wait("@createTab").then((createTabResponse) => {
-        expect(createTabResponse?.response?.statusCode).to.equal(201);
+        expect(createTabResponse.response?.statusCode).to.equal(201);
         cy.get(".tab:nth(-1) .tab-label").click();
         cy.get(".tab:nth(-1) .tab-label").dblclick();
         cy.get("input").clear();
         cy.get("input").type(tabName);
         cy.get("input").dblclick();
         cy.wait("@updateTab").then((updateTabResponse: Interception) => {
-          expect(updateTabResponse?.response?.statusCode).to.equal(200);
+          expect(updateTabResponse.response?.statusCode).to.equal(200);
           cy.get(".tab.selected-item .tab-label")
             .invoke("text")
             .then((text) => {
@@ -91,7 +91,7 @@ function deleteTab(tabName: string): Cypress.Chainable {
   cy.get(".tab").contains(tabName).dblclick();
   cy.get(".delete-tab-button").click();
   return cy.wait("@deleteTab").then((deleteTabResponse: Interception) => {
-    expect(deleteTabResponse?.response?.statusCode).to.equal(204);
+    expect(deleteTabResponse.response?.statusCode).to.equal(204);
   });
 }
 
@@ -100,7 +100,7 @@ function createWidget(widgetType: string): Cypress.Chainable {
   cy.get("#open-add-widget-modal").click();
   cy.get(`#${widgetType}`).click();
   return cy.wait("@addWidget").then((request: Interception) => {
-    expect(request?.response?.statusCode).to.equal(201);
+    expect(request.response?.statusCode).to.equal(201);
     cy.get(".widget").should("have.length", 1);
   });
 }

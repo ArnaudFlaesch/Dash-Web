@@ -5,12 +5,12 @@ import { endOfDay } from "date-fns";
 import { Mock, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { CalendarData } from "./calendar-data";
 import { CalendarService } from "./calendar-service";
 
 describe("CalendarService", () => {
-  const eventsUrl = `${environment.backend_url}/calendar/events`;
+  const eventsUrl = `${environment.backendUrl}/calendar/events`;
 
   let store: CalendarService;
   let httpTestingController: HttpTestingController;
@@ -40,7 +40,7 @@ describe("CalendarService", () => {
     store.refresh([" https://a.ics ", "https://b.ics"]);
     TestBed.tick();
     const requests = httpTestingController.match(eventsUrl);
-    expect(requests.map((request) => request.request.body)).toEqual([
+    expect(requests.map((request): unknown => request.request.body)).toEqual([
       { calendarUrl: "https://a.ics" },
       { calendarUrl: "https://b.ics" }
     ]);

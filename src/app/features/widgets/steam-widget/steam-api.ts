@@ -8,7 +8,7 @@ import { AchievementResponse, GameInfoResponse, PlayerDataResponse } from "./ste
 @Service()
 export class SteamApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/steam/players`;
+  private readonly baseUrl = `${environment.backendUrl}/steam/players`;
 
   public getPlayerData(steamUserId: string): Observable<PlayerDataResponse[]> {
     return this.http.get<PlayerDataResponse[]>(`${this.baseUrl}/${steamUserId}`);

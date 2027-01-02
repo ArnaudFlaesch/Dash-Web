@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { getElement } from "@testing/dom";
 import { Activity } from "@widgets/strava-widget/strava";
 import { StravaActivities } from "./strava-activities";
 
@@ -219,16 +220,16 @@ describe("StravaActivities", () => {
   /** Opens the panel of each displayed activity, to display its details. */
   async function openPanels(): Promise<void> {
     const element = fixture.nativeElement as HTMLElement;
-    element
-      .querySelectorAll<HTMLElement>("mat-expansion-panel-header")
-      .forEach((header) => header.click());
+    element.querySelectorAll<HTMLElement>("mat-expansion-panel-header").forEach((header) => {
+      header.click();
+    });
     await fixture.whenStable();
   }
 
   function getStats(panel: Element): { label?: string; value?: string }[] {
     return Array.from(panel.querySelectorAll(".activity-stat")).map((stat) => ({
-      label: stat.querySelector(".activity-stat-label")?.textContent?.trim(),
-      value: stat.querySelector(".activity-stat-value")?.textContent?.trim()
+      label: stat.querySelector(".activity-stat-label")?.textContent.trim(),
+      value: stat.querySelector(".activity-stat-value")?.textContent.trim()
     }));
   }
 
@@ -243,7 +244,7 @@ describe("StravaActivities", () => {
     await fixture.whenStable();
     const icons = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll(".activity-type-icon")
-    ).map((icon) => icon.textContent?.trim());
+    ).map((icon) => icon.textContent.trim());
     expect(icons).toEqual(["directions_bike", "pool", "hiking", "fitness_center"]);
   });
 
@@ -257,7 +258,7 @@ describe("StravaActivities", () => {
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
     const metas = Array.from(element.querySelectorAll(".activity-meta")).map((meta) =>
-      meta.textContent?.replaceAll(/\s+/g, " ").trim()
+      meta.textContent.replaceAll(/\s+/g, " ").trim()
     );
     expect(metas).toEqual(["20 octobre · 10.5 km · 42 min", "20 octobre · 10.7 km · 1 h 05"]);
 
@@ -327,8 +328,8 @@ describe("StravaActivities", () => {
       { label: "Kudos", value: "2" },
       { label: "Commentaires", value: "0" }
     ]);
-    const link = element.querySelector<HTMLAnchorElement>(".activity-link")!;
-    expect(link.getAttribute("href")).toEqual(
+    const link = getElement(element, ".activity-link", HTMLAnchorElement);
+    expect(link.getAttribute("href")).toBe(
       `https://www.strava.com/activities/${activitiesData[0].id}`
     );
     expect(link.textContent).toContain("Voir sur Strava");

@@ -1,9 +1,9 @@
 # Build output
 /dist
-/out-tsc
-/tmp
 /bundle-stats
 /documentation
+/out-tsc
+/tmp
 
 # Dependencies
 /node_modules
@@ -19,6 +19,7 @@ npm-debug.log
 /cypress/results
 /cypress/screenshots
 styleLintReport.json
+tests-report.json
 
 # Secrets
 src/environments/env.vars.secret.ts

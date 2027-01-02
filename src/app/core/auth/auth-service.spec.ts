@@ -40,7 +40,7 @@ describe("AuthService", () => {
     expect(authService.isUserAdmin()).toBe(false);
 
     authService.login("admin", "password").subscribe();
-    httpTestingController.expectOne(`${environment.backend_url}/auth/login`).flush(user);
+    httpTestingController.expectOne(`${environment.backendUrl}/auth/login`).flush(user);
 
     expect(JSON.parse(localStorage.getItem("user") ?? "{}")).toEqual(user);
     expect(authService.isUserAdmin()).toBe(true);
@@ -58,7 +58,7 @@ describe("AuthService", () => {
       .login("user", "password")
       .subscribe({ error: (error: unknown) => (loginError = error) });
     httpTestingController
-      .expectOne(`${environment.backend_url}/auth/login`)
+      .expectOne(`${environment.backendUrl}/auth/login`)
       .flush({ id: 1, username: "user", roles: [] });
     expect(localStorage.getItem("user")).toBeNull();
     expect(loginError).toBeInstanceOf(Error);
@@ -79,7 +79,7 @@ describe("AuthService", () => {
     expect(authService.getAccessToken()).toBeUndefined();
 
     localStorage.setItem("user", JSON.stringify({ accessToken: "accessToken" }));
-    expect(authService.getAccessToken()).toEqual("accessToken");
+    expect(authService.getAccessToken()).toBe("accessToken");
   });
   it("Should treat a corrupted stored user as logged out", () => {
     localStorage.setItem("user", "{not json");
@@ -105,6 +105,6 @@ describe("AuthService", () => {
     httpTestingController = TestBed.inject(HttpTestingController);
 
     expect(service.isUserAdmin()).toBe(false);
-    expect(service.getAccessToken()).toEqual("token");
+    expect(service.getAccessToken()).toBe("token");
   });
 });

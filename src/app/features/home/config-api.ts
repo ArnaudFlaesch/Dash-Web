@@ -6,15 +6,15 @@ import { environment } from "@environments/environment";
 @Service()
 export class ConfigApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.backend_url}/dash-config`;
+  private readonly baseUrl = `${environment.backendUrl}/dash-config`;
 
   public exportConfig(): Observable<Blob> {
     return this.http.get(this.baseUrl, { responseType: "blob" });
   }
 
-  public importConfig(file: File): Observable<void> {
+  public importConfig(file: File): Observable<null> {
     const formData = new FormData();
     formData.append("file", file);
-    return this.http.post<void>(this.baseUrl, formData);
+    return this.http.post<null>(this.baseUrl, formData);
   }
 }

@@ -2,6 +2,7 @@ import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
 import { Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { MatSlideToggleHarness } from "@angular/material/slide-toggle/testing";
+import { getElement, queryElement } from "@testing/dom";
 import { HomeActionBar } from "./home-action-bar";
 
 describe("HomeActionBar", () => {
@@ -18,13 +19,9 @@ describe("HomeActionBar", () => {
     document.querySelector(".cdk-overlay-container")?.replaceChildren();
   });
 
-  function getElement<T extends HTMLElement>(selector: string): T {
-    return (fixture.nativeElement as HTMLElement).querySelector<T>(selector)!;
-  }
-
   /** Opens the user menu, rendered in an overlay. */
   async function openUserMenu(): Promise<void> {
-    getElement<HTMLButtonElement>("#dash-menu").click();
+    getElement(fixture, "#dash-menu", HTMLButtonElement).click();
     await fixture.whenStable();
   }
 
@@ -49,26 +46,28 @@ describe("HomeActionBar", () => {
 
   describe("Template", () => {
     it("Should display the add widget button, enabled when a widget can be added", async () => {
-      expect(getElement("#add-widget-button-label").textContent?.trim()).toEqual("Widget");
-      expect(getElement<HTMLButtonElement>("#open-add-widget-modal").disabled).toBe(false);
+      expect(getElement(fixture, "#add-widget-button-label", HTMLElement).textContent.trim()).toBe(
+        "Widget"
+      );
+      expect(getElement(fixture, "#open-add-widget-modal", HTMLButtonElement).disabled).toBe(false);
 
       fixture.componentRef.setInput("canAddWidget", false);
       await fixture.whenStable();
-      expect(getElement<HTMLButtonElement>("#open-add-widget-modal").disabled).toBe(true);
+      expect(getElement(fixture, "#open-add-widget-modal", HTMLButtonElement).disabled).toBe(true);
     });
 
     it("Should display the button of the edit mode", async () => {
-      expect(getElement("#validate-widget-list-button")).toBeNull();
-      expect(getElement("#toggle-edit-mode-button").getAttribute("aria-label")).toEqual(
-        "Changer l'ordre des widgets"
-      );
+      expect(queryElement(fixture, "#validate-widget-list-button")).toBeNull();
+      expect(
+        getElement(fixture, "#toggle-edit-mode-button", HTMLElement).getAttribute("aria-label")
+      ).toBe("Changer l'ordre des widgets");
 
       fixture.componentRef.setInput("editModeEnabled", true);
       await fixture.whenStable();
-      expect(getElement("#toggle-edit-mode-button")).toBeNull();
-      expect(getElement("#validate-widget-list-button").getAttribute("aria-label")).toEqual(
-        "Valider l'ordre des widgets"
-      );
+      expect(queryElement(fixture, "#toggle-edit-mode-button")).toBeNull();
+      expect(
+        getElement(fixture, "#validate-widget-list-button", HTMLElement).getAttribute("aria-label")
+      ).toBe("Valider l'ordre des widgets");
     });
 
     it("Should display the user menu", async () => {
@@ -84,6 +83,7 @@ describe("HomeActionBar", () => {
 
     it("Should display the projected content among the buttons", async () => {
       @Component({
+        selector: "dash-host",
         imports: [HomeActionBar],
         template: `<dash-home-action-bar
           ><span id="projected-content"></span
@@ -104,34 +104,34 @@ describe("HomeActionBar", () => {
   describe("Outputs", () => {
     it("Should ask to add a widget", () => {
       expect(
-        countEmissions("newWidgetRequested", () =>
-          getElement<HTMLButtonElement>("#open-add-widget-modal").click()
-        )
-      ).toEqual(1);
+        countEmissions("newWidgetRequested", () => {
+          getElement(fixture, "#open-add-widget-modal", HTMLButtonElement).click();
+        })
+      ).toBe(1);
     });
 
     it("Should toggle the edit mode", async () => {
       expect(
-        countEmissions("editModeToggled", () =>
-          getElement<HTMLButtonElement>("#toggle-edit-mode-button").click()
-        )
-      ).toEqual(1);
+        countEmissions("editModeToggled", () => {
+          getElement(fixture, "#toggle-edit-mode-button", HTMLButtonElement).click();
+        })
+      ).toBe(1);
 
       fixture.componentRef.setInput("editModeEnabled", true);
       await fixture.whenStable();
       expect(
-        countEmissions("editModeToggled", () =>
-          getElement<HTMLButtonElement>("#validate-widget-list-button").click()
-        )
-      ).toEqual(1);
+        countEmissions("editModeToggled", () => {
+          getElement(fixture, "#validate-widget-list-button", HTMLButtonElement).click();
+        })
+      ).toBe(1);
     });
 
     it("Should ask to refresh all the widgets", () => {
       expect(
-        countEmissions("refreshRequested", () =>
-          getElement<HTMLButtonElement>("#reload-all-widgets-button").click()
-        )
-      ).toEqual(1);
+        countEmissions("refreshRequested", () => {
+          getElement(fixture, "#reload-all-widgets-button", HTMLButtonElement).click();
+        })
+      ).toBe(1);
     });
 
     it("Should ask to download and import the configuration, and to log out", async () => {
@@ -140,21 +140,21 @@ describe("HomeActionBar", () => {
         countEmissions("configDownloadRequested", () =>
           document.querySelector<HTMLElement>("#download-config-button")?.click()
         )
-      ).toEqual(1);
+      ).toBe(1);
 
       await openUserMenu();
       expect(
         countEmissions("configImportRequested", () =>
           document.querySelector<HTMLElement>("#open-import-config-modal")?.click()
         )
-      ).toEqual(1);
+      ).toBe(1);
 
       await openUserMenu();
       expect(
         countEmissions("logoutRequested", () =>
           document.querySelector<HTMLElement>("#logout-button")?.click()
         )
-      ).toEqual(1);
+      ).toBe(1);
     });
 
     it("Should switch between light and dark mode", async () => {

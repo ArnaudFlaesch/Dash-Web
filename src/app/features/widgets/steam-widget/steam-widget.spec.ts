@@ -2,11 +2,12 @@ import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
-import { vi } from "vitest";
+import { type MockInstance, vi } from "vitest";
 import { ErrorHandlerService } from "@core/error-handler/error-handler-service";
 import { environment } from "@environments/environment";
 import { Page } from "@shared/pagination/page";
-import { nextMacrotask } from "@shared/testing/next-macrotask";
+import { getElement } from "@testing/dom";
+import { nextMacrotask } from "@testing/next-macrotask";
 import { GameDetails } from "@widgets/steam-widget/game-details/game-details";
 import { WIDGET_DATA, WIDGET_ID } from "@widgets/widget-tokens";
 import { GameInfoResponse, PlayerDataResponse } from "./steam";
@@ -14,9 +15,9 @@ import { SteamWidget } from "./steam-widget";
 
 describe("SteamWidget", () => {
   const steamUserId = "1337";
-  const playerDataUrl = `${environment.backend_url}/steam/players/${steamUserId}`;
-  const ownedGamesUrl = `${environment.backend_url}/steam/players/${steamUserId}/games`;
-  const updateWidgetUrl = `${environment.backend_url}/widgets/1`;
+  const playerDataUrl = `${environment.backendUrl}/steam/players/${steamUserId}`;
+  const ownedGamesUrl = `${environment.backendUrl}/steam/players/${steamUserId}/games`;
+  const updateWidgetUrl = `${environment.backendUrl}/widgets/1`;
   const ERROR_GETTING_PLAYER_DATA = "Erreur lors de la récupération de vos informations Steam.";
   const ERROR_GETTING_OWNED_GAMES = "Erreur lors de la récupération de la liste des jeux.";
   const ERROR_GETTING_ACHIEVEMENTS = "Erreur lors de la récupération des succès.";
@@ -41,7 +42,7 @@ describe("SteamWidget", () => {
   let fixture: ComponentFixture<SteamWidget>;
   let element: HTMLElement;
   let httpTestingController: HttpTestingController;
-  let handleErrorSpy: ReturnType<typeof vi.spyOn>;
+  let handleErrorSpy: MockInstance<ErrorHandlerService["handleError"]>;
 
   async function createWidget(widgetData?: Record<string, unknown>): Promise<void> {
     await TestBed.configureTestingModule({
@@ -91,12 +92,12 @@ describe("SteamWidget", () => {
   }
 
   function getPaginatorRange(): string | undefined {
-    return element.querySelector(".mat-mdc-paginator-range-label")?.textContent?.trim();
+    return element.querySelector(".mat-mdc-paginator-range-label")?.textContent.trim();
   }
 
   /** Opens (or closes) the panel of a game, which requests its achievements when opened. */
   async function togglePanel(index = 0): Promise<void> {
-    getGameDetails()[index].querySelector<HTMLElement>("mat-expansion-panel-header")!.click();
+    getElement(getGameDetails()[index], "mat-expansion-panel-header", HTMLElement).click();
     await fixture.whenStable();
   }
 
@@ -105,7 +106,7 @@ describe("SteamWidget", () => {
   }
 
   function goToNextPage(): void {
-    element.querySelector<HTMLButtonElement>(".mat-mdc-paginator-navigation-next")!.click();
+    getElement(element, ".mat-mdc-paginator-navigation-next", HTMLButtonElement).click();
     TestBed.tick();
   }
 
@@ -116,9 +117,9 @@ describe("SteamWidget", () => {
     expect(element.querySelector("#steam-user-id-label")?.textContent).toContain(
       "Utilisateur Steam"
     );
-    const input = element.querySelector<HTMLInputElement>("#steam-user-id-input")!;
-    expect(input.placeholder).toEqual("Saisissez l'ID utilisateur du joueur Steam");
-    expect(element.querySelector<HTMLButtonElement>(".validate-button")!.disabled).toBe(true);
+    const input = getElement(element, "#steam-user-id-input", HTMLInputElement);
+    expect(input.placeholder).toBe("Saisissez l'ID utilisateur du joueur Steam");
+    expect(getElement(element, ".validate-button", HTMLButtonElement).disabled).toBe(true);
     httpTestingController.expectNone(() => true);
   });
 
@@ -139,11 +140,11 @@ describe("SteamWidget", () => {
     await createWidget();
     await fixture.whenStable();
 
-    const input = element.querySelector<HTMLInputElement>("#steam-user-id-input")!;
+    const input = getElement(element, "#steam-user-id-input", HTMLInputElement);
     input.value = steamUserId;
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
-    const validateButton = element.querySelector<HTMLButtonElement>(".validate-button")!;
+    const validateButton = getElement(element, ".validate-button", HTMLButtonElement);
     expect(validateButton.disabled).toBe(false);
 
     validateButton.click();
@@ -177,7 +178,7 @@ describe("SteamWidget", () => {
     const headerLinks = element.querySelectorAll<HTMLAnchorElement>("a.steam-header");
     expect(headerLinks).toHaveLength(2);
     expect(headerLinks[0].getAttribute("href")).toEqual(player.profileurl);
-    const avatar = headerLinks[0].querySelector<HTMLImageElement>("img")!;
+    const avatar = getElement(headerLinks[0], "img", HTMLImageElement);
     expect(avatar.src).toEqual(player.avatar);
     expect(avatar.alt).toEqual(player.personaname);
     expect(headerLinks[1].textContent).toContain(player.personaname);
@@ -191,7 +192,7 @@ describe("SteamWidget", () => {
       "Recherchez un jeu"
     );
     expect(getPaginatorRange()).toContain("30");
-    expect(element.querySelector("mat-paginator")?.getAttribute("aria-label")).toEqual(
+    expect(element.querySelector("mat-paginator")?.getAttribute("aria-label")).toBe(
       "Sélectionnez une page"
     );
   });
@@ -245,25 +246,25 @@ describe("SteamWidget", () => {
     await renderResponses();
 
     // Same user: the current page is reloaded
-    element.querySelector<HTMLButtonElement>(".refresh-button")!.click();
+    getElement(element, ".refresh-button", HTMLButtonElement).click();
     TestBed.tick();
     httpTestingController.expectOne(playerDataUrl).flush([player]);
     httpTestingController.expectOne(`${ownedGamesUrl}?pageNumber=1`).flush(games);
     await renderResponses();
 
     // Another user: the first page of its games is loaded
-    element.querySelector<HTMLButtonElement>(".edit-button")!.click();
+    getElement(element, ".edit-button", HTMLButtonElement).click();
     await fixture.whenStable();
-    const input = element.querySelector<HTMLInputElement>("#steam-user-id-input")!;
+    const input = getElement(element, "#steam-user-id-input", HTMLInputElement);
     input.value = "42";
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
-    element.querySelector<HTMLButtonElement>(".validate-button")!.click();
+    getElement(element, ".validate-button", HTMLButtonElement).click();
     httpTestingController.expectOne(updateWidgetUrl).flush({});
     TestBed.tick();
-    httpTestingController.expectOne(`${environment.backend_url}/steam/players/42`).flush([player]);
+    httpTestingController.expectOne(`${environment.backendUrl}/steam/players/42`).flush([player]);
     httpTestingController
-      .expectOne(`${environment.backend_url}/steam/players/42/games`)
+      .expectOne(`${environment.backendUrl}/steam/players/42/games`)
       .flush(games);
     await renderResponses();
     expect(getPaginatorRange()).toMatch(/^1\D+25\D+30$/);
@@ -272,7 +273,7 @@ describe("SteamWidget", () => {
   it("should not reload the page when the search is submitted", async () => {
     await createLoadedWidget(games);
     const submitEvent = new Event("submit", { cancelable: true });
-    element.querySelector(".search-game-form")!.dispatchEvent(submitEvent);
+    getElement(element, ".search-game-form", HTMLElement).dispatchEvent(submitEvent);
     expect(submitEvent.defaultPrevented).toBe(true);
   });
 
@@ -302,7 +303,7 @@ describe("SteamWidget", () => {
     await renderResponses();
     expect(element.querySelector(".reset-form-button")).toBeNull();
 
-    const searchInput = element.querySelector<HTMLInputElement>(".search-game-form input")!;
+    const searchInput = getElement(element, ".search-game-form input", HTMLInputElement);
     searchInput.value = "Lost";
     searchInput.dispatchEvent(new Event("input"));
     TestBed.tick();
@@ -318,12 +319,12 @@ describe("SteamWidget", () => {
     expect(getGameDetails()).toHaveLength(1);
     expect(getPaginatorRange()).toMatch(/^1\D+1\D+1$/);
 
-    const resetButton = element.querySelector<HTMLButtonElement>(".reset-form-button")!;
+    const resetButton = getElement(element, ".reset-form-button", HTMLButtonElement);
     expect(resetButton).not.toBeNull();
-    expect(resetButton.getAttribute("aria-label")).toEqual("Annuler la recherche");
+    expect(resetButton.getAttribute("aria-label")).toBe("Annuler la recherche");
     resetButton.click();
     TestBed.tick();
-    expect(searchInput.value).toEqual("");
+    expect(searchInput.value).toBe("");
     expect(element.querySelector(".reset-form-button")).toBeNull();
     vi.advanceTimersByTime(500);
     TestBed.tick();
@@ -348,7 +349,7 @@ describe("SteamWidget", () => {
     expect(element.querySelector("dash-game-details")).toBeNull();
     expect(element.querySelector(".no-game-found")).toBeNull();
     expect(element.querySelector("a.steam-header img")).toBeNull();
-    expect(element.querySelector("a.steam-header")?.getAttribute("href")).toEqual("");
+    expect(element.querySelector("a.steam-header")?.getAttribute("href")).toBe("");
   });
 
   it("should not display the games of an unknown player", async () => {
@@ -358,7 +359,7 @@ describe("SteamWidget", () => {
     await renderResponses();
 
     expect(element.querySelector("a.steam-header img")).toBeNull();
-    expect(element.querySelector("a.steam-header")?.textContent?.trim()).toEqual("");
+    expect(element.querySelector("a.steam-header")?.textContent.trim()).toBe("");
     expect(element.querySelector("dash-game-details")).toBeNull();
   });
 
@@ -366,19 +367,19 @@ describe("SteamWidget", () => {
     await createLoadedWidget(games);
 
     const openEdition = async (): Promise<void> => {
-      element.querySelector<HTMLElement>(".edit-button")!.click();
+      getElement(element, ".edit-button", HTMLElement).click();
       await fixture.whenStable();
     };
     await openEdition();
-    const input = element.querySelector<HTMLInputElement>("#steam-user-id-input")!;
+    const input = getElement(element, "#steam-user-id-input", HTMLInputElement);
     input.value = "42";
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
 
-    element.querySelector<HTMLElement>(".cancel-button")!.click();
+    getElement(element, ".cancel-button", HTMLElement).click();
     await fixture.whenStable();
     await openEdition();
-    expect(element.querySelector<HTMLInputElement>("#steam-user-id-input")!.value).toEqual(
+    expect(getElement(element, "#steam-user-id-input", HTMLInputElement).value).toEqual(
       steamUserId
     );
   });
@@ -403,8 +404,8 @@ describe("SteamWidget", () => {
 
     expect(getFirstGameDetails().isLoading()).toBe(false);
     expect(element.querySelector("mat-progress-spinner")).toBeNull();
-    expect(element.querySelector(".progress-value")?.textContent).toEqual("66%");
-    expect(element.querySelector(".totalachievements")?.textContent).toEqual("Succès : 3");
+    expect(element.querySelector(".progress-value")?.textContent).toBe("66%");
+    expect(element.querySelector(".totalachievements")?.textContent).toBe("Succès : 3");
   });
 
   it("should only load the achievements of the opened game", async () => {
@@ -480,7 +481,7 @@ describe("SteamWidget", () => {
     // Ignored, as received after the refresh
     const firstRequest = httpTestingController.expectOne(achievementsUrl);
 
-    element.querySelector<HTMLButtonElement>(".refresh-button")!.click();
+    getElement(element, ".refresh-button", HTMLButtonElement).click();
     TestBed.tick();
     firstRequest.flush({ playerstats: {} });
     httpTestingController.expectOne(playerDataUrl).flush([player]);
@@ -497,7 +498,7 @@ describe("SteamWidget", () => {
   it("Should keep the edited configuration when the edition of a never saved widget is cancelled", async () => {
     await createWidget();
     await fixture.whenStable();
-    const input = element.querySelector<HTMLInputElement>("#steam-user-id-input")!;
+    const input = getElement(element, "#steam-user-id-input", HTMLInputElement);
     input.value = "42";
     input.dispatchEvent(new Event("input"));
     await fixture.whenStable();
@@ -505,6 +506,6 @@ describe("SteamWidget", () => {
     // A never saved widget has no cancel button, the edition can only be cancelled by the widget
     fixture.debugElement.query(By.css("dash-widget")).triggerEventHandler("editionCancelled");
     await fixture.whenStable();
-    expect(element.querySelector<HTMLInputElement>("#steam-user-id-input")!.value).toEqual("42");
+    expect(getElement(element, "#steam-user-id-input", HTMLInputElement).value).toBe("42");
   });
 });

@@ -23,7 +23,7 @@ describe("Widget tokens", () => {
       id: 12,
       data: { city: "Paris" }
     });
-    expect(injector.get(WIDGET_ID)).toEqual(12);
+    expect(injector.get(WIDGET_ID)).toBe(12);
     expect(injector.get(WIDGET_DATA)).toEqual({ city: "Paris" });
   });
 
@@ -33,26 +33,24 @@ describe("Widget tokens", () => {
   });
 
   it("Should give the saved value of a configuration key", () => {
-    expect(injectInWidget({ id: 1, data: { city: "Paris" } }, "city", "")).toEqual("Paris");
+    expect(injectInWidget({ id: 1, data: { city: "Paris" } }, "city", "")).toBe("Paris");
     expect(injectInWidget({ id: 1, data: { urls: ["a"] } }, "urls", [])).toEqual(["a"]);
   });
 
   it("Should give the fallback of a missing or null configuration key", () => {
-    expect(injectInWidget({ id: 1, data: { city: "Paris" } }, "url", "fallback")).toEqual(
-      "fallback"
-    );
-    expect(injectInWidget({ id: 1, data: { city: null } }, "city", "fallback")).toEqual("fallback");
-    expect(injectInWidget({ id: 1 }, "city", "fallback")).toEqual("fallback");
+    expect(injectInWidget({ id: 1, data: { city: "Paris" } }, "url", "fallback")).toBe("fallback");
+    expect(injectInWidget({ id: 1, data: { city: null } }, "city", "fallback")).toBe("fallback");
+    expect(injectInWidget({ id: 1 }, "city", "fallback")).toBe("fallback");
   });
 
   it("Should give the fallback without widget data provider", () => {
-    expect(TestBed.runInInjectionContext(() => injectWidgetData("city", "fallback"))).toEqual(
+    expect(TestBed.runInInjectionContext(() => injectWidgetData("city", "fallback"))).toBe(
       "fallback"
     );
   });
 
   it("Should keep falsy saved values", () => {
-    expect(injectInWidget({ id: 1, data: { count: 0, enabled: false } }, "count", 5)).toEqual(0);
+    expect(injectInWidget({ id: 1, data: { count: 0, enabled: false } }, "count", 5)).toBe(0);
     expect(injectInWidget({ id: 1, data: { enabled: false } }, "enabled", true)).toBe(false);
   });
 
@@ -62,10 +60,10 @@ describe("Widget tokens", () => {
     const otherWidget = { id: 2 };
 
     const injector = getWidgetInjector(widget);
-    expect(injector.get(WIDGET_ID)).toEqual(1);
+    expect(injector.get(WIDGET_ID)).toBe(1);
     expect(injector.get(WIDGET_DATA)).toEqual({ city: "Paris" });
     expect(getWidgetInjector(widget)).toBe(injector);
     expect(getWidgetInjector(otherWidget)).not.toBe(injector);
-    expect(getWidgetInjector(otherWidget).get(WIDGET_ID)).toEqual(2);
+    expect(getWidgetInjector(otherWidget).get(WIDGET_ID)).toBe(2);
   });
 });

@@ -32,7 +32,9 @@ import { RssService } from "./rss-service";
 })
 export class RssWidget {
   public readonly config = signal({ url: injectWidgetData("url", "") });
-  public readonly configForm = form(this.config, (path) => requiredText(path.url));
+  public readonly configForm = form(this.config, (path) => {
+    requiredText(path.url);
+  });
   public readonly isLogoBroken = signal(false);
   public readonly isFormValid = computed(() => this.configForm().valid());
   public readonly widgetData = computed(() => (this.isFormValid() ? this.config() : undefined));

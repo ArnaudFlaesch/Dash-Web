@@ -71,11 +71,13 @@ describe("Workout Widget tests", () => {
         .get("#edit-session-button")
         .click();
       cy.get(".add-rep-to-workout-button").click();
-      cy.wait("@updateWorkoutExercise").then((request: Interception) => {
-        expect(request.response?.statusCode).to.equal(200);
-        expect(request.response?.body?.numberOfReps).to.equal(1);
-        cy.get(".workout-number-of-reps").should("have.text", 1);
-      });
+      cy.wait("@updateWorkoutExercise").then(
+        (request: Interception<unknown, { numberOfReps: number }>) => {
+          expect(request.response?.statusCode).to.equal(200);
+          expect(request.response?.body.numberOfReps).to.equal(1);
+          cy.get(".workout-number-of-reps").should("have.text", 1);
+        }
+      );
     });
   });
 });
